@@ -1,0 +1,84 @@
+{% style %}
+  {% # Primary font: Silka, self-hosted (regular + italic only — bold is synthesized) %}
+  @font-face {
+    font-family: 'Silka';
+    src: url('{{ 'silka-regular.woff2' | asset_url }}') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Silka';
+    src: url('{{ 'silka-italic.woff2' | asset_url }}') format('woff2');
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+  }
+
+  {% # Accent font: Plantin MT Pro, self-hosted %}
+  @font-face {
+    font-family: 'Plantin MT Pro';
+    src: url('{{ 'plantin-light.woff2' | asset_url }}') format('woff2');
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Plantin MT Pro';
+    src: url('{{ 'plantin-regular.woff2' | asset_url }}') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Plantin MT Pro';
+    src: url('{{ 'plantin-italic.woff2' | asset_url }}') format('woff2');
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Plantin MT Pro';
+    src: url('{{ 'plantin-semibold.woff2' | asset_url }}') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Plantin MT Pro';
+    src: url('{{ 'plantin-bold.woff2' | asset_url }}') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Plantin MT Pro';
+    src: url('{{ 'plantin-bold-italic.woff2' | asset_url }}') format('woff2');
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+  }
+
+  {% # Heading font stays selectable in the admin — loads all variations with display: swap %}
+  {{ settings.type_heading_font | font_face: font_display: 'swap' }}
+  {{ settings.type_heading_font | font_modify: 'weight', 'bold' | font_face: font_display: 'swap' }}
+  {{ settings.type_heading_font | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
+
+  :root {
+    --font-primary--family: 'Silka', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --font-primary--style: normal;
+    --font-primary--weight: 400;
+    --font-heading--family: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
+    --font-heading--style: {{ settings.type_heading_font.style }};
+    --font-heading--weight: {{ settings.type_heading_font.weight }};
+    --font-accent--family: 'Plantin MT Pro', Georgia, 'Times New Roman', serif;
+    --font-accent--style: normal;
+    --font-accent--weight: 400;
+    --page-width: {{ settings.max_page_width }}rem;
+    --page-margin: {{ settings.min_page_margin }}px;
+    --color-background: {{ settings.background_color }};
+    --color-foreground: {{ settings.foreground_color }};
+    --color-accent: {{ settings.accent_color }};
+    --style-border-radius-inputs: {{ settings.input_corner_radius }}px;
+  }
+{% endstyle %}

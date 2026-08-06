@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    {% # Inlined CSS Variables %}
+    {% render 'css-variables' %}
+
+    {% comment %}
+      Font preloading:
+      1. Preconnect to font CDN for faster connection (heading font only — primary
+         and accent are self-hosted woff2 files served from the theme assets CDN)
+      2. Preload only the critical font variants (base weights)
+      3. Additional variants load on-demand via @font-face
+    {% endcomment %}
+    {% unless settings.type_heading_font.system? %}
+      <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+      {{ settings.type_heading_font | font_url | preload_tag: as: 'font', crossorigin: 'anonymous' }}
+    {% endunless %}
+
+    {{ 'silka-regular.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+    {{ 'plantin-regular.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+
+    {% # Load and preload the critical CSS %}
+    {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
+
+    {% # Social, title, etc. %}
+    {% render 'meta-tags' %}
+
+    {{ content_for_header }}
+
+    {%- if request.path == '/challenge' -%}
+    <style>
+      .shopify-challenge__container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 4rem var(--page-margin);
+        text-align: center;
+        min-height: 40vh;
+        justify-content: center;
+      }
+
+      #h-captcha {
+        margin: 2rem 0 1.5rem;
+      }
+
+      .shopify-challenge__button,
+      form[action="/challenge"] button[type="submit"] {
+        background-color: var(--color-accent);
+        color: #0E0300;
+        border: none;
+        border-radius: var(--style-border-radius-inputs);
+        padding: 0.875rem 2.5rem;
+        font-size: 0.8125rem;
+        font-weight: 400;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: opacity 0.2s ease;
+        min-width: 200px;
+        margin-top: 0.5rem;
+      }
+
+      .shopify-challenge__button:hover,
+      form[action="/challenge"] button[type="submit"]:hover {
+        opacity: 0.85;
+      }
+    </style>
+    {%- endif -%}
+  </head>
+
+  <body>
+    {% sections 'header-group' %}
+
+    {{ content_for_layout }}
+
+    {% sections 'footer-group' %}
+
+    {% section 'cart-drawer' %}
+    {% section 'newsletter-popup' %}
+
+    <link rel="stylesheet" href="https://widget.reviews.co.uk/rating-snippet/dist.css">
+    {%- comment -%} Star glyph icon font — the stock dist.js injected this at runtime {%- endcomment -%}
+    <link rel="stylesheet" href="https://assets.reviews.io/iconfont/legacy/revsglobal-pr-mod/style.css">
+    <script>
+      // Custom star-rating snippet. The stock ratingSnippet() script queries the
+      // v1 rating-batch API, which omits imported reviews (e.g. Shop app) from the
+      // aggregate; the v2 endpoint counts them all, matching the Polaris widget.
+      (function () {
+        document.querySelectorAll(".ruk_rating_snippet[data-sku]").forEach(function (el) {
+          var requested = el.getAttribute("data-sku").split(";").filter(Boolean);
+          fetch("https://api.reviews.co.uk/v2/product/rating-batch?store=honestlymanuka.com&sku=" + encodeURIComponent(requested.join(";")))
+            .then(function (r) { return r.json(); })
+            .then(function (groups) {
+              var count = 0, sum = 0;
+              (groups || []).forEach(function (g) {
+                var matches = (g.skus || []).some(function (s) { return requested.indexOf(String(s)) !== -1; });
+                if (!matches) return;
+                var n = parseInt(g.num_ratings, 10) || 0;
+                count += n;
+                sum += parseFloat(g.average_rating) * n;
+              });
+              if (!count) return;
+              var avg = sum / count;
+              var rounded = Math.round(avg * 4) / 4;
+              var html = "";
+              for (var i = 1; i <= 5; i++) {
+                var pct = rounded >= i ? 100 : rounded >= i - 0.25 ? 75 : rounded >= i - 0.5 ? 50 : rounded >= i - 0.75 ? 25 : 0;
+                html += '<i aria-hidden="true" class="ruk-icon-percentage-star--' + pct + '" style="color:#E8B313"></i>';
+              }
+              var label = count + " Review" + (count === 1 ? "" : "s");
+              html += '<span aria-hidden="true" class="ruk-rating-snippet-count">(' + label + ")</span>";
+              el.innerHTML = html;
+              el.setAttribute("role", "img");
+              el.setAttribute("aria-label", avg.toFixed(2) + " out of 5 stars, based on " + label.toLowerCase());
+            })
+            .catch(function () {});
+        });
+      })();
+    </script>
+  </body>
+</html>

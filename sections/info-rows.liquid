@@ -1,0 +1,452 @@
+<div
+  class="current-batch full-width"
+  style="--cb-bg: {{ section.settings.background_color }}; --cb-color: {{ section.settings.text_color }}; --cb-accent: {{ section.settings.accent_color }}"
+>
+  <div class="current-batch__wrap">
+    {%- for block in section.blocks -%}
+
+      {%- case block.type -%}
+
+        {%- when 'link_row' -%}
+          <a
+            class="current-batch__row current-batch__row--link"
+            href="{{ block.settings.url }}"
+            aria-label="{{ block.settings.text }} – {{ block.settings.cta_text }}"
+            {{ block.shopify_attributes }}
+          >
+            <div class="current-batch__lead">
+              <div class="current-batch__icon" aria-hidden="true">{%- render 'icon-accent' -%}</div>
+              <p class="current-batch__text">{{ block.settings.text }}</p>
+            </div>
+            <span class="current-batch__cta" aria-hidden="true">
+              {{- block.settings.cta_text -}}
+              <svg class="current-batch__arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true" focusable="false">
+                <path d="M1 5h12M7.5 1l4.5 4-4.5 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </a>
+
+        {%- when 'accordion_row' -%}
+          <details
+            class="current-batch__row current-batch__row--accordion"
+            {% if block.settings.default_open %}open{% endif %}
+            {{ block.shopify_attributes }}
+          >
+            <summary class="current-batch__summary">
+              <div class="current-batch__lead">
+                <div class="current-batch__icon" aria-hidden="true">{%- render 'icon-accent' -%}</div>
+                <span class="current-batch__accordion-title">{{ block.settings.title }}</span>
+              </div>
+              <span class="current-batch__toggle" aria-hidden="true">
+                <svg class="current-batch__plus" width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <svg class="current-batch__minus" width="14" height="2" viewBox="0 0 14 2" fill="none">
+                  <path d="M1 1h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </summary>
+            <div class="current-batch__content rte">
+              {{ block.settings.content }}
+            </div>
+          </details>
+
+        {%- when 'split_accordion_row' -%}
+          <details
+            class="current-batch__row current-batch__row--accordion current-batch__row--split"
+            {% if block.settings.default_open %}open{% endif %}
+            {{ block.shopify_attributes }}
+          >
+            <summary class="current-batch__summary">
+              <div class="current-batch__lead">
+                <div class="current-batch__icon" aria-hidden="true">{%- render 'icon-accent' -%}</div>
+                <span class="current-batch__accordion-title">{{ block.settings.title }}</span>
+              </div>
+              <span class="current-batch__toggle" aria-hidden="true">
+                <svg class="current-batch__plus" width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <svg class="current-batch__minus" width="14" height="2" viewBox="0 0 14 2" fill="none">
+                  <path d="M1 1h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </summary>
+            <div class="current-batch__split-body">
+              <div class="current-batch__split-left rte">
+                {{ block.settings.body }}
+              </div>
+              <div class="current-batch__split-right">
+                {%- if block.settings.tags_heading != blank -%}
+                  <p class="current-batch__split-tags-heading">{{ block.settings.tags_heading }}</p>
+                {%- endif -%}
+                {%- if block.settings.tags != blank -%}
+                  <div class="current-batch__tags">
+                    {%- assign tag_list = block.settings.tags | split: ',' -%}
+                    {%- for tag in tag_list -%}
+                      <span class="current-batch__tag">{{ tag | strip }}</span>
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+                {%- if block.settings.tags_footnote != blank -%}
+                  <p class="current-batch__split-footnote">{{ block.settings.tags_footnote }}</p>
+                {%- endif -%}
+              </div>
+            </div>
+          </details>
+
+      {%- endcase -%}
+
+    {%- endfor -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .current-batch {
+    background-color: var(--cb-bg);
+    color: var(--cb-color);
+    padding: var(--page-margin) 0;
+  }
+
+  .current-batch__wrap {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 0 var(--page-margin);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  /* ── Shared row styles ── */
+  .current-batch__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--cb-color) 15%, transparent);
+  }
+
+  .current-batch__lead {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .current-batch__icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .current-batch__icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .current-batch__text {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--cb-color);
+  }
+
+  /* ── Link row ── */
+  .current-batch__row--link {
+    padding: 1rem 1.5rem;
+    gap: 1.5rem;
+    text-decoration: none;
+    transition: background-color 0.15s;
+  }
+
+  .current-batch__row--link:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .current-batch__cta {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cb-accent);
+    white-space: nowrap;
+    transition: gap 0.2s;
+  }
+
+  .current-batch__row--link:hover .current-batch__cta {
+    gap: 0.75rem;
+  }
+
+  .current-batch__arrow {
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+
+  .current-batch__row--link:hover .current-batch__arrow {
+    transform: translateX(3px);
+  }
+
+  /* ── Accordion row ── */
+  .current-batch__row--accordion {
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 26px;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .current-batch__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    list-style: none;
+    cursor: pointer;
+    padding: 1rem 1.5rem;
+  }
+
+  .current-batch__summary::-webkit-details-marker { display: none; }
+
+  .current-batch__accordion-title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cb-color);
+  }
+
+  .current-batch__toggle {
+    flex-shrink: 0;
+    color: var(--cb-accent);
+    display: flex;
+    align-items: center;
+  }
+
+  .current-batch__minus { display: none; }
+
+  .current-batch__row--accordion[open] .current-batch__plus { display: none; }
+  .current-batch__row--accordion[open] .current-batch__minus { display: block; }
+
+  .current-batch__content {
+    padding: 0 1.5rem 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--cb-color);
+  }
+
+  .current-batch__content > * + * { margin-top: 0.75em; }
+
+  /* ── Split accordion row ── */
+  .current-batch__row--split[open] .current-batch__plus { display: none; }
+  .current-batch__row--split[open] .current-batch__minus { display: block; }
+
+  .current-batch__split-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem 3rem;
+    padding: 0 1.5rem 1.5rem;
+  }
+
+  .current-batch__split-left {
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--cb-color);
+  }
+
+  .current-batch__split-left > * + * { margin-top: 0.85em; }
+
+  .current-batch__split-right {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .current-batch__split-tags-heading {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    color: var(--cb-color);
+    opacity: 0.7;
+  }
+
+  .current-batch__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .current-batch__tag {
+    display: inline-block;
+    padding: 0.3rem 0.85rem;
+    border-radius: 9999px;
+    border: 1px solid var(--cb-accent);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--cb-color);
+    white-space: nowrap;
+  }
+
+  .current-batch__split-footnote {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--cb-color);
+    opacity: 0.7;
+  }
+
+  /* ── Mobile ── */
+  @media (max-width: 749px) {
+    .current-batch__row--link {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      border-radius: 1.25rem;
+      padding: 1.75rem 1.25rem;
+      gap: 1rem;
+    }
+
+    .current-batch__row--link .current-batch__lead {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .current-batch__split-body {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.info_rows.name",
+  "blocks": [
+    {
+      "type": "link_row",
+      "name": "t:sections.info_rows.blocks.link_row.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:sections.info_rows.batch_text_label",
+          "default": "Current batch harvested in July 2025, Taranaki, New Zealand"
+        },
+        {
+          "type": "text",
+          "id": "cta_text",
+          "label": "t:sections.info_rows.cta_text_label",
+          "default": "Keeper & Tasting Notes"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "t:labels.link"
+        }
+      ]
+    },
+    {
+      "type": "accordion_row",
+      "name": "t:sections.info_rows.blocks.accordion_row.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:labels.title",
+          "default": "How to use"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "t:labels.content"
+        },
+        {
+          "type": "checkbox",
+          "id": "default_open",
+          "label": "t:sections.info_rows.blocks.accordion_row.default_open",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "split_accordion_row",
+      "name": "t:sections.info_rows.blocks.split_accordion_row.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:labels.title",
+          "default": "Trace minerals and compounds"
+        },
+        {
+          "type": "richtext",
+          "id": "body",
+          "label": "t:labels.content"
+        },
+        {
+          "type": "header",
+          "content": "Tags column"
+        },
+        {
+          "type": "text",
+          "id": "tags_heading",
+          "label": "Tags heading"
+        },
+        {
+          "type": "textarea",
+          "id": "tags",
+          "label": "Tags",
+          "info": "Comma-separated list, e.g. Potassium, Calcium, Zinc"
+        },
+        {
+          "type": "text",
+          "id": "tags_footnote",
+          "label": "Tags footnote"
+        },
+        {
+          "type": "checkbox",
+          "id": "default_open",
+          "label": "t:sections.info_rows.blocks.accordion_row.default_open",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:labels.background_color",
+      "default": "#353868"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.text_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "t:labels.accent_color",
+      "default": "#C9A84C"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.info_rows.name",
+      "blocks": [
+        { "type": "link_row" }
+      ]
+    }
+  ]
+}
+{% endschema %}

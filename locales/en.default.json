@@ -1,0 +1,147 @@
+{
+    "404": {
+        "title": "404",
+        "not_found": "Page not found.",
+        "back_to_shopping": "Back to shopping"
+    },
+    "blog": {
+        "article_comments": "Comments",
+        "article_metadata_html": "{{ date }} by {{ author }}",
+        "comment_form_body": "Comment",
+        "comment_form_email": "Email",
+        "comment_form_name": "Name",
+        "comment_form_submit": "Post",
+        "comment_form_title": "Add a comment"
+    },
+    "cart": {
+        "checkout": "Checkout",
+        "title": "Cart",
+        "summary": "Summary",
+        "subtotal": "Subtotal",
+        "update": "Update",
+        "remove": "Remove",
+        "empty": "Your cart is empty",
+        "continue_shopping": "Continue shopping",
+        "total": "Total",
+        "tax_note": "Tax included. Shipping calculated at checkout.",
+        "tax_included": "Tax included.",
+        "shipping": "Shipping",
+        "calculated_at_checkout": "calculated at checkout.",
+        "add_note": "Add order note",
+        "note_placeholder": "Add a note to your order\u2026",
+        "estimate_shipping": "Estimate shipping",
+        "view_cart": "View cart",
+        "threshold": {
+            "remaining": "Spend {{ amount }} more to qualify for free delivery",
+            "reached": "You qualify for free delivery!"
+        }
+    },
+    "customers": {
+        "login": {
+            "email": "Email",
+            "password": "Password",
+            "submit": "Sign in",
+            "title": "Login"
+        }
+    },
+    "collections": {
+        "title": "Collections"
+    },
+    "gift_card": {
+        "add_to_apple_wallet": "Add to Apple Wallet",
+        "card": "Gift card",
+        "expired": "This gift card has expired",
+        "expires_on": "Expires on {{ expires_on }}",
+        "use_at_checkout": "Use this gift card at checkout"
+    },
+    "password": {
+        "title": "This shop is private",
+        "password": "Password",
+        "enter": "Enter"
+    },
+    "search": {
+        "title": "Search",
+        "placeholder": "Search articles, pages, or products",
+        "submit": "Search",
+        "no_results_html": "No results found for {{ terms }}",
+        "results_for_html": "{{ count }} results found for {{ terms }}"
+    },
+    "sections": {
+        "featured_product": {
+            "add_to_cart_price": "Add to cart – {{ price }}",
+            "sold_out": "Sold out",
+            "select_product": "Select a product in the theme editor"
+        },
+        "product": {
+            "one_time": "One time purchase",
+            "subscribe_save": "Subscribe & save",
+            "per_serving": "{{ price }} per serving",
+            "delivered_every": "Delivered every",
+            "delivery_interval": "Delivered every {{ interval }}",
+            "cancel_note": "Cancel any time",
+            "subscribe_now_price": "Subscribe now – {{ price }} per month",
+            "add_to_cart_price": "Add to cart – {{ price }}",
+            "sold_out": "Sold out",
+            "off": "{{ pct }} off",
+            "reviews_count": "({{ count }} review)",
+            "reviews_count_plural": "({{ count }} reviews)",
+            "qty_decrease": "Decrease quantity",
+            "qty_increase": "Increase quantity",
+            "qty_label": "Quantity"
+        },
+        "collection_grid": {
+            "add_to_cart_price": "Add to cart - {{ price }}",
+            "sold_out": "Sold out",
+            "sold_out_price": "Sold out - {{ price }}",
+            "per_day": "{{ price }} per day"
+        },
+        "header": {
+            "nav_aria_label": "Main navigation",
+            "menu_open": "Open menu",
+            "menu_close": "Close menu",
+            "mobile_nav_label": "Navigation",
+            "account": "Account"
+        },
+        "footer": {
+            "payment_methods": "Payment methods"
+        },
+        "footer_main": {
+            "newsletter_placeholder": "Your email",
+            "newsletter_submit": "Subscribe",
+            "newsletter_success": "Thanks for subscribing!",
+            "social_label": "Follow us"
+        },
+        "contact": {
+            "name": "Name",
+            "email": "Email",
+            "phone": "Phone",
+            "message": "Message",
+            "submit": "Send message",
+            "success": "Thanks for getting in touch — we'll be back to you shortly."
+        },
+        "article": {
+            "min_read": "min read",
+            "related_heading": "Related posts heading",
+            "view_all": "All posts",
+            "share_label": "Share this article",
+            "copy_link": "Copy link"
+        },
+        "blog": {
+            "all": "All",
+            "posts": "posts",
+            "read": "Read more",
+            "read_minutes": "Read ({{ minutes }} minutes)",
+            "featured_count": "Featured articles in carousel",
+            "articles_per_page": "Articles per page",
+            "prev": "Previous slide",
+            "next": "Next slide",
+            "carousel_nav": "Carousel navigation",
+            "featured_article_fallback_note": "If no featured article blocks are added below, the carousel shows the latest articles automatically.",
+            "featured_article": "Featured article"
+        },
+        "blog_hub": {
+            "view_all": "View all",
+            "view_all_in": "View all {{ blog }} posts"
+        }
+    }
+}

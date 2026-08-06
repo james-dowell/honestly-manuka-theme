@@ -1,0 +1,332 @@
+{
+    "general": {
+        "404": "Not found",
+        "article": "Article",
+        "block": "Block",
+        "blog": "Blog",
+        "cart": "Cart",
+        "collection": "Collection",
+        "collections": "Collections",
+        "collection_card": "Collection card",
+        "collections_grid": "Collections grid",
+        "colors": "Colors",
+        "column": "Column",
+        "content": "Content",
+        "custom_section": "Custom section",
+        "fonts": "Fonts",
+        "footer": "Footer",
+        "group": "Group",
+        "header": "Header",
+        "layout": "Layout",
+        "main": "Main",
+        "page": "Page",
+        "password": "Password",
+        "heading": "Heading",
+        "accent": "Accent",
+        "primary": "Primary",
+        "product": "Product",
+        "row": "Row",
+        "search": "Search",
+        "secondary": "Secondary",
+        "section": "Section",
+        "settings": "Settings",
+        "sidebar": "Sidebar",
+        "text": "Text",
+        "theme": "Theme",
+        "typography": "Typography"
+    },
+    "labels": {
+        "article": "Article",
+        "blog": "Blog",
+        "label": "Tab label",
+        "alignment": "Alignment",
+        "accent_color": "Accent color",
+        "background": "Background",
+        "background_color": "Background color",
+        "subtext": "Subtext",
+        "accent": "Accent",
+        "foreground": "Foreground",
+        "grid_gap": "Grid spacing",
+        "grid_item_width": "Grid item width",
+        "input_corner_radius": "Input corner radius",
+        "layout_direction": "Layout direction",
+        "colors_header": "Colors",
+        "heading": "Heading",
+        "icon": "Icon",
+        "link": "Link",
+        "video": "Video",
+        "logo": "Logo",
+        "logo_height": "Logo height",
+        "menu": "Menu",
+        "customer_account_menu": "Customer account menu",
+        "padding": "Padding",
+        "page_margin": "Page margin",
+        "page_width": "Page width",
+        "show_payment_icons": "Show payment icons",
+        "text_color": "Text color",
+        "text_style": "Text style",
+        "text": "Text",
+        "title": "Title",
+        "content": "Content"
+    },
+    "options": {
+        "alignment": {
+            "left": "Left",
+            "center": "Center",
+            "right": "Right"
+        },
+        "direction": {
+            "horizontal": "Horizontal",
+            "vertical": "Vertical"
+        },
+        "size": {
+            "large": "Large",
+            "small": "Small"
+        },
+        "text_style": {
+            "title": "Title",
+            "subtitle": "Subtitle",
+            "normal": "Normal text"
+        }
+    },
+    "sections": {
+        "cta": {
+            "name": "Call to action",
+            "image_header": "Image",
+            "content_header": "Content",
+            "buttons_header": "Buttons",
+            "style_header": "Style",
+            "button_1_text": "First button text",
+            "button_1_url": "First button URL",
+            "button_2_text": "Second button text",
+            "button_2_url": "Second button URL",
+            "min_height": "Minimum height",
+            "show_accent_icons": "Show accent icons",
+            "icon_size": "Icon size",
+            "mobile_header": "Mobile",
+            "background_image_mobile": "Background image (mobile)",
+            "mobile_bottom_padding": "Bottom padding on mobile",
+            "content_max_width": "Content width"
+        },
+        "product": {
+            "text_color": "Body text colour"
+        },
+        "announcement_bar": {
+            "name": "Announcement bar",
+            "show_currency_selector": "Show currency selector"
+        },
+        "footer_main": {
+            "name": "Footer",
+            "menus_header": "Navigation menus",
+            "menu_heading": "First menu heading",
+            "menu_2_heading": "Second menu heading",
+            "menu_2": "Second menu",
+            "newsletter_header": "Newsletter",
+            "newsletter_heading": "Newsletter heading",
+            "newsletter_subtext": "Newsletter description",
+            "newsletter_background": "Newsletter background color",
+            "social_header": "Social media",
+            "colors_header": "Colors"
+        },
+        "current_batch": {
+            "name": "Current batch",
+            "label": "Label",
+            "meta_header": "Batch details",
+            "location_label": "Location label",
+            "location": "Location",
+            "season_label": "Season label",
+            "season": "Season"
+        },
+        "credentials": {
+            "name": "Credentials",
+            "block_name": "Accordion item",
+            "block_image": "Image",
+            "block_image_info": "Desktop only. Shown when this accordion is open."
+        },
+        "image_text": {
+            "name": "Image + text",
+            "link_text": "Link text",
+            "panel_color": "Panel colour",
+            "max_height": "Maximum height"
+        },
+        "feature_cards": {
+            "name": "Feature cards",
+            "block_name": "Card",
+            "bee_header": "Bee swarm",
+            "card_background_color": "Card background color"
+        },
+        "benefits": {
+            "name": "Benefits",
+            "block_name": "Benefit",
+            "content_header": "Content",
+            "section_label": "Section label",
+            "link_header": "Link",
+            "read_more_text": "Read more text",
+            "read_more_url": "Read more URL",
+            "bee_header": "Bee swarm",
+            "bee_count_max": "Maximum number of bees",
+            "bee_color": "Bee color",
+            "colors_header": "Colors"
+        },
+        "collection_grid": {
+            "name": "Collection grid",
+            "block_name": "Product",
+            "descriptor": "Descriptor (e.g. 350+ MGO / £1 per day)",
+            "content_header": "Content",
+            "section_label": "Section label",
+            "all_products_text": "All products link text",
+            "all_products_url": "All products URL",
+            "card_background_color": "Card background color",
+            "carousel_nav": "Product carousel navigation",
+            "prev": "Previous product",
+            "next": "Next product",
+            "go_to_slide": "Go to product {{ index }}",
+            "servings": "Servings per pack",
+            "name_part_1": "Product name (bold part, e.g. 350+ MGO)",
+            "name_part_2": "Product name (light part, e.g. Defensive)"
+        },
+        "cover_video": {
+            "name": "Cover video",
+            "media_header": "Media",
+            "poster": "Fallback image",
+            "content_header": "Content",
+            "button_text": "Button text",
+            "style_header": "Style",
+            "overlay_opacity": "Overlay darkness",
+            "min_height": "Minimum height"
+        },
+        "cart_drawer": {
+            "name": "Cart drawer",
+            "show_free_delivery_bar": "Show free delivery progress bar",
+            "free_delivery_threshold": "Free delivery threshold",
+            "free_delivery_threshold_info": "Enter the minimum cart value in pence to qualify for free delivery (e.g. 4000 for £40)"
+        },
+        "info_rows": {
+            "name": "Info rows",
+            "batch_text_label": "Row description",
+            "cta_text_label": "Call to action text",
+            "blocks": {
+                "link_row": {
+                    "name": "Link row"
+                },
+                "accordion_row": {
+                    "name": "Accordion row",
+                    "default_open": "Open by default"
+                },
+                "split_accordion_row": {
+                    "name": "Split accordion row"
+                }
+            }
+        },
+        "featured_product": {
+            "name": "Featured product",
+            "product_header": "Product",
+            "tagline": "Tagline",
+            "background_header": "Background pattern",
+            "background_image_desktop": "Pattern image (desktop)",
+            "background_image_mobile": "Pattern image (mobile)",
+            "button_color": "Button color",
+            "button_text_color": "Button text color"
+        },
+        "story": {
+            "name": "Story",
+            "block_name": "Slide",
+            "intro_header": "Intro text",
+            "intro_accent": "Accent phrase",
+            "intro_text": "Body text",
+            "video": "Video",
+            "outro_header": "Outro text",
+            "outro_text": "Body text",
+            "outro_link_text": "Link text",
+            "outro_link_url": "Link URL",
+            "style_header": "Style",
+            "scroll_speed": "Scroll speed",
+            "image_width": "Image width (desktop)",
+            "image_width_mobile": "Image width (mobile)",
+            "show_accent_icons": "Show accent icons",
+            "icon_color": "Accent icon color",
+            "link_highlight_color": "Link highlight color",
+            "colors_header": "Colors"
+        },
+        "header": {
+            "mobile_featured_name": "Featured products",
+            "mobile_featured_label": "Section label",
+            "mobile_featured_product_1": "Product 1",
+            "mobile_featured_product_1_subtitle": "Product 1 description",
+            "mobile_featured_product_2": "Product 2",
+            "mobile_featured_product_2_subtitle": "Product 2 description",
+            "mobile_featured_all_url": "All products URL",
+            "mobile_featured_all_text": "All products button text",
+            "mobile_link_name": "Nav link",
+            "mobile_link_title": "Link title",
+            "mobile_link_url": "URL",
+            "mobile_link_description": "Description",
+            "mobile_link_show_bee_swarms": "Show bee swarm animations",
+            "mobile_link_bee_count_max": "Maximum number of bees",
+            "mobile_link_bee_color": "Bee color",
+            "shop_dropdown_name": "Shop dropdown",
+            "shop_dropdown_linked_nav_title": "Nav link title to trigger",
+            "shop_dropdown_heading": "Heading",
+            "shop_dropdown_description": "Description",
+            "shop_dropdown_cta_text": "CTA link text",
+            "shop_dropdown_cta_url": "CTA link URL",
+            "shop_dropdown_product_1": "Product 1",
+            "shop_dropdown_product_1_subtitle": "Product 1 subtitle",
+            "shop_dropdown_product_2": "Product 2",
+            "shop_dropdown_product_2_subtitle": "Product 2 subtitle",
+            "shop_dropdown_product_3": "Product 3",
+            "shop_dropdown_product_3_subtitle": "Product 3 subtitle",
+            "shop_dropdown_product_4": "Product 4",
+            "shop_dropdown_product_4_subtitle": "Product 4 subtitle"
+        },
+        "blog": {
+            "featured_article": "Featured article",
+            "featured_article_fallback_note": "If no featured article blocks are added, the carousel shows the latest articles automatically.",
+            "featured_count": "Fallback: number of latest articles to show",
+            "articles_per_page": "Articles per page"
+        },
+        "blog_hub": {
+            "name": "Blog hub",
+            "blog_tab": "Blog",
+            "articles_per_blog": "Articles to show per blog",
+            "label_info": "Override the blog title shown in the tab"
+        },
+        "stockists": {
+            "name": "Now stocked in",
+            "block_name": "Logo",
+            "logo_height": "Logo height"
+        },
+        "split_content": {
+            "name": "Image + text (light)",
+            "image_position": "Image position",
+            "image_height": "Image height",
+            "label": "Label",
+            "link_text": "Link text"
+        },
+        "image_quote": {
+            "name": "Image quote",
+            "quote_text": "Quote text",
+            "attribution": "Attribution",
+            "image_tl": "Top-left image (top on mobile)",
+            "image_tr": "Top-right image (desktop only)",
+            "image_bl": "Bottom-left image (desktop only)",
+            "image_br": "Bottom-right image (bottom on mobile)"
+        },
+        "newsletter_popup": {
+            "name": "Newsletter popup",
+            "general_header": "Display",
+            "enabled": "Enable popup",
+            "trigger_page_views": "Show after N page views",
+            "content_header": "Content",
+            "image": "Image",
+            "offer_badge": "Offer badge text",
+            "heading": "Heading",
+            "body_text": "Description",
+            "button_text": "Button text",
+            "discount_code": "Discount code (shown after signup)",
+            "success_heading": "Success heading",
+            "success_body": "Success description",
+            "colors_header": "Colors"
+        }
+    }
+}

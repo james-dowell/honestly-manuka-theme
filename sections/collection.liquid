@@ -1,0 +1,283 @@
+{% comment %}
+  This section is used in the collection template to render collection page
+  listing all products within a collection.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
+{% endcomment %}
+
+<div class="collection-page full-width" style="--cg-btn-bg: #E8B313; --cg-btn-color: #0E0300; --cg-card-bg: #F0ECE5;">
+  <div class="collection-page__inner">
+    <h1 class="collection__title">{{ collection.title }}</h1>
+    {% paginate collection.products by 20 %}
+      <ul class="collection-page__grid" role="list">
+        {% for product in collection.products %}
+          {%- assign variant = product.selected_or_first_available_variant -%}
+          {%- assign variant_price = variant.price | money -%}
+          {%- assign servings = variant.metafields.custom.servings -%}
+          {%- if servings > 0 -%}
+            {%- assign per_day_price = variant.price | divided_by: servings | money -%}
+          {%- endif -%}
+          {%- assign has_discount = false -%}
+          {%- if variant.compare_at_price > variant.price -%}
+            {%- assign has_discount = true -%}
+            {%- assign compare_price_money = variant.compare_at_price | money -%}
+            {%- assign savings_pct = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round -%}
+          {%- endif -%}
+          {%- assign has_hover_image = false -%}
+          {%- if product.variants.size > 1 and product.images[1] != blank -%}
+            {%- assign has_hover_image = true -%}
+          {%- endif -%}
+          <li class="collection-page__item">
+            <div class="collection-grid__card">
+              <a href="{{ product.url }}" class="collection-grid__image-link{% if has_hover_image %} collection-grid__image-link--has-hover{% endif %}">
+                {%- if product.featured_image != blank -%}
+                  {%- assign img_alt = product.featured_image.alt | default: product.title | escape -%}
+                  {{- product.featured_image | image_url: width: 800 | image_tag: class: 'collection-grid__image collection-grid__image--primary', loading: 'lazy', alt: img_alt -}}
+                  {%- if has_hover_image -%}
+                    {{- product.images[1] | image_url: width: 800 | image_tag: class: 'collection-grid__image collection-grid__image--hover', loading: 'lazy', alt: product.images[1].alt | default: product.title | escape -}}
+                  {%- endif -%}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'collection-grid__image collection-grid__image--placeholder' }}
+                {%- endif -%}
+                {%- if has_discount -%}
+                  <span class="collection-grid__badge">Save {{ savings_pct }}%</span>
+                {%- endif -%}
+              </a>
+              <div class="collection-grid__card-body">
+                <div class="collection-grid__name-row">
+                  <a href="{{ product.url }}" class="collection-grid__name">{{ product.title | escape }}</a>
+                  {%- if servings > 0 -%}
+                    <span class="collection-grid__per-day">{{- 'sections.collection_grid.per_day' | t: price: per_day_price -}}</span>
+                  {%- endif -%}
+                </div>
+                <div class="collection-grid__actions">
+                  <a href="{{ product.url }}" class="collection-grid__view-btn">View options</a>
+                  {%- form 'product', product, class: 'collection-grid__form', data-no-subscription: '' -%}
+                    <input type="hidden" name="id" value="{{ variant.id }}">
+                    <input type="hidden" name="selling_plan" value="">
+                    <button
+                      type="submit"
+                      class="collection-grid__btn"
+                      {% unless variant.available %}disabled{% endunless %}
+                    >
+                      {%- if variant.available -%}
+                        Buy {{ variant.title }} &ndash; {{ variant_price -}}
+                        {%- if has_discount -%}<s class="collection-grid__btn-compare">{{ compare_price_money }}</s>{%- endif -%}
+                      {%- else -%}
+                        Sold out &ndash; {{ variant_price -}}
+                      {%- endif -%}
+                    </button>
+                  {%- endform -%}
+                </div>
+              </div>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+
+      <div class="collection-page__pagination">
+        {{ paginate | default_pagination }}
+      </div>
+    {% endpaginate %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .collection__title {
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: 2.5rem;
+    line-height: 1.15;
+    margin: 0 0 2.5rem;
+    padding: 2.5rem 0 0;
+  }
+
+  @media (min-width: 750px) {
+    .collection__title {
+      font-size: 3rem;
+    }
+  }
+
+  .collection-page__inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 0 var(--page-margin);
+  }
+
+  .collection-page__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .collection-page__pagination {
+    margin-top: 2rem;
+  }
+
+  .collection-grid__image-link {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+
+  .collection-grid__image--primary {
+    transition: opacity 0.35s ease;
+  }
+
+  .collection-grid__image--hover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  .collection-grid__image-link--has-hover:hover .collection-grid__image--primary {
+    opacity: 0;
+  }
+
+  .collection-grid__image-link--has-hover:hover .collection-grid__image--hover {
+    opacity: 1;
+  }
+
+  .collection-grid__badge {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.625rem;
+    background: #0E0300;
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    padding: 0.3rem 0.65rem;
+    border-radius: 9999px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .collection-grid__btn-compare {
+    opacity: 0.55;
+    text-decoration: line-through;
+    margin-left: 0.35em;
+    font-weight: 400;
+  }
+
+  .collection-grid__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .collection-grid__view-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 0.875rem 1.25rem;
+    border: 1.5px solid currentColor;
+    border-radius: 9999px;
+    text-decoration: none;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--cg-btn-color, #0E0300);
+    transition: opacity 0.2s ease;
+  }
+
+  .collection-grid__view-btn:hover {
+    opacity: 0.65;
+  }
+
+  .collection-grid__form {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .collection-grid__btn {
+    display: block;
+    width: 100%;
+    padding: 0.875rem 1.25rem;
+    background-color: var(--cg-btn-bg, #E8B313);
+    color: var(--cg-btn-color, #0E0300);
+    border: none;
+    border-radius: 9999px;
+    font-family: var(--font-primary--family);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: filter 0.2s ease;
+  }
+
+  .collection-grid__btn:hover {
+    filter: brightness(0.92);
+  }
+
+  .collection-grid__btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 749px) {
+    .collection-page__grid {
+      grid-template-columns: 1fr;
+      gap: 2.4rem;
+    }
+
+    .collection-page__pagination {
+      margin-top: 2rem;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    document.querySelectorAll('.collection-grid__form').forEach(function (form) {
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (form._adding) return;
+        form._adding = true;
+        var btn = form.querySelector('[type="submit"]');
+        var originalText = btn ? btn.innerHTML : '';
+        if (btn) btn.disabled = true;
+        try {
+          var res = await fetch('/cart/add.js', {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            body: new URLSearchParams(new FormData(form))
+          });
+          if (res.ok) {
+            if (typeof window.__cartDrawerRefresh === 'function') {
+              await window.__cartDrawerRefresh();
+            }
+            if (typeof window.__cartDrawerOpen === 'function') {
+              window.__cartDrawerOpen();
+            } else {
+              window.location.href = '/cart';
+            }
+          } else {
+            var err = await res.json().catch(function () { return {}; });
+            console.error('[collection] add to cart failed', err.description || err);
+          }
+        } catch (err) {
+          console.error('[collection] add to cart error', err);
+        } finally {
+          form._adding = false;
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+          }
+        }
+      });
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.collection",
+  "settings": []
+}
+{% endschema %}

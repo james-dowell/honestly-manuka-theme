@@ -1,0 +1,140 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "product",
+      "settings": {
+        "text_color": "#3a3a3a"
+      }
+    },
+    "current_batch_hqBA4X": {
+      "type": "current-batch",
+      "blocks": {
+        "link_row_mWDETb": {
+          "type": "link_row",
+          "settings": {
+            "text": "Current batch harvested in July 2025, Taranaki, New Zealand",
+            "cta_text": "Keeper & Tasting Notes",
+            "url": ""
+          }
+        },
+        "accordion_row_4xTPDA": {
+          "type": "accordion_row",
+          "settings": {
+            "title": "How to use",
+            "content": "<p>On top of it’s health benefits, Manuka honey just happens to taste amazing. Like the love child of honey and burnt caramel. Take one teaspoon a day, however you like, to benefit from nature’s own shield. Spread it on toast, melt it into tea, trickle it over yoghurt. Enjoy it, then enjoy the benefits.</p>",
+            "default_open": true
+          }
+        },
+        "accordion_row_cziKP3": {
+          "type": "accordion_row",
+          "settings": {
+            "title": "A spoonful of science",
+            "content": "<p>MGO is what makes this honey so special. It provides targeted antibacterial support for the mouth, throat, and digestive system. By clearing away unwanted bacteria, each spoonful helps ease the load on your immune system right where it’s needed most.</p>",
+            "default_open": false
+          }
+        },
+        "accordion_row_nJLEAK": {
+          "type": "accordion_row",
+          "settings": {
+            "title": "Ingredients",
+            "content": "<p>100% Raw New Zealand Mānuka Honey. Nothing else.</p>",
+            "default_open": false
+          }
+        },
+        "accordion_row_bwQXMn": {
+          "type": "accordion_row",
+          "settings": {
+            "title": "Nutritional Information",
+            "content": "<p>Average quantity per 100g: Energy 1197KJ / 286kcal, Fat 0.3g (of which saturates 0.2g), Carbohydrates 81g (of which sugars 79g), Protein 0g, Salt 0g.</p>",
+            "default_open": false
+          }
+        },
+        "accordion_row_zHACw9": {
+          "type": "accordion_row",
+          "settings": {
+            "title": "Storage information",
+            "content": "<p>Storage information: Store between 10°-20° and keep out of direct sunlight to maintain the quality of this product. Do not refrigerate.</p>",
+            "default_open": false
+          }
+        }
+      },
+      "block_order": [
+        "link_row_mWDETb",
+        "accordion_row_4xTPDA",
+        "accordion_row_cziKP3",
+        "accordion_row_nJLEAK",
+        "accordion_row_bwQXMn",
+        "accordion_row_zHACw9"
+      ],
+      "name": "t:sections.current_batch.name",
+      "settings": {
+        "background_color": "#353868",
+        "text_color": "#ffffff",
+        "accent_color": "#C9A84C"
+      }
+    },
+    "benefits_HPWDP3": {
+      "type": "benefits",
+      "blocks": {
+        "benefit_nbwMDJ": {
+          "type": "benefit",
+          "settings": {
+            "heading": "Antibacterial support",
+            "text": "MGO prevents bacterial growth to keep you safe and healthy."
+          }
+        },
+        "benefit_M8JXdc": {
+          "type": "benefit",
+          "settings": {
+            "heading": "Digestive & oral health",
+            "text": "Antibacterial effects reduce harmful microbes and discomfort."
+          }
+        },
+        "benefit_LHtG9F": {
+          "type": "benefit",
+          "settings": {
+            "heading": "Wound healing",
+            "text": "Apply directly to ulcers, burns and wounds to speed up healing."
+          }
+        },
+        "benefit_zfLpqw": {
+          "type": "benefit",
+          "settings": {
+            "heading": "Cold & throat relief",
+            "text": "Antimicrobial to reduce irritation and relieve symptoms."
+          }
+        }
+      },
+      "block_order": [
+        "benefit_nbwMDJ",
+        "benefit_M8JXdc",
+        "benefit_LHtG9F",
+        "benefit_zfLpqw"
+      ],
+      "name": "t:sections.benefits.name",
+      "settings": {
+        "section_label": "Benefits",
+        "read_more_text": "Read more",
+        "read_more_url": "",
+        "bee_count_max": 100,
+        "bee_color": "#e8b313",
+        "background_color": "#f5f0e8",
+        "text_color": "#0E0300"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "current_batch_hqBA4X",
+    "benefits_HPWDP3"
+  ]
+}

@@ -1,0 +1,691 @@
+{% comment %}
+  Styled article page with hero image, rich-text body, share buttons, and related posts.
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/article
+{% endcomment %}
+
+{%- assign read_time = article.metafields.custom.read_time -%}
+{%- assign share_url = shop.url | append: article.url | url_encode -%}
+{%- assign share_title = article.title | url_encode -%}
+
+{%- comment -%} ── Article header (title + meta BEFORE image, per design) ─── {%- endcomment -%}
+<header class="article-header">
+  <div class="article-meta">
+    {%- if article.tags.size > 0 -%}
+      <a href="{{ blog.url }}/tagged/{{ article.tags | first | handleize }}" class="article-meta__tag">
+        {{- article.tags | first | upcase -}}
+      </a>
+      <span class="article-meta__sep" aria-hidden="true">·</span>
+    {%- endif -%}
+    <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}" class="article-meta__date">
+      {{- article.published_at | date: '%e %B %Y' | strip -}}
+    </time>
+    {%- if read_time != blank -%}
+      <span class="article-meta__sep" aria-hidden="true">·</span>
+      <span class="article-meta__read-time">{{ read_time }} {{ 'sections.article.min_read' | t }}</span>
+    {%- endif -%}
+  </div>
+
+  <h1 class="article-title">{{ article.title }}</h1>
+
+  {%- comment -%} Mobile share row (hidden on desktop) {%- endcomment -%}
+  <div class="article-share article-share--inline" aria-label="{{ 'sections.article.share_label' | t }}">
+    <a href="https://twitter.com/intent/tweet?url={{ share_url }}&text={{ share_title }}" class="article-share__btn" target="_blank" rel="noopener" aria-label="Share on X">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.259 5.622L18.243 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </a>
+    <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url }}" class="article-share__btn" target="_blank" rel="noopener" aria-label="Share on Facebook">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+    </a>
+    <a href="https://pinterest.com/pin/create/button/?url={{ share_url }}&description={{ share_title }}{%- if article.image -%}&media={{ article.image | image_url: width: 800 | url_encode }}{%- endif -%}" class="article-share__btn" target="_blank" rel="noopener" aria-label="Pin on Pinterest">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.373 0 0 5.373 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738.096.117.11.219.083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.262 7.929-7.262 4.163 0 7.398 2.967 7.398 6.931 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.632-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>
+    </a>
+    <button type="button" class="article-share__btn" data-copy-url aria-label="{{ 'sections.article.copy_link' | t }}">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+    </button>
+  </div>
+</header>
+
+{%- comment -%} ── Hero image (AFTER header, per design) ─────────────────── {%- endcomment -%}
+{%- if article.image -%}
+  <div class="article-hero">
+    {%- assign hero_alt = article.image.alt | default: article.title | escape -%}
+    {{ article.image | image_url: width: 1600 | image_tag:
+        class: 'article-hero__img',
+        loading: 'eager',
+        fetchpriority: 'high',
+        alt: hero_alt
+    }}
+  </div>
+{%- endif -%}
+
+{%- comment -%} ── Body content with sticky share sidebar ──────────────────── {%- endcomment -%}
+<div class="article-body">
+
+  {%- comment -%} Desktop share sidebar (hidden on mobile) {%- endcomment -%}
+  <aside class="article-share article-share--sidebar" aria-label="{{ 'sections.article.share_label' | t }}">
+    <div class="article-share__inner">
+      <a href="https://twitter.com/intent/tweet?url={{ share_url }}&text={{ share_title }}" class="article-share__btn" target="_blank" rel="noopener" aria-label="Share on X">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.259 5.622L18.243 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url }}" class="article-share__btn" target="_blank" rel="noopener" aria-label="Share on Facebook">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+      </a>
+      <a href="https://pinterest.com/pin/create/button/?url={{ share_url }}&description={{ share_title }}{%- if article.image -%}&media={{ article.image | image_url: width: 800 | url_encode }}{%- endif -%}" class="article-share__btn" target="_blank" rel="noopener" aria-label="Pin on Pinterest">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.373 0 0 5.373 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738.096.117.11.219.083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.262 7.929-7.262 4.163 0 7.398 2.967 7.398 6.931 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.632-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>
+      </a>
+      <button type="button" class="article-share__btn" data-copy-url aria-label="{{ 'sections.article.copy_link' | t }}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  {{ article.content }}
+</div>
+
+{%- comment -%} ── Related articles ───────────────────────────────── {%- endcomment -%}
+{%- assign related_ids = '' -%}
+{%- assign related_count = 0 -%}
+
+{%- for a in blog.articles limit: 50 -%}
+  {%- if related_count >= 3 -%}{%- break -%}{%- endif -%}
+  {%- if a.id == article.id -%}{%- continue -%}{%- endif -%}
+  {%- assign is_related = false -%}
+  {%- for tag in article.tags -%}
+    {%- if a.tags contains tag -%}
+      {%- assign is_related = true -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if is_related -%}
+    {%- assign related_ids = related_ids | append: a.id | append: ',' -%}
+    {%- assign related_count = related_count | plus: 1 -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if related_count < 3 -%}
+  {%- for a in blog.articles limit: 20 -%}
+    {%- if related_count >= 3 -%}{%- break -%}{%- endif -%}
+    {%- if a.id == article.id -%}{%- continue -%}{%- endif -%}
+    {%- assign id_check = a.id | append: ',' -%}
+    {%- unless related_ids contains id_check -%}
+      {%- assign related_ids = related_ids | append: id_check -%}
+      {%- assign related_count = related_count | plus: 1 -%}
+    {%- endunless -%}
+  {%- endfor -%}
+{%- endif -%}
+
+{%- if related_count > 0 -%}
+  <section class="article-related full-width">
+    <div class="article-related__inner">
+      <div class="article-related__header">
+        <h2 class="article-related__heading">{{ section.settings.related_heading }}</h2>
+        <a href="{{ blog.url }}" class="article-related__view-all">
+          {{- 'sections.article.view_all' | t | upcase -}}
+        </a>
+      </div>
+      <div class="article-related__grid">
+        {%- assign rendered = 0 -%}
+        {%- for a in blog.articles limit: 50 -%}
+          {%- if rendered >= related_count -%}{%- break -%}{%- endif -%}
+          {%- assign id_check = a.id | append: ',' -%}
+          {%- if related_ids contains id_check -%}
+            <a href="{{ a.url }}" class="article-related__card">
+              <div class="article-related__card-img-wrap">
+                {%- if a.image -%}
+                  {%- assign card_alt = a.image.alt | default: a.title | escape -%}
+                  {{ a.image | image_url: width: 600 | image_tag:
+                      class: 'article-related__card-img',
+                      alt: card_alt,
+                      loading: 'lazy'
+                  }}
+                {%- else -%}
+                  <div class="article-related__card-img article-related__card-img--placeholder"></div>
+                {%- endif -%}
+              </div>
+              <div class="article-related__card-body">
+                {%- if a.tags.size > 0 -%}
+                  <span class="article-related__card-tag">{{ a.tags | first | upcase }}</span>
+                {%- endif -%}
+                <span class="article-related__card-title">{{ a.title }}</span>
+              </div>
+            </a>
+            {%- assign rendered = rendered | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+{%- comment -%} ── Comments ───────────────────────────────────────── {%- endcomment -%}
+{% if blog.comments_enabled? %}
+  <div class="article-comments">
+    <h2>{{ 'blog.article_comments' | t }}</h2>
+
+    <div id="comments">
+      {% paginate article.comments by 10 %}
+        {% for comment in article.comments %}
+          <div class="article-comment">
+            <p class="article-comment__author">{{ comment.author }}</p>
+            <p class="article-comment__date">{{ comment.created_at | time_tag: format: 'date' }}</p>
+            <p class="article-comment__body">{{ comment.content }}</p>
+          </div>
+        {% endfor %}
+        {{ paginate | default_pagination: anchor: 'comments' }}
+      {% endpaginate %}
+    </div>
+
+    {% form 'new_comment', article %}
+      <h2>{{ 'blog.comment_form_title' | t }}</h2>
+      {{ form.errors | default_errors }}
+      <div>
+        <label for="author">{{ 'blog.comment_form_name' | t }}</label>
+        <input type="text" name="comment[author]" id="author" value="{{ form.author }}" required>
+      </div>
+      <div>
+        <label for="email">{{ 'blog.comment_form_email' | t }}</label>
+        <input type="email" name="comment[email]" id="email" value="{{ form.email }}" required>
+      </div>
+      <div>
+        <label for="body">{{ 'blog.comment_form_body' | t }}</label>
+        <textarea name="comment[body]" id="body" required>{{ form.body }}</textarea>
+      </div>
+      <input type="submit" value="{{ 'blog.comment_form_submit' | t }}">
+    {% endform %}
+  </div>
+{% endif %}
+
+{% stylesheet %}
+
+  /* ── Hero image ──────────────────────────────── */
+
+  .article-hero {
+    aspect-ratio: 16 / 7;
+    overflow: hidden;
+    background: #e8e2dc;
+  }
+
+  @media (max-width: 749px) {
+    .article-hero {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  .article-hero__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ── Article header ─────────────────────────── */
+
+  .article-header {
+    max-width: 44rem;
+    margin-inline: auto;
+    padding-block: 2.5rem 1.5rem;
+  }
+
+  .article-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    margin-block-end: 1rem;
+  }
+
+  .article-meta__tag {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-foreground);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .article-meta__tag:hover { text-decoration: underline; }
+
+  .article-meta__sep {
+    font-size: 0.6875rem;
+    color: #999;
+  }
+
+  .article-meta__date,
+  .article-meta__read-time {
+    font-size: 0.6875rem;
+    color: #999;
+    letter-spacing: 0.03em;
+  }
+
+  /* Accent font for the H1, matching the theme's editorial type convention */
+  .article-title {
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  /* ── Social share buttons ────────────────────── */
+
+  .article-share__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.125rem;
+    height: 2.125rem;
+    border: 1px solid #ddd8d2;
+    border-radius: 50%;
+    color: #999;
+    background: var(--color-background);
+    text-decoration: none;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .article-share__btn:hover {
+    color: var(--color-foreground);
+    border-color: var(--color-foreground);
+  }
+
+  .article-share__btn svg {
+    width: 0.8125rem;
+    height: 0.8125rem;
+    flex-shrink: 0;
+  }
+
+  /* Mobile inline share row (shown below title on small screens) */
+  .article-share--inline {
+    display: none;
+  }
+
+  /* Desktop sticky sidebar (positioned outside the 44rem column) */
+  .article-share--sidebar {
+    position: absolute;
+    left: calc(-2.125rem - 1.5rem); /* icon width + gap */
+    top: 0;
+    height: 100%;
+    width: 2.125rem;
+    padding-block-start: 1rem;
+  }
+
+  .article-share--sidebar .article-share__inner {
+    position: sticky;
+    top: 5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  /* ── Article body (rich text) ───────────────── */
+
+  .article-body {
+    position: relative; /* context for sidebar absolute positioning */
+    max-width: 44rem;
+    margin-inline: auto;
+    padding-block: 2rem 4.5rem;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    /* Explicit color prevents AI-generated content inline styles from leaking */
+    color: var(--color-foreground);
+  }
+
+  /* Reinforce link color — inline styles from pasted content can override inheritance */
+  .article-body a,
+  .article-body a:link,
+  .article-body a:visited {
+    color: var(--color-accent);
+  }
+
+  .article-body > * + * {
+    margin-block-start: 1.25em;
+  }
+
+  /* Accent font for all editorial headings within body */
+  .article-body h2 {
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: clamp(1.375rem, 3vw, 1.875rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    margin-block: 1.25em 0.25em;
+  }
+
+  .article-body h3 {
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: clamp(1.125rem, 2.5vw, 1.375rem);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin-block: 2em 0.25em;
+  }
+
+  .article-body h4,
+  .article-body h5,
+  .article-body h6 {
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    margin-block: 1.75em 0.25em;
+  }
+
+  .article-body p { margin: 0.75em 0; }
+
+  .article-body a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+
+  .article-body a:hover { color: var(--color-foreground); }
+
+  .article-body strong,
+  .article-body b { font-weight: 700; }
+
+  .article-body em,
+  .article-body i { font-style: italic; }
+
+  .article-body ul,
+  .article-body ol {
+    padding-inline-start: 1.5em;
+    margin: 1.5em 0;
+  }
+
+  .article-body ul { list-style-type: disc; }
+  .article-body ol { list-style-type: decimal; }
+
+  .article-body li + li { margin-block-start: 0.5em; }
+
+  /* Pull-quote blockquote — background box style */
+  .article-body blockquote {
+    margin-inline: 0;
+    margin-block: 2em 2em;
+    padding: 1.5rem 1.75rem;
+    background: #fdf6e3;
+    border-radius: 4px;
+    font-family: var(--font-accent--family);
+    font-style: italic;
+    font-size: clamp(1.15rem, 2.5vw, 1.5rem);
+    line-height: 1.5;
+    color: var(--color-foreground);
+    border: none;
+  }
+
+  .article-body blockquote p { font-size: inherit; line-height: inherit; }
+
+  .article-body blockquote cite,
+  .article-body blockquote footer {
+    display: block;
+    margin-block-start: 0.875em;
+    font-style: normal;
+    font-family: var(--font-primary--family);
+    font-size: 0.8125rem;
+    color: #888;
+    letter-spacing: 0.02em;
+  }
+
+  .article-body figcaption {
+    display: block;
+    margin-block-start: 0.5em;
+    font-style: normal;
+    font-size: 0.8125rem;
+    color: #888;
+    letter-spacing: 0.01em;
+  }
+
+  .article-body figure { margin-inline: 0; }
+  .article-body figure img { border-radius: 4px; }
+
+  .article-body img {
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+
+  .article-body hr {
+    border: none;
+    border-block-start: 1px solid #e0dbd5;
+    margin-block: 2.5em;
+  }
+
+  .article-body {
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .article-body table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    margin-block: 0;
+  }
+
+  .article-body th,
+  .article-body td {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #e0dbd5;
+    vertical-align: top;
+  }
+
+  .article-body th {
+    font-weight: 600;
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-size: 0.875rem;
+    letter-spacing: 0.03em;
+    border-bottom-width: 2px;
+  }
+
+  .article-body tr:last-child td { border-bottom: none; }
+
+  /* Copy buttons from AI-generated content */
+  .article-body button:not([data-copy-url]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0.25rem;
+    background: transparent;
+    border: 1px solid #ddd8d2;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #999;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    vertical-align: middle;
+  }
+
+  .article-body button:not([data-copy-url]):hover {
+    background: #f7f4f0;
+    color: var(--color-foreground);
+    border-color: #b8b0a8;
+  }
+
+  .article-body button:not([data-copy-url]) svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+
+  /* ── Related articles ────────────────────────── */
+
+  .article-related {
+    background: #f7f4f0;
+    padding-block: 4rem;
+    margin-block-start: 1rem;
+  }
+
+  .article-related__inner {
+    max-width: var(--page-width);
+    margin-inline: auto;
+    padding-inline: var(--page-margin);
+  }
+
+  .article-related__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-end: 2rem;
+  }
+
+  .article-related__heading {
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .article-related__view-all {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-foreground);
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .article-related__view-all:hover { text-decoration: underline; }
+
+  .article-related__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem 1.5rem;
+  }
+
+  @media (max-width: 899px) {
+    .article-related__grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 599px) {
+    .article-related__grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+
+  .article-related__card {
+    display: block;
+    text-decoration: none;
+    color: var(--color-foreground);
+  }
+
+  .article-related__card-img-wrap {
+    display: block;
+    overflow: hidden;
+    border-radius: 4px;
+    aspect-ratio: 16 / 10;
+    background: #e8e2dc;
+  }
+
+  .article-related__card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+  }
+
+  .article-related__card-img--placeholder {
+    width: 100%;
+    height: 100%;
+    background: #ccc;
+  }
+
+  .article-related__card:hover .article-related__card-img { transform: scale(1.03); }
+
+  .article-related__card-body {
+    padding-block-start: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .article-related__card-tag {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #888;
+  }
+
+  .article-related__card-title {
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: clamp(1rem, 1.5vw, 1.1875rem);
+    line-height: 1.3;
+  }
+
+  .article-related__card:hover .article-related__card-title { text-decoration: underline; }
+
+  /* ── Responsive overrides ────────────────────── */
+
+  /* Hide desktop sidebar, show inline share row on narrow screens */
+  @media (max-width: 860px) {
+    .article-share--sidebar { display: none; }
+    .article-share--inline {
+      display: flex;
+      gap: 0.5rem;
+      padding-block-start: 1.25rem;
+    }
+  }
+
+  @media (max-width: 749px) {
+    .article-header { padding-block-start: 1.75rem; }
+
+    .article-body {
+      font-size: 1rem;
+      padding-block-end: 3rem;
+      overflow-x: hidden;
+    }
+
+    .article-body table {
+      display: block;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+    }
+
+    .article-related { padding-block: 2.5rem; }
+  }
+
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    document.querySelectorAll('[data-copy-url]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        navigator.clipboard.writeText(window.location.href).then(function () {
+          var prev = btn.getAttribute('aria-label');
+          btn.setAttribute('aria-label', 'Copied!');
+          setTimeout(function () { btn.setAttribute('aria-label', prev); }, 2000);
+        });
+      });
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.article",
+  "settings": [
+    {
+      "type": "text",
+      "id": "related_heading",
+      "label": "t:sections.article.related_heading",
+      "default": "More like this"
+    }
+  ]
+}
+{% endschema %}

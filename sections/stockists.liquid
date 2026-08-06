@@ -1,0 +1,284 @@
+{%- comment -%} Stockists — horizontal scrolling logo ticker with pinned label {%- endcomment -%}
+
+<section
+  class="stockists full-width"
+  style="
+    --st-bg: {{ section.settings.background_color }};
+    --st-color: {{ section.settings.text_color }};
+    --st-logo-height: {{ section.settings.logo_height }}px;
+    --st-duration: {{ section.settings.scroll_speed }}s;
+  "
+>
+  <div class="stockists__inner">
+    {%- if section.settings.label != blank -%}
+      <p class="stockists__label">{{- section.settings.label -}}</p>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="stockists__track-wrap" aria-label="{{ section.settings.label | escape }}">
+        <div class="stockists__track">
+          {%- comment -%} Single canonical list — JS clones it to fill the viewport {%- endcomment -%}
+          <ul class="stockists__list">
+            {%- for block in section.blocks -%}
+              {%- if block.settings.logo != blank -%}
+                <li class="stockists__item" {{ block.shopify_attributes }}>
+                  {{-
+                    block.settings.logo
+                    | image_url: width: 400
+                    | image_tag:
+                        loading: 'lazy',
+                        alt: block.settings.logo.alt | default: ''
+                  -}}
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .stockists {
+    background-color: var(--st-bg);
+    color: var(--st-color);
+    overflow: hidden;
+  }
+
+  .stockists__inner {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 2.5rem;
+    padding: 1.25rem 0 1.25rem var(--page-margin);
+  }
+
+  /* ── Label ── */
+  .stockists__label {
+    margin: 0;
+    font-size: 1rem;
+    letter-spacing: -0.03em;
+    color: var(--st-color);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* ── Ticker track ── */
+  .stockists__track-wrap {
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .stockists__track {
+    display: inline-flex;
+    will-change: transform;
+  }
+
+  /* Animation applied by JS once list width is known */
+  .stockists__track.is-ready {
+    animation: stockists-scroll var(--st-duration) linear infinite;
+  }
+
+  .stockists__list {
+    display: flex;
+    align-items: center;
+    gap: 170px;
+    list-style: none;
+    margin: 0;
+    /* Trailing padding = gap so the join between adjacent lists stays consistent */
+    padding: 0 170px 0 0;
+    flex-shrink: 0;
+  }
+
+  /* ── Logo images ── */
+  .stockists__item img {
+    height: var(--st-logo-height);
+    width: auto;
+    max-width: none;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* Animation moves exactly one list width — set as a px variable by JS */
+  @keyframes stockists-scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(calc(-1 * var(--st-list-width, 0px))); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stockists__track {
+      animation: none !important;
+    }
+  }
+
+  /* ── Mobile ── */
+  @media (max-width: 749px) {
+    .stockists__inner {
+      gap: 1.5rem;
+      padding: 1rem 0 1rem var(--page-margin);
+    }
+
+    .stockists__list {
+      gap: 80px;
+      padding-right: 80px;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    document.querySelectorAll('.stockists').forEach(function (section) {
+      var track = section.querySelector('.stockists__track');
+      var canonical = track && track.querySelector('.stockists__list');
+      if (!track || !canonical) return;
+
+      function setup() {
+        /* Remove all previous clones, keeping only the canonical list */
+        Array.from(track.querySelectorAll('.stockists__list')).forEach(function (list, i) {
+          if (i > 0) list.remove();
+        });
+
+        var listWidth = canonical.offsetWidth;
+        if (!listWidth) return;
+
+        /*
+         * We need enough copies so that at any scroll position the viewport
+         * is always full. Strategy: fill 3× the viewport width ahead of the
+         * starting position, then add 1 extra safety copy.
+         */
+        var copies = Math.ceil((window.innerWidth * 3) / listWidth) + 1;
+        copies = Math.max(copies, 2);
+
+        for (var i = 1; i < copies; i++) {
+          var clone = canonical.cloneNode(true);
+          clone.setAttribute('aria-hidden', 'true');
+          /* Strip Shopify editor block attributes from clones */
+          clone.removeAttribute('data-shopify-editor-block');
+          clone.querySelectorAll('[data-shopify-editor-block]').forEach(function (el) {
+            el.removeAttribute('data-shopify-editor-block');
+          });
+          track.appendChild(clone);
+        }
+
+        /*
+         * Tell the keyframe animation the exact pixel distance to travel —
+         * one canonical list width. This guarantees the reset from the end
+         * back to the start is invisible (both positions look identical).
+         */
+        track.style.setProperty('--st-list-width', listWidth + 'px');
+
+        /* Restart the animation cleanly */
+        track.classList.remove('is-ready');
+        track.style.animation = 'none';
+        /* Force reflow so the browser registers the change */
+        void track.offsetWidth;
+        track.style.animation = '';
+        track.classList.add('is-ready');
+      }
+
+      /* Wait for images to report their natural dimensions before measuring */
+      var images = Array.from(canonical.querySelectorAll('img'));
+      var pending = images.filter(function (img) { return !img.complete; });
+
+      if (pending.length === 0) {
+        requestAnimationFrame(function () { requestAnimationFrame(setup); });
+      } else {
+        var loaded = 0;
+        pending.forEach(function (img) {
+          function onLoad() {
+            loaded++;
+            if (loaded >= pending.length) {
+              requestAnimationFrame(function () { requestAnimationFrame(setup); });
+            }
+          }
+          img.addEventListener('load', onLoad, { once: true });
+          img.addEventListener('error', onLoad, { once: true });
+        });
+      }
+
+      /* Recalculate on viewport resize (debounced) */
+      var resizeTimer;
+      if (window.ResizeObserver) {
+        new ResizeObserver(function () {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(setup, 150);
+        }).observe(section);
+      } else {
+        window.addEventListener('resize', function () {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(setup, 150);
+        });
+      }
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:sections.stockists.name",
+  "max_blocks": 20,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:labels.label",
+      "default": "Now stocked in..."
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "label": "t:sections.stockists.logo_height",
+      "min": 16,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "scroll_speed",
+      "label": "t:sections.stockists.scroll_speed",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "s",
+      "default": 25
+    },
+    {
+      "type": "header",
+      "content": "t:labels.colors_header"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:labels.background_color",
+      "default": "#1c2d5a"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.text_color",
+      "default": "#ffffff"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "logo",
+      "name": "t:sections.stockists.block_name",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "logo",
+          "label": "t:labels.logo"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.stockists.name"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,60 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "header",
+  "name": "t:general.header",
+  "sections": {
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "settings": {
+        "text": "Free shipping on orders over £50",
+        "background_color": "#1c2d5a",
+        "text_color": "#ffffff",
+        "show_currency_selector": true
+      }
+    },
+    "header": {
+      "type": "header",
+      "blocks": {
+        "shop_dropdown_gghQp7": {
+          "type": "shop_dropdown",
+          "settings": {
+            "linked_nav_title": "Shop",
+            "heading": "Honestly Mānuka",
+            "description": "The highest quality Manuka Honey, direct from New  Zealand beekeepers.",
+            "cta_text": "All Products",
+            "cta_url": "shopify://collections/manuka-honey",
+            "product_1": "honestly-manuka-defensive-350-mgo-250g",
+            "product_1_subtitle": "",
+            "product_2": "honestly-manuka-restorative-550-mgo-250g",
+            "product_2_subtitle": "",
+            "product_3": "honestly-manuka-defensive-850-mgo-250g",
+            "product_3_subtitle": "",
+            "product_4": "honestly-manuka-defensive-850-mgo-250g",
+            "product_4_subtitle": ""
+          }
+        }
+      },
+      "block_order": [
+        "shop_dropdown_gghQp7"
+      ],
+      "settings": {
+        "logo": "shopify://shop_images/Honestly.Logo-Master.RGB.250px.png",
+        "logo_max_height": 56,
+        "menu": "main-menu",
+        "customer_account_menu": "customer-account-main-menu"
+      }
+    }
+  },
+  "order": [
+    "announcement-bar",
+    "header"
+  ]
+}

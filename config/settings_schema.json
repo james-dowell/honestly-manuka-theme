@@ -1,0 +1,87 @@
+[
+    {
+        "name": "theme_info",
+        "theme_name": "Skeleton",
+        "theme_version": "0.1.0",
+        "theme_author": "Shopify",
+        "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+        "theme_support_url": "https://support.shopify.com/"
+    },
+    {
+        "name": "t:general.typography",
+        "settings": [
+            {
+                "type": "header",
+                "content": "t:general.fonts"
+            },
+            {
+                "type": "paragraph",
+                "content": "Primary (Silka) and accent (Plantin MT Pro) fonts are self-hosted in the theme and not selectable here."
+            },
+            {
+                "type": "font_picker",
+                "id": "type_heading_font",
+                "default": "work_sans_n7",
+                "label": "t:general.heading"
+            }
+        ]
+    },
+    {
+        "name": "t:general.layout",
+        "settings": [
+            {
+                "type": "range",
+                "id": "max_page_width",
+                "label": "t:labels.page_width",
+                "min": 60,
+                "max": 160,
+                "step": 5,
+                "unit": "rem",
+                "default": 90
+            },
+            {
+                "type": "range",
+                "id": "min_page_margin",
+                "min": 10,
+                "max": 100,
+                "step": 1,
+                "unit": "px",
+                "label": "t:labels.page_margin",
+                "default": 20
+            }
+        ]
+    },
+    {
+        "name": "t:general.colors",
+        "settings": [
+            {
+                "type": "color",
+                "id": "background_color",
+                "default": "#FFFFFF",
+                "label": "t:labels.background"
+            },
+            {
+                "type": "color",
+                "id": "foreground_color",
+                "default": "#0E0300",
+                "label": "t:labels.foreground"
+            },
+            {
+                "type": "color",
+                "id": "accent_color",
+                "default": "#B8860B",
+                "label": "t:labels.accent"
+            },
+            {
+                "type": "range",
+                "id": "input_corner_radius",
+                "min": 0,
+                "max": 10,
+                "step": 1,
+                "unit": "px",
+                "label": "t:labels.input_corner_radius",
+                "default": 4
+            }
+        ]
+    }
+]

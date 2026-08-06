@@ -1,0 +1,50 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "current": {
+    "type_primary_font": "barlow_n4",
+    "type_heading_font": "barlow_n6",
+    "type_accent_font": "lora_n4",
+    "max_page_width": 80,
+    "accent_color": "#e8b313",
+    "sections": {
+      "cart-drawer": {
+        "type": "cart-drawer",
+        "settings": {
+          "show_free_delivery_bar": false
+        }
+      },
+      "newsletter-popup": {
+        "type": "newsletter-popup",
+        "settings": {
+          "enabled": true,
+          "trigger_page_views": 2,
+          "image": "shopify://shop_images/2FBA8659-C153-4491-8E86-5384E1BFA770_1_105_c_1_1.png",
+          "offer_badge": "£5 CREDIT",
+          "heading": "Get £5 off your first order",
+          "body_text": "Join our newsletter for exclusive offers, new batch alerts and stories from the hive.",
+          "button_text": "Claim my £5",
+          "discount_code": "WELCOME5",
+          "success_heading": "Here's your code",
+          "success_body": "Add it at checkout. We've also sent a reminder to your inbox.",
+          "background_color": "#ffffff"
+        }
+      }
+    },
+    "content_for_index": [],
+    "blocks": {
+      "14060646107696862457": {
+        "type": "shopify://apps/judge-me-reviews/blocks/judgeme_core/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+        "disabled": false,
+        "settings": {}
+      }
+    }
+  }
+}

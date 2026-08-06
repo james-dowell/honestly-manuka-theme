@@ -1,0 +1,157 @@
+{%- comment -%} Heading section – large accent-font heading, <em> changes colour only {%- endcomment -%}
+
+<section
+  class="section-heading full-width"
+  style="
+    --heading-color: {{ section.settings.text_color }};
+    --heading-bg: {{ section.settings.background_color }};
+    --heading-font-size: {{ section.settings.font_size }}px;
+  "
+>
+  <div class="section-heading__inner{% if section.settings.alignment == 'center' %} section-heading__inner--center{% endif %}">
+    {%- if section.settings.heading != blank -%}
+      <div class="section-heading__text">
+        {{- section.settings.heading -}}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.subtext != blank -%}
+      <p class="section-heading__subtext">{{ section.settings.subtext }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .section-heading {
+    background-color: var(--heading-bg);
+    color: var(--heading-color);
+  }
+
+  .section-heading__inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 4rem var(--page-margin) 5rem;
+  }
+
+  /* ── Off-centre: text block sits left, ~60% of content width ── */
+  .section-heading__text {
+    max-width: 960px;
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: var(--heading-font-size);
+    line-height: 1.25;
+    color: var(--heading-color);
+  }
+
+  /* Reset richtext <p> tags */
+  .section-heading__text p {
+    font-size: inherit;
+    line-height: inherit;
+    font-family: inherit;
+    font-style: inherit;
+    color: inherit;
+    margin: 0;
+  }
+
+  /* ── <em> = gold only, font already accent ─────────────────── */
+  .section-heading__text em {
+    color: var(--color-accent);
+    font-style: inherit;
+  }
+
+  /* ── Center variant ─────────────────────────────────────────── */
+  .section-heading__inner--center {
+    text-align: center;
+  }
+
+  .section-heading__inner--center .section-heading__text {
+    max-width: 70%;
+    margin: 0 auto;
+  }
+
+  /* ── Optional subtext ───────────────────────────────────────── */
+  .section-heading__subtext {
+    margin: 1.5rem 0 0;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--heading-color);
+    opacity: 0.7;
+    max-width: 40ch;
+  }
+
+  .section-heading__inner--center .section-heading__subtext {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  @media (max-width: 749px) {
+    .section-heading__inner {
+      padding: 3rem var(--page-margin) 3.5rem;
+    }
+
+    /* Full width on mobile */
+    .section-heading__text,
+    .section-heading__inner--center .section-heading__text {
+      max-width: 100%;
+      font-size: clamp(1.75rem, 8vw, 2.5rem);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Heading",
+  "presets": [
+    {
+      "name": "Heading"
+    }
+  ],
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Use italic in the editor to colour a word gold — the entire heading uses the accent font.",
+      "default": "<p><em>Honestly</em> are a small team of beekeepers based in Aotearoa (New Zealand). We produce small batch, highly concentrated Manuka made to support everyday health.</p>"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Font size",
+      "min": 20,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "textarea",
+      "id": "subtext",
+      "label": "Subtext"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text colour",
+      "default": "#0E0300"
+    }
+  ]
+}
+{% endschema %}

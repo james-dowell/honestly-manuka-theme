@@ -1,0 +1,273 @@
+{%- comment -%} Product reviews – Reviews.io Polaris widget {%- endcomment -%}
+
+{%- assign ruk_variant = product.selected_or_first_available_variant -%}
+{%- assign ruk_sku = product.variants | map: 'sku' | join: ';' -%}
+{%- assign ruk_ids = product.variants | map: 'id' | join: ';' -%}
+{%- assign ruk_widget_sku = ruk_sku | append: ';' | append: ruk_ids -%}
+{%- comment -%} Include SKUs of any linked products so their reviews are combined {%- endcomment -%}
+{%- for linked_product in product.metafields.custom.combined_review_products.value -%}
+  {%- assign linked_sku = linked_product.variants | map: 'sku' | join: ';' -%}
+  {%- assign linked_ids = linked_product.variants | map: 'id' | join: ';' -%}
+  {%- assign ruk_widget_sku = ruk_widget_sku | append: ';' | append: linked_product.handle | append: ';' | append: linked_sku | append: ';' | append: linked_ids -%}
+{%- endfor -%}
+{%- assign ruk_price = ruk_variant.price | money_without_currency -%}
+{%- assign ruk_description = product.description | strip_html | strip_newlines | escape -%}
+{%- assign ruk_url = shop.url | append: product.url -%}
+{%- assign ruk_variant_url = shop.url | append: ruk_variant.url -%}
+{%- assign ruk_expire = 'now' | date: '%s' | plus: 31536000 | date: '%Y-%m-%d' -%}
+{%- assign ruk_availability = 'OutOfStock' -%}
+{%- if product.available -%}{%- assign ruk_availability = 'InStock' -%}{%- endif -%}
+{%- assign ruk_image = '' -%}
+{%- if ruk_variant.image -%}
+  {%- assign ruk_image = ruk_variant.image.src | image_url: '1200x' | prepend: 'https:' -%}
+{%- elsif product.featured_image -%}
+  {%- assign ruk_image = product.featured_image.src | image_url: 'grande' | prepend: 'https:' -%}
+{%- endif -%}
+{%- assign ruk_name = product.title | strip_html | escape -%}
+{%- if ruk_variant.title != 'Default Title' -%}
+  {%- assign ruk_name = ruk_name | append: ' - ' | append: ruk_variant.title -%}
+{%- endif -%}
+{%- assign ruk_sku_or_id = ruk_variant.id | append: '' -%}
+{%- if ruk_variant.sku != blank -%}{%- assign ruk_sku_or_id = ruk_variant.sku -%}{%- endif -%}
+{%- assign ruk_barcode_len = ruk_variant.barcode | size -%}
+
+<section class="product-reviews full-width">
+  <div class="product-reviews__inner">
+    <div id="ReviewsWidget"></div>
+  </div>
+</section>
+
+<script src="https://widget.reviews.co.uk/polaris/build.js"></script>
+<script>
+  new ReviewsWidget('#ReviewsWidget', {
+    store: 'honestlymanuka.com',
+    widget: 'polaris',
+
+    options: {
+      types: 'product_review',
+      enable_sentiment_analysis: false,
+      lang: 'en',
+      layout: '',
+      per_page: 3,
+
+      store_review: { hide_if_no_results: true },
+      third_party_review: { hide_if_no_results: true },
+
+      product_review: {
+        sku: {{ ruk_widget_sku | json }},
+        enable_rich_snippets: true,
+        structured_data: {
+          category: {{ product.type | json }},
+          url: {{ ruk_url | json }},
+          image: {{ ruk_image | json }},
+          description: {{ ruk_description | json }},
+          {%- if ruk_barcode_len == 14 %}
+          gtin14: {{ ruk_variant.barcode | json }},
+          {%- elsif ruk_barcode_len == 13 %}
+          gtin13: {{ ruk_variant.barcode | json }},
+          {%- elsif ruk_barcode_len == 12 %}
+          gtin12: {{ ruk_variant.barcode | json }},
+          {%- endif %}
+          offers: [{
+            type: 'Offer',
+            priceCurrency: {{ cart.currency.iso_code | json }},
+            price: {{ ruk_price | json }},
+            itemCondition: 'http://schema.org/NewCondition',
+            availability: 'http://schema.org/{{ ruk_availability }}',
+            url: {{ ruk_variant_url | json }},
+            image: {{ ruk_image | json }},
+            name: {{ ruk_name | json }},
+            sku: {{ ruk_sku_or_id | json }},
+            description: {{ ruk_description | json }},
+            priceValidUntil: {{ ruk_expire | json }},
+          }],
+          brand: {
+            type: 'Brand',
+            name: {{ product.vendor | escape | json }},
+          },
+        },
+      },
+
+      header: {
+        enable_summary: true,
+        enable_ratings: true,
+        enable_attributes: false,
+        enable_image_gallery: false,
+        enable_percent_recommended: false,
+        enable_write_review: true,
+        enable_ask_question: false,
+        enable_sub_header: false,
+        rating_decimal_places: 2,
+        use_write_review_button: false,
+        enable_if_no_results: false,
+        show_review_title_field: false,
+      },
+
+      filtering: {
+        enable: true,
+        enable_text_search: false,
+        enable_sorting: true,
+        enable_product_filter: false,
+        enable_media_filter: true,
+        enable_overall_rating_filter: true,
+        enable_language_filter: false,
+        enable_language_filter_language_change: false,
+        enable_ratings_filters: false,
+        enable_attributes_filters: false,
+        enable_expanded_filters: false,
+      },
+
+      reviews: {
+        enable_avatar: true,
+        enable_reviewer_name: true,
+        enable_reviewer_address: false,
+        enable_verified_badge: true,
+        enable_subscriber_badge: false,
+        enable_reviewer_recommends: false,
+        enable_attributes: false,
+        enable_product_name: true,
+        enable_link_product: false,
+        enable_review_title: undefined,
+        enable_replies: true,
+        enable_images: true,
+        enable_ratings: false,
+        enable_share: true,
+        enable_helpful_vote: true,
+        enable_helpful_display: true,
+        enable_report: true,
+        enable_date: true,
+        date_format: 'undefined',
+        date_location: 'undefined',
+        enable_third_party_source: false,
+        enable_duplicate_reviews: undefined,
+        combine_title_stars: true,
+      },
+    },
+
+    translations: {
+      'Verified Customer': 'Verified Customer',
+    },
+
+    styles: {
+      '--base-font-size': '16px',
+
+      '--common-button-font-family': 'inherit',
+      '--common-button-font-size': '15px',
+      '--common-button-font-weight': '500',
+      '--common-button-letter-spacing': '0',
+      '--common-button-text-transform': 'none',
+      '--common-button-vertical-padding': '10px',
+      '--common-button-horizontal-padding': '20px',
+      '--common-button-border-width': '1.5px',
+      '--common-button-border-radius': '9999px',
+
+      '--primary-button-bg-color': 'transparent',
+      '--primary-button-border-color': '#E8B313',
+      '--primary-button-text-color': '#0E0300',
+
+      '--secondary-button-bg-color': '#0E0300',
+      '--secondary-button-border-color': '#0E0300',
+      '--secondary-button-text-color': '#ffffff',
+
+      '--common-star-color': '#E8B313',
+      '--common-star-disabled-color': 'rgba(232, 179, 19, 0.25)',
+      '--medium-star-size': '22px',
+      '--small-star-size': '19px',
+
+      '--heading-text-color': '#0E0300',
+      '--heading-text-font-weight': '600',
+      '--heading-text-font-family': 'inherit',
+      '--heading-text-line-height': '1.4',
+      '--heading-text-letter-spacing': '0',
+      '--heading-text-transform': 'none',
+
+      '--body-text-color': '#0E0300',
+      '--body-text-font-weight': '400',
+      '--body-text-font-family': 'inherit',
+      '--body-text-line-height': '1.6',
+      '--body-text-letter-spacing': '0',
+      '--body-text-transform': 'none',
+
+      '--inputfield-text-font-family': 'inherit',
+      '--input-text-font-size': '14px',
+      '--inputfield-text-font-weight': '400',
+      '--inputfield-text-color': '#0E0300',
+      '--inputfield-border-color': 'rgba(0,0,0,0.2)',
+      '--inputfield-background-color': 'transparent',
+      '--inputfield-border-width': '1px',
+      '--inputfield-border-radius': '4px',
+
+      '--common-border-color': 'rgba(0,0,0,0.1)',
+      '--common-border-width': '1px',
+      '--common-sidebar-width': '190px',
+
+      '--filters-panel-bg-color': 'transparent',
+      '--filters-panel-font-size': '14px',
+      '--filters-panel-text-color': '#0E0300',
+      '--filters-panel-horizontal-padding': '0',
+      '--filters-panel-vertical-padding': '0',
+
+      '--slider-indicator-bg-color': 'rgba(0,0,0,0.1)',
+      '--slider-indicator-button-color': '#0E0300',
+      '--slider-indicator-width': '190px',
+
+      '--badge-icon-color': '#0E0300',
+      '--badge-icon-font-size': 'inherit',
+      '--badge-text-color': '#0E0300',
+      '--badge-text-font-size': 'inherit',
+      '--badge-text-letter-spacing': 'inherit',
+      '--badge-text-transform': 'inherit',
+
+      '--author-font-size': 'inherit',
+      '--author-text-transform': 'none',
+
+      '--avatar-thumbnail-size': '48px',
+      '--avatar-thumbnail-border-radius': '100px',
+      '--avatar-thumbnail-text-color': '#0E0300',
+      '--avatar-thumbnail-bg-color': '#e8e3dd',
+
+      '--photo-video-thumbnail-size': '80px',
+      '--photo-video-thumbnail-border-radius': '4px',
+
+      '--mediaslider-scroll-button-icon-color': '#0E0300',
+      '--mediaslider-scroll-button-bg-color': 'rgba(255, 255, 255, 0.85)',
+      '--mediaslider-overlay-text-color': '#ffffff',
+      '--mediaslider-overlay-bg-color': 'rgba(0, 0, 0, 0.8)',
+      '--mediaslider-item-size': '110px',
+
+      '--pagination-tab-text-color': '#0E0300',
+      '--pagination-tab-text-transform': 'none',
+      '--pagination-tab-text-letter-spacing': '0',
+      '--pagination-tab-text-font-size': '15px',
+      '--pagination-tab-text-font-weight': '500',
+
+      '--pagination-tab-active-text-color': '#0E0300',
+      '--pagination-tab-active-text-font-weight': '600',
+      '--pagination-tab-active-border-color': '#0E0300',
+      '--pagination-tab-border-width': '2px',
+    },
+  });
+</script>
+
+{% stylesheet %}
+  .product-reviews {
+    border-top: 1px solid #e0dbd3;
+  }
+
+  .product-reviews__inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 3rem var(--page-margin) 2rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product Reviews",
+  "presets": [
+    {
+      "name": "Product Reviews"
+    }
+  ]
+}
+{% endschema %}

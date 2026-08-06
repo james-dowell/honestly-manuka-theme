@@ -1,0 +1,202 @@
+{%- comment -%} Text Columns – multi-column body text, each column is a block {%- endcomment -%}
+
+<section
+  class="text-columns full-width"
+  style="
+    --text-columns-bg: {{ section.settings.background_color }};
+    --text-columns-color: {{ section.settings.text_color }};
+    --text-columns-count: {{ section.settings.columns }};
+  "
+>
+  <div class="text-columns__inner">
+
+    {%- if section.settings.heading != blank -%}
+      <div class="text-columns__heading-wrap">
+        <div class="text-columns__heading">
+          {{- section.settings.heading -}}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="text-columns__grid">
+        {%- for block in section.blocks -%}
+          <div class="text-columns__col" {{ block.shopify_attributes }}>
+            {%- if block.settings.label != blank -%}
+              <p class="text-columns__col-label">{{ block.settings.label }}</p>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <div class="text-columns__col-text">{{ block.settings.text }}</div>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{% stylesheet %}
+  .text-columns {
+    background-color: var(--text-columns-bg);
+    color: var(--text-columns-color);
+  }
+
+  .text-columns__inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 4rem var(--page-margin) 5rem;
+  }
+
+  /* ── Optional section heading ───────────────────────────── */
+  .text-columns__heading-wrap {
+    margin-bottom: 3rem;
+  }
+
+  .text-columns__heading {
+    font-size: clamp(1.875rem, 3.5vw, 3rem);
+    line-height: 1.25;
+    color: var(--text-columns-color);
+    max-width: 52rem;
+  }
+
+  .text-columns__heading p {
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+    margin: 0;
+  }
+
+  .text-columns__heading em {
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    color: var(--color-accent);
+  }
+
+  /* ── Column grid ────────────────────────────────────────── */
+  .text-columns__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--text-columns-count), 1fr);
+    gap: 1.5rem 4rem;
+    align-items: start;
+  }
+
+  /* ── Individual column ──────────────────────────────────── */
+  .text-columns__col-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin: 0 0 0.75rem;
+  }
+
+  .text-columns__col-text {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--text-columns-color);
+  }
+
+  .text-columns__col-text p {
+    margin: 0 0 1em;
+  }
+
+  .text-columns__col-text p:last-child {
+    margin-bottom: 0;
+  }
+
+  .text-columns__col-text em {
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    color: var(--color-accent);
+  }
+
+  /* ── Mobile: single column ──────────────────────────────── */
+  @media (max-width: 749px) {
+    .text-columns__inner {
+      padding: 3rem var(--page-margin) 3.5rem;
+    }
+
+    .text-columns__grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Text Columns",
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Column",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Add your column text here.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Text Columns",
+      "blocks": [
+        {
+          "type": "column",
+          "settings": {
+            "text": "<p>Manuka is a monofloral honey from New Zealand, made by bees foraging on the indigenous Leptospermum scoparium (mānuka) shrub.</p>"
+          }
+        },
+        {
+          "type": "column",
+          "settings": {
+            "text": "<p>Unlike regular honey, its antibacterial potency is unaffected by heat and light, meaning the health benefits of the flower actually make it to your breakfast table.</p>"
+          }
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Optional. Use italic for the accent word."
+    },
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "Columns",
+      "options": [
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4" }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text colour",
+      "default": "#0E0300"
+    }
+  ]
+}
+{% endschema %}

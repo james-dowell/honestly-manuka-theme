@@ -1,0 +1,447 @@
+<div
+  class="footer-main full-width"
+  style="--footer-main-bg: {{ section.settings.background_color }}; --footer-main-color: {{ section.settings.text_color }}; --footer-newsletter-bg: {{ section.settings.newsletter_background_color }}"
+>
+  <div class="footer-main__inner">
+
+    {%- comment -%} Menu columns {%- endcomment -%}
+    <div class="footer-main__menus">
+      {%- if section.settings.menu_1 != blank -%}
+        <div class="footer-main__menu-col">
+          {%- if section.settings.menu_1_heading != blank -%}
+            <p class="footer-main__menu-heading">{{ section.settings.menu_1_heading }}</p>
+          {%- endif -%}
+          <ul class="footer-main__menu-list">
+            {%- for link in section.settings.menu_1.links -%}
+              <li>
+                <a
+                  href="{{ link.url }}"
+                  class="footer-main__menu-link"
+                  {%- if link.current %} aria-current="page"{% endif -%}
+                >{{ link.title }}</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.menu_2 != blank -%}
+        <div class="footer-main__menu-col">
+          {%- if section.settings.menu_2_heading != blank -%}
+            <p class="footer-main__menu-heading">{{ section.settings.menu_2_heading }}</p>
+          {%- endif -%}
+          <ul class="footer-main__menu-list">
+            {%- for link in section.settings.menu_2.links -%}
+              <li>
+                <a
+                  href="{{ link.url }}"
+                  class="footer-main__menu-link"
+                  {%- if link.current %} aria-current="page"{% endif -%}
+                >{{ link.title }}</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} Newsletter + social {%- endcomment -%}
+    <div class="footer-main__right">
+      <div class="footer-main__newsletter">
+        {%- if section.settings.newsletter_heading != blank -%}
+          <h2 class="footer-main__newsletter-heading">{{ section.settings.newsletter_heading }}</h2>
+        {%- endif -%}
+        {%- if section.settings.newsletter_subtext != blank -%}
+          <p class="footer-main__newsletter-subtext">{{ section.settings.newsletter_subtext }}</p>
+        {%- endif -%}
+
+        {%- form 'customer', id: 'footer-newsletter-form' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          {%- if form.posted_successfully? -%}
+            <p class="footer-main__newsletter-success">{{ 'sections.footer_main.newsletter_success' | t }}</p>
+          {%- else -%}
+            <div class="footer-main__newsletter-form">
+              <input
+                type="email"
+                name="contact[email]"
+                id="footer-newsletter-email"
+                class="footer-main__newsletter-input"
+                value="{{ form.email }}"
+                placeholder="{{ 'sections.footer_main.newsletter_placeholder' | t }}"
+                aria-label="{{ 'sections.footer_main.newsletter_placeholder' | t }}"
+                autocomplete="email"
+                required
+              >
+              <button type="submit" class="footer-main__newsletter-button">
+                {{ 'sections.footer_main.newsletter_submit' | t }}
+              </button>
+            </div>
+            {%- if form.errors -%}
+              <p class="footer-main__newsletter-error">{{ form.errors | default_errors }}</p>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+
+      {%- comment -%} Social icons {%- endcomment -%}
+      {%- assign has_social = false -%}
+      {%- if section.settings.social_instagram != blank
+        or section.settings.social_facebook != blank
+        or section.settings.social_tiktok != blank
+        or section.settings.social_pinterest != blank -%}
+        {%- assign has_social = true -%}
+      {%- endif -%}
+
+      {%- if has_social -%}
+        <div class="footer-main__social" aria-label="{{ 'sections.footer_main.social_label' | t }}">
+          {%- if section.settings.social_instagram != blank -%}
+            <a href="{{ section.settings.social_instagram }}" class="footer-main__social-link" target="_blank" rel="noopener" aria-label="Instagram">
+              <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+          {%- endif -%}
+          {%- if section.settings.social_facebook != blank -%}
+            <a href="{{ section.settings.social_facebook }}" class="footer-main__social-link" target="_blank" rel="noopener" aria-label="Facebook">
+              <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            </a>
+          {%- endif -%}
+          {%- if section.settings.social_tiktok != blank -%}
+            <a href="{{ section.settings.social_tiktok }}" class="footer-main__social-link" target="_blank" rel="noopener" aria-label="TikTok">
+              <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.73a8.27 8.27 0 0 0 4.84 1.56V6.82a4.85 4.85 0 0 1-1.07-.13z"/></svg>
+            </a>
+          {%- endif -%}
+          {%- if section.settings.social_pinterest != blank -%}
+            <a href="{{ section.settings.social_pinterest }}" class="footer-main__social-link" target="_blank" rel="noopener" aria-label="Pinterest">
+              <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.03-2.83.19-.78 1.25-5.28 1.25-5.28s-.32-.64-.32-1.58c0-1.48.86-2.59 1.93-2.59.91 0 1.35.68 1.35 1.5 0 .91-.58 2.28-.88 3.55-.25 1.06.53 1.92 1.57 1.92 1.88 0 3.14-2.4 3.14-5.24 0-2.16-1.46-3.77-4.1-3.77-2.99 0-4.85 2.24-4.85 4.75 0 .86.25 1.47.64 1.94.18.21.2.29.14.54-.05.17-.15.59-.19.75-.06.24-.25.33-.46.24-1.32-.54-1.94-2-1.94-3.64 0-2.7 2.28-5.95 6.81-5.95 3.64 0 6.06 2.64 6.06 5.48 0 3.75-2.08 6.57-5.14 6.57-1.03 0-2-.55-2.33-1.18l-.65 2.51c-.22.84-.71 1.71-1.11 2.39.88.26 1.78.4 2.73.4 5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg>
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+  </div>
+</div>
+
+{% stylesheet %}
+  .footer-main {
+    background-color: var(--footer-main-bg);
+    color: var(--footer-main-color);
+  }
+
+  .footer-main__inner {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 3rem 4rem;
+    padding: 3rem var(--page-margin);
+    max-width: var(--page-width);
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  /* Menu columns */
+  .footer-main__menus {
+    display: flex;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .footer-main__menu-col {
+    flex: 1;
+  }
+
+  .footer-main__menu-heading {
+    margin: 0 0 1rem;
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--footer-main-color);
+  }
+
+  .footer-main__menu-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem 1rem;
+  }
+
+  .footer-main__menu-link {
+    text-decoration: none;
+    color: var(--footer-main-color);
+    font-size: 0.9375rem;
+    transition: opacity 0.2s ease;
+    display: inline-block;
+  }
+
+  .footer-main__menu-link:hover { opacity: 0.6; }
+
+  /* Newsletter */
+  .footer-main__right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    height: 100%;
+  }
+
+  .footer-main__newsletter {
+    background-color: var(--footer-newsletter-bg);
+    padding: 2rem 2rem 2.25rem;
+  }
+
+  .footer-main__newsletter-heading {
+    margin: 0 0 0.625rem;
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-foreground);
+  }
+
+  .footer-main__newsletter-subtext {
+    margin: 0 0 1.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-foreground);
+    opacity: 0.75;
+  }
+
+  .footer-main__newsletter-form {
+    display: flex;
+    gap: 0;
+  }
+
+  .footer-main__newsletter-input {
+    flex: 1;
+    border: none;
+    border-radius: var(--style-border-radius-inputs) 0 0 var(--style-border-radius-inputs);
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+    color: var(--color-foreground);
+    background: rgba(0, 0, 0, 0.05);
+    min-width: 0;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .footer-main__newsletter-input:focus {
+    border-color: var(--color-foreground);
+  }
+
+  .footer-main__newsletter-input::placeholder {
+    color: rgba(14, 3, 0, 0.6);
+  }
+
+  .footer-main__newsletter-button {
+    background-color: var(--color-accent);
+    color: #0E0300;
+    border: none;
+    border-radius: 0 var(--style-border-radius-inputs) var(--style-border-radius-inputs) 0;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.2s ease;
+  }
+
+  .footer-main__newsletter-button:hover { opacity: 0.85; }
+
+  .footer-main__newsletter-success {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--color-foreground);
+  }
+
+  .footer-main__newsletter-error {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+    color: #c0392b;
+  }
+
+  /* Social */
+  .footer-main__social {
+    display: flex;
+    gap: 0.625rem;
+    justify-content: flex-end;
+  }
+
+  .footer-main__social-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background-color: var(--color-foreground);
+    color: var(--footer-main-bg);
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .footer-main__social-link:hover { opacity: 0.7; }
+
+  .footer-main__social-link svg {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* Mobile */
+  @media (max-width: 899px) {
+    .footer-main__inner {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      padding: 2rem 0;
+    }
+
+    .footer-main__right {
+      gap: 1.5rem;
+      order: -1;
+      padding: 0 var(--page-margin);
+    }
+
+    .footer-main__menus {
+      flex-direction: column;
+      padding: 0 var(--page-margin);
+    }
+
+    .footer-main__menu-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .footer-main__menu-col:nth-child(2) .footer-main__menu-list {
+      display: flex;
+    }
+
+    .footer-main__social {
+      justify-content: flex-start;
+    }
+
+    .footer-main__newsletter {
+      padding: 1.5rem;
+    }
+  }
+
+  @media (max-width: 499px) {
+    .footer-main__newsletter-form {
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .footer-main__newsletter-input {
+      border-radius: var(--style-border-radius-inputs);
+    }
+
+    .footer-main__newsletter-button {
+      border-radius: var(--style-border-radius-inputs);
+      text-align: center;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.footer_main.name",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.footer_main.menus_header"
+    },
+    {
+      "type": "text",
+      "id": "menu_1_heading",
+      "label": "t:sections.footer_main.menu_heading",
+      "default": "Menu"
+    },
+    {
+      "type": "link_list",
+      "id": "menu_1",
+      "label": "t:labels.menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "text",
+      "id": "menu_2_heading",
+      "label": "t:sections.footer_main.menu_2_heading",
+      "default": "Products"
+    },
+    {
+      "type": "link_list",
+      "id": "menu_2",
+      "label": "t:sections.footer_main.menu_2"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.footer_main.newsletter_header"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "t:sections.footer_main.newsletter_heading",
+      "default": "A little Honestly in your inbox"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_subtext",
+      "label": "t:sections.footer_main.newsletter_subtext",
+      "default": "Be the first to hear when fresh batches drop, learn how we care for our bees and get early access to limited releases"
+    },
+    {
+      "type": "color",
+      "id": "newsletter_background_color",
+      "label": "t:sections.footer_main.newsletter_background",
+      "default": "#F7F3ED"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.footer_main.social_header"
+    },
+    {
+      "type": "url",
+      "id": "social_instagram",
+      "label": "Instagram"
+    },
+    {
+      "type": "url",
+      "id": "social_facebook",
+      "label": "Facebook"
+    },
+    {
+      "type": "url",
+      "id": "social_tiktok",
+      "label": "TikTok"
+    },
+    {
+      "type": "url",
+      "id": "social_pinterest",
+      "label": "Pinterest"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.footer_main.colors_header"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:labels.background",
+      "default": "#f5f0e8"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.text_color",
+      "default": "#1a1a1a"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.footer_main.name"
+    }
+  ]
+}
+{% endschema %}

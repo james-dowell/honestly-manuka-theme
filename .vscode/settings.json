@@ -1,0 +1,23 @@
+{
+    "typescript.tsdk": "node_modules/typescript/lib",
+    "workbench.colorCustomizations": {
+        "activityBar.activeBackground": "#ffd30e",
+        "activityBar.activeBorder": "#15202b",
+        "activityBar.background": "#ffd30e",
+        "activityBar.foreground": "#15202b",
+        "activityBar.inactiveForeground": "#15202b99",
+        "activityBarBadge.background": "#ffffff",
+        "activityBarBadge.foreground": "#15202b",
+        "editorGroup.border": "#ffe469",
+        "sash.hoverBorder": "#ffe469",
+        "statusBar.background": "#ffd30e",
+        "statusBar.foreground": "#000000",
+        "statusBarItem.hoverBackground": "#ffe469",
+        "statusBarItem.remoteBackground": "#ffd30e",
+        "statusBarItem.remoteForeground": "#000000"
+    },
+    "peacock.color": "#ff3d00",
+    "chat.tools.terminal.autoApprove": {
+        "npx tsc": true
+    }
+}

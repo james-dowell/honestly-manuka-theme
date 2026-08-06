@@ -1,0 +1,331 @@
+{%- comment -%} Reviews carousel – Reviews.io carousel-inline-iframeless widget {%- endcomment -%}
+
+<section class="reviews-carousel full-width">
+  <div class="reviews-carousel__inner">
+    <p class="reviews-carousel__label">{{ section.settings.heading }}</p>
+  </div>
+  <div class="reviews-carousel__widget">
+    <div id="reviewsio-carousel-widget"></div>
+  </div>
+</section>
+
+<link rel="stylesheet" href="https://assets.reviews.io/css/widgets/carousel-widget.css">
+<link rel="stylesheet" href="https://assets.reviews.io/iconfont/reviewsio-icons/style.css">
+<script src="https://widget.reviews.co.uk/carousel-inline-iframeless/dist.js"></script>
+<script>
+  new carouselInlineWidget('reviewsio-carousel-widget', {
+    store: 'honestlymanuka.com',
+    sku: '',
+    lang: 'en',
+    carousel_type: 'default',
+    /* Removing --sideHeader hides the black summary panel */
+    styles_carousel: 'CarouselWidget--withcards',
+
+    options: {
+      general: {
+        review_type: 'company, product',
+        min_reviews: '1',
+        max_reviews: '20',
+        address_format: 'CITY, COUNTRY',
+        enable_auto_scroll: false,
+        enable_pause_button: false,
+        enable_sorting: false,
+      },
+      header: {
+        enable_overall_stars: false,
+        rating_decimal_places: 2,
+      },
+      reviews: {
+        enable_customer_name: true,
+        enable_customer_location: false,
+        enable_verified_badge: false,
+        enable_subscriber_badge: false,
+        enable_recommends_badge: false,
+        enable_photos: false,
+        enable_videos: false,
+        enable_review_date: false,
+        disable_same_customer: true,
+        min_review_percent: 4,
+        third_party_source: false,
+        hide_empty_reviews: true,
+        enable_product_name: false,
+        tags: '',
+        branch: '',
+        enable_branch_name: false,
+      },
+      popups: {
+        enable_review_popups: false,
+        enable_helpful_buttons: false,
+        enable_helpful_count: false,
+        enable_share_buttons: false,
+      },
+    },
+
+    translations: {
+      verified_customer: 'Verified Customer',
+    },
+
+    styles: {
+      '--base-font-size': '15px',
+      '--base-maxwidth': '100%',
+
+      /* Stars */
+      '--common-star-color': '#E8B313',
+      '--common-star-disabled-color': 'rgba(232, 179, 19, 0.25)',
+      '--medium-star-size': '18px',
+      '--small-star-size': '16px',
+      '--x-small-star-size': '14px',
+      '--x-small-star-display': 'inline-flex',
+
+      /* Cards */
+      '--item-maximum-columns': '5',
+      '--item-background-start-color': '#F5F1E8',
+      '--item-background-end-color': '#F5F1E8',
+      '--item-gradient-direction': '135deg',
+      '--item-padding': '1.5em',
+      '--item-border-width': '0px',
+      '--item-border-color': 'transparent',
+      '--item-border-radius': '4px',
+      '--item-shadow-size': '0px',
+      '--item-shadow-color': 'transparent',
+
+      /* Heading */
+      '--heading-text-color': '#0E0300',
+      '--heading-text-font-weight': '600',
+      '--heading-text-font-family': 'inherit',
+      '--heading-text-line-height': '1.4',
+      '--heading-text-letter-spacing': '0',
+      '--heading-text-transform': 'none',
+
+      /* Body */
+      '--body-text-color': '#0E0300',
+      '--body-text-font-weight': '400',
+      '--body-text-font-family': 'inherit',
+      '--body-text-line-height': '1.6',
+      '--body-text-letter-spacing': '0',
+      '--body-text-transform': 'none',
+
+      /* Scroll arrows */
+      '--scroll-button-icon-color': '#0E0300',
+      '--scroll-button-icon-size': '20px',
+      '--scroll-button-bg-color': 'rgba(255,255,255,0.85)',
+      '--scroll-button-border-width': '0px',
+      '--scroll-button-border-radius': '60px',
+      '--scroll-button-shadow-size': '4px',
+      '--scroll-button-shadow-color': 'rgba(0,0,0,0.08)',
+      '--scroll-button-horizontal-position': '3px',
+      '--scroll-button-vertical-position': '0px',
+
+      /* Badges */
+      '--badge-icon-color': '#888',
+      '--badge-icon-font-size': '13px',
+      '--badge-text-color': '#888',
+      '--badge-text-font-size': 'inherit',
+      '--badge-text-letter-spacing': 'inherit',
+      '--badge-text-transform': 'inherit',
+
+      /* Author */
+      '--author-font-size': '0.875rem',
+      '--author-font-weight': '400',
+      '--author-text-transform': 'none',
+
+      /* Photos */
+      '--photo-video-thumbnail-size': '60px',
+      '--photo-video-thumbnail-border-radius': '4px',
+    },
+  });
+</script>
+
+<style>
+  /* Hide side-header panel */
+  #reviewsio-carousel-widget .CarouselWidget__header {
+    display: none !important;
+  }
+
+  /* Override the widget's own 1240px internal max-width */
+  #reviewsio-carousel-widget .R-flex-wrapper {
+    max-width: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* The list subtracts --header-width even when the header is hidden — reset it */
+  #reviewsio-carousel-widget .CarouselWidget__list {
+    width: 100% !important;
+    flex-basis: 100% !important;
+  }
+
+  /* ── Gap between cards ───────────────────────────────── */
+  #reviewsio-carousel-widget .R-ReviewsList {
+    gap: 1rem !important;
+  }
+
+  /* ── Star colour ─────────────────────────────────────── */
+  #reviewsio-carousel-widget .R-RatingStars i,
+  #reviewsio-carousel-widget .R-RatingStars [class^="ricon"],
+  #reviewsio-carousel-widget .R-RatingStars [class*=" ricon"] {
+    color: #E8B313 !important;
+  }
+
+  /* ── Body text ───────────────────────────────────────── */
+  #reviewsio-carousel-widget .R-TextBody,
+  #reviewsio-carousel-widget .R-ReviewsList__item--body,
+  #reviewsio-carousel-widget .R-ReviewsList__item--body * {
+    color: #0E0300 !important;
+    line-height: 1.6 !important;
+  }
+
+  /* ── Author name ─────────────────────────────────────── */
+  #reviewsio-carousel-widget .cssVar-authorName {
+    font-size: 0.875rem !important;
+    font-weight: 400 !important;
+    color: #666 !important;
+  }
+</style>
+
+<script>
+  (function () {
+    var s = function (el, prop, val) { el.style.setProperty(prop, val, 'important'); };
+
+    function styleCards() {
+      var items = document.querySelectorAll('#reviewsio-carousel-widget .R-ReviewsList__item');
+      if (!items.length) return false;
+
+      items.forEach(function (item) {
+        var stars  = item.querySelector('.R-RatingStars');
+        var body   = item.querySelector('.R-ReviewsList__item--body');
+        var author = item.querySelector('.cssVar-authorName');
+
+        /* ── Card shell ──────────────────────────────────── */
+        s(item, 'background', '#F5F1E8');
+        s(item, 'border-radius', '4px');
+        s(item, 'box-shadow', 'none');
+        s(item, 'border', 'none');
+        s(item, 'display', 'flex');
+        s(item, 'flex-direction', 'column');
+        s(item, 'padding', '1.5rem');
+
+        /* ── Stars: colour only — don't move them ────────── */
+        if (stars) {
+          stars.querySelectorAll('i, [class*="ricon"]').forEach(function (icon) {
+            s(icon, 'color', '#E8B313');
+          });
+        }
+
+        /* ── Body: stays in original DOM position ────────── */
+        if (body) {
+          s(body, 'flex', '1');
+        }
+
+        /* ── Author: move to bottom only ─────────────────── */
+        if (author) {
+          item.appendChild(author);
+          s(author, 'font-size', '0.875rem');
+          s(author, 'font-weight', '400');
+          s(author, 'color', '#666');
+          s(author, 'margin-top', '1rem');
+          s(author, 'flex-shrink', '0');
+          s(author, 'display', 'block');
+        }
+      });
+
+      return true;
+    }
+
+    function init() {
+      if (styleCards()) return;
+      var observer = new MutationObserver(function () {
+        if (styleCards()) observer.disconnect();
+      });
+      observer.observe(document.getElementById('reviewsio-carousel-widget'), {
+        childList: true,
+        subtree: true,
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+</script>
+
+{% stylesheet %}
+  .reviews-carousel {
+    border-top: 1px solid #e0dbd3;
+  }
+
+  /* Label row — constrained to page width */
+  .reviews-carousel__inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 3rem var(--page-margin) 1.5rem;
+  }
+
+  .reviews-carousel__label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #888;
+    margin: 0;
+  }
+
+  /* Widget row — full bleed with page-margin gutters */
+  .reviews-carousel__widget {
+    padding: 0 var(--page-margin) 4rem;
+  }
+
+  .reviews-carousel__attribution {
+    padding: 0 var(--page-margin) 3rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  .reviews-carousel__attribution-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    opacity: 0.45;
+    transition: opacity 0.2s ease;
+  }
+
+  .reviews-carousel__attribution-link:hover {
+    opacity: 0.7;
+  }
+
+  .reviews-carousel__attribution-text {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: #0E0300;
+    text-transform: uppercase;
+  }
+
+  .reviews-carousel__attribution-logo {
+    display: block;
+    height: 16px;
+    width: auto;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Reviews Carousel",
+  "presets": [
+    {
+      "name": "Reviews Carousel"
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Label",
+      "default": "Reviews"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,311 @@
+{%- assign product = all_products[section.settings.product] -%}
+{%- assign variant = product.selected_or_first_available_variant -%}
+{%- assign formatted_price = variant.price | money -%}
+{%- assign has_discount = false -%}
+{%- if variant.compare_at_price > variant.price -%}
+  {%- assign has_discount = true -%}
+  {%- assign compare_price_money = variant.compare_at_price | money -%}
+  {%- assign savings_pct = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round -%}
+{%- endif -%}
+
+<div
+  class="featured-product full-width"
+  style="--fp-bg: {{ section.settings.background_color }}; --fp-color: {{ section.settings.text_color }}; --fp-btn-bg: {{ section.settings.button_color }}; --fp-btn-color: {{ section.settings.button_text_color }}"
+>
+  {%- if section.settings.background_image_desktop != blank -%}
+    <div class="featured-product__pattern" aria-hidden="true">
+      <picture>
+        {%- if section.settings.background_image_mobile != blank -%}
+          <source
+            media="(max-width: 749px)"
+            srcset="{{ section.settings.background_image_mobile | image_url: width: 800 }}"
+          >
+        {%- endif -%}
+        {{- section.settings.background_image_desktop | image_url: width: 2000 | image_tag: loading: 'lazy', alt: '' -}}
+      </picture>
+    </div>
+  {%- elsif section.settings.background_image_mobile != blank -%}
+    <div class="featured-product__pattern featured-product__pattern--mobile-only" aria-hidden="true">
+      {{ section.settings.background_image_mobile | image_url: width: 800 | image_tag: loading: 'lazy', alt: '' }}
+    </div>
+  {%- endif -%}
+
+  <div class="featured-product__content">
+    {%- if product != blank -%}
+      {%- if product.featured_image != blank -%}
+        <a href="{{ product.url }}" class="featured-product__image-wrap" aria-label="{{ product.title | escape }}">
+          {{- product.featured_image | image_url: width: 600 | image_tag:
+            loading: 'lazy',
+            class: 'featured-product__image',
+            alt: product.featured_image.alt | default: product.title | escape
+          -}}
+          {%- if has_discount -%}
+            <span class="featured-product__badge">Save {{ savings_pct }}%</span>
+          {%- endif -%}
+        </a>
+      {%- endif -%}
+
+      <div class="featured-product__text">
+        <h2 class="featured-product__title">{{ product.title | escape }}</h2>
+        {%- if section.settings.tagline != blank -%}
+          <p class="featured-product__tagline">{{ section.settings.tagline }}</p>
+        {%- endif -%}
+      </div>
+
+      {%- form 'product', product, class: 'featured-product__form', data-no-subscription: '' -%}
+        <input type="hidden" name="id" value="{{ variant.id }}">
+        <input type="hidden" name="selling_plan" value="">
+        <button type="submit" class="featured-product__btn" {% unless variant.available %}disabled{% endunless %}>
+          {%- if variant.available -%}
+            {{- 'sections.featured_product.add_to_cart_price' | t: price: formatted_price -}}
+            {%- if has_discount -%}<s class="featured-product__btn-compare">{{ compare_price_money }}</s>{%- endif -%}
+          {%- else -%}
+            {{- 'sections.featured_product.sold_out' | t -}}
+          {%- endif -%}
+        </button>
+      {%- endform -%}
+    {%- else -%}
+      <div class="featured-product__placeholder">
+        <p>{{ 'sections.featured_product.select_product' | t }}</p>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .featured-product {
+    position: relative;
+    background-color: var(--fp-bg);
+    color: var(--fp-color);
+    overflow: hidden;
+    padding: 4rem var(--page-margin);
+  }
+
+  .featured-product__pattern {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .featured-product__pattern picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .featured-product__pattern img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .featured-product__pattern--mobile-only {
+    display: none;
+  }
+
+  .featured-product__content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1.5rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .featured-product__image-wrap {
+    display: block;
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    transition: opacity 0.2s ease;
+  }
+
+  .featured-product__image-wrap:hover {
+    opacity: 0.85;
+  }
+
+  .featured-product__badge {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: #0E0300;
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    padding: 0.3rem 0.65rem;
+    border-radius: 9999px;
+    pointer-events: none;
+  }
+
+  .featured-product__btn-compare {
+    opacity: 0.55;
+    text-decoration: line-through;
+    margin-left: 0.35em;
+    font-weight: 400;
+  }
+
+  .featured-product__image {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .featured-product__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .featured-product__title {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--fp-color);
+  }
+
+  .featured-product__tagline {
+    margin: 0;
+    font-size: clamp(0.9375rem, 1.5vw, 1.0625rem);
+    line-height: 1.6;
+    color: var(--fp-color);
+  }
+
+  .featured-product__form {
+    width: 100%;
+    max-width: 400px;
+  }
+
+  /* Hide Seal Subscriptions widget injected into this form */
+  .featured-product__form .seal-subscription-plans,
+  .featured-product__form [class*="seal-"],
+  .featured-product__form [id*="seal-"],
+  .featured-product__form .subscription-component,
+  .featured-product__form [data-seal-widget],
+  .featured-product__form .sealsubs-target-element {
+    display: none !important;
+  }
+
+  .featured-product__btn {
+    display: block;
+    width: 100%;
+    padding: 1rem 2rem;
+    background-color: var(--fp-btn-bg);
+    color: var(--fp-btn-color);
+    border: none;
+    border-radius: 9999px;
+    font-family: var(--font-primary--family);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: filter 0.2s ease;
+  }
+
+  .featured-product__btn:hover {
+    filter: brightness(0.92);
+  }
+
+  .featured-product__btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .featured-product__placeholder {
+    color: var(--fp-color);
+    opacity: 0.5;
+  }
+
+  @media (max-width: 749px) {
+    .featured-product {
+      padding: 3rem var(--page-margin);
+    }
+
+    .featured-product__pattern--mobile-only {
+      display: block;
+    }
+
+    .featured-product__image-wrap {
+      max-width: 300px;
+    }
+
+    .featured-product__form {
+      max-width: 100%;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.featured_product.name",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.featured_product.product_header"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:general.product"
+    },
+    {
+      "type": "textarea",
+      "id": "tagline",
+      "label": "t:sections.featured_product.tagline"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.featured_product.background_header"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image_desktop",
+      "label": "t:sections.featured_product.background_image_desktop"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image_mobile",
+      "label": "t:sections.featured_product.background_image_mobile"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.colors_header"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:labels.background_color",
+      "default": "#F0ECE5"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.text_color",
+      "default": "#0E0300"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "t:sections.featured_product.button_color",
+      "default": "#E8B313"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "t:sections.featured_product.button_text_color",
+      "default": "#0E0300"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.featured_product.name"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,529 @@
+{%- assign articles_per_page = section.settings.articles_per_page -%}
+{%- assign active_tag = current_tags | first -%}
+
+{%- comment -%} Collect all unique tags for filter tabs {%- endcomment -%}
+{%- assign all_tags = blog.all_tags -%}
+
+{%- comment -%} Featured carousel: use picked blocks if any, else fall back to latest N articles {%- endcomment -%}
+{%- assign featured_blocks = section.blocks | where: 'type', 'featured_article' -%}
+{%- if featured_blocks.size > 0 -%}
+  {%- assign use_featured_blocks = true -%}
+  {%- assign featured_slide_count = featured_blocks.size -%}
+{%- else -%}
+  {%- assign use_featured_blocks = false -%}
+  {%- assign featured_slide_count = section.settings.featured_count -%}
+{%- endif -%}
+
+<div class="blog-page full-width">
+
+  {%- comment -%} ── Featured carousel ─────────────────────────────── {%- endcomment -%}
+  {%- if blog.articles_count > 0 -%}
+    <div class="blog-featured" data-featured-carousel>
+      <div class="blog-featured__track" data-featured-track>
+        {%- if use_featured_blocks -%}
+          {%- for block in featured_blocks -%}
+            {%- assign article = block.settings.article -%}
+            {%- if article == blank -%}{%- continue -%}{%- endif -%}
+            <div class="blog-featured__slide" data-slide aria-roledescription="slide" aria-label="{{ forloop.index }} of {{ featured_slide_count }}" {{ block.shopify_attributes }}>
+              {%- if article.image -%}
+                {%- assign feat_alt = article.image.alt | default: article.title | escape -%}
+                {{ article.image | image_url: width: 1600 | image_tag: class: 'blog-featured__img', alt: feat_alt, loading: 'eager' }}
+              {%- else -%}
+                <div class="blog-featured__img blog-featured__img--placeholder"></div>
+              {%- endif -%}
+              <div class="blog-featured__overlay"></div>
+              <div class="blog-featured__content">
+                {%- if article.tags.size > 0 -%}
+                  <span class="blog-featured__tag">{{ article.tags | first | upcase }}</span>
+                {%- endif -%}
+                <h2 class="blog-featured__title">
+                  <a href="{{ article.url }}" class="blog-featured__title-link">{{ article.title }}</a>
+                </h2>
+                <div class="blog-featured__footer">
+                  {%- if article.metafields.custom.read_time != blank -%}
+                    <a href="{{ article.url }}" class="blog-featured__cta">
+                      {{- 'sections.blog.read_minutes' | t: minutes: article.metafields.custom.read_time -}}
+                    </a>
+                  {%- else -%}
+                    <a href="{{ article.url }}" class="blog-featured__cta">
+                      {{- 'sections.blog.read' | t -}}
+                    </a>
+                  {%- endif -%}
+                  {%- if featured_slide_count > 1 -%}
+                    <div class="blog-featured__nav" aria-label="{{ 'sections.blog.carousel_nav' | t }}">
+                      <button type="button" class="blog-featured__nav-btn" data-feat-prev aria-label="{{ 'sections.blog.prev' | t }}">&#8249;</button>
+                      <span class="blog-featured__counter" data-feat-counter aria-live="polite">1 / {{ featured_slide_count }}</span>
+                      <button type="button" class="blog-featured__nav-btn" data-feat-next aria-label="{{ 'sections.blog.next' | t }}">&#8250;</button>
+                    </div>
+                  {%- endif -%}
+                </div>
+              </div>
+            </div>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for article in blog.articles limit: featured_slide_count -%}
+            <div class="blog-featured__slide" data-slide aria-roledescription="slide" aria-label="{{ forloop.index }} of {{ featured_slide_count }}">
+              {%- if article.image -%}
+                {%- assign feat_alt = article.image.alt | default: article.title | escape -%}
+                {{ article.image | image_url: width: 1600 | image_tag: class: 'blog-featured__img', alt: feat_alt, loading: 'eager' }}
+              {%- else -%}
+                <div class="blog-featured__img blog-featured__img--placeholder"></div>
+              {%- endif -%}
+              <div class="blog-featured__overlay"></div>
+              <div class="blog-featured__content">
+                {%- if article.tags.size > 0 -%}
+                  <span class="blog-featured__tag">{{ article.tags | first | upcase }}</span>
+                {%- endif -%}
+                <h2 class="blog-featured__title">
+                  <a href="{{ article.url }}" class="blog-featured__title-link">{{ article.title }}</a>
+                </h2>
+                <div class="blog-featured__footer">
+                  {%- if article.metafields.custom.read_time != blank -%}
+                    <a href="{{ article.url }}" class="blog-featured__cta">
+                      {{- 'sections.blog.read_minutes' | t: minutes: article.metafields.custom.read_time -}}
+                    </a>
+                  {%- else -%}
+                    <a href="{{ article.url }}" class="blog-featured__cta">
+                      {{- 'sections.blog.read' | t -}}
+                    </a>
+                  {%- endif -%}
+                  {%- if featured_slide_count > 1 -%}
+                    <div class="blog-featured__nav" aria-label="{{ 'sections.blog.carousel_nav' | t }}">
+                      <button type="button" class="blog-featured__nav-btn" data-feat-prev aria-label="{{ 'sections.blog.prev' | t }}">&#8249;</button>
+                      <span class="blog-featured__counter" data-feat-counter aria-live="polite">1 / {{ featured_slide_count }}</span>
+                      <button type="button" class="blog-featured__nav-btn" data-feat-next aria-label="{{ 'sections.blog.next' | t }}">&#8250;</button>
+                    </div>
+                  {%- endif -%}
+                </div>
+              </div>
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- comment -%} ── Article grid ─────────────────────────────────── {%- endcomment -%}
+  <div class="blog-page__inner">
+
+    {%- comment -%} Filter tabs + count {%- endcomment -%}
+    <div class="blog-page__filters">
+      <div class="blog-page__tabs" role="list">
+        <a
+          href="{{ blog.url }}"
+          class="blog-page__tab{% unless active_tag %} blog-page__tab--active{% endunless %}"
+          role="listitem"
+        >{{- 'sections.blog.all' | t | upcase -}}</a>
+        {%- for tag in all_tags -%}
+          <a
+            href="{{ blog.url }}/tagged/{{ tag | handleize }}"
+            class="blog-page__tab{% if active_tag == tag %} blog-page__tab--active{% endif %}"
+            role="listitem"
+          >{{- tag | upcase -}}</a>
+        {%- endfor -%}
+      </div>
+      <span class="blog-page__count">{{ blog.articles_count }} {{ 'sections.blog.posts' | t | upcase }}</span>
+    </div>
+
+    {%- comment -%} Grid {%- endcomment -%}
+    {% paginate blog.articles by articles_per_page %}
+      <ul class="blog-page__grid" role="list">
+        {%- for article in blog.articles -%}
+          <li class="blog-page__card">
+            <a href="{{ article.url }}" class="blog-page__card-img-wrap">
+              {%- if article.image -%}
+                {%- assign card_alt = article.image.alt | default: article.title | escape -%}
+                {{ article.image | image_url: width: 800 | image_tag: class: 'blog-page__card-img', alt: card_alt, loading: 'lazy' }}
+              {%- else -%}
+                <div class="blog-page__card-img blog-page__card-img--placeholder"></div>
+              {%- endif -%}
+            </a>
+            <div class="blog-page__card-body">
+              {%- if article.tags.size > 0 -%}
+                <span class="blog-page__card-tag">{{ article.tags | first | upcase }}</span>
+              {%- endif -%}
+              <h2 class="blog-page__card-title">
+                <a href="{{ article.url }}" class="blog-page__card-title-link">{{ article.title }}</a>
+              </h2>
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      {%- if paginate.pages > 1 -%}
+        <div class="blog-page__pagination">
+          {{ paginate | default_pagination }}
+        </div>
+      {%- endif -%}
+    {% endpaginate %}
+
+  </div>
+</div>
+
+{% stylesheet %}
+  /* ── Featured carousel ─────────────────────────── */
+
+  .blog-featured {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 7;
+    background: #111;
+  }
+
+  @media (max-width: 749px) {
+    .blog-featured {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  .blog-featured__track {
+    display: flex;
+    height: 100%;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+  }
+
+  .blog-featured__slide {
+    flex: 0 0 100%;
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .blog-featured__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .blog-featured__img--placeholder {
+    background: #c5c0bb;
+  }
+
+  .blog-featured__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.05) 100%);
+  }
+
+  .blog-featured__content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-width: var(--page-width);
+    margin-left: auto;
+    margin-right: auto;
+    padding: var(--page-margin, 1.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    color: #fff;
+  }
+
+  .blog-featured__tag {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #fff;
+    opacity: 0.85;
+  }
+
+  .blog-featured__title {
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: clamp(1.75rem, 4vw, 3rem);
+    line-height: 1.15;
+    margin: 0;
+    max-width: 50rem;
+  }
+
+  .blog-featured__title-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .blog-featured__title-link:hover { text-decoration: underline; }
+
+  .blog-featured__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .blog-featured__cta {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.55rem 1.25rem;
+    background: var(--color-button, #E8B313);
+    color: var(--color-button-label, #0E0300);
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: filter 0.15s;
+  }
+
+  .blog-featured__cta:hover { filter: brightness(0.92); }
+
+  /* nav */
+  .blog-featured__nav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .blog-featured__nav-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    opacity: 0.75;
+    transition: opacity 0.15s;
+  }
+
+  .blog-featured__nav-btn:hover { opacity: 1; }
+
+  .blog-featured__counter {
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    min-width: 3rem;
+    text-align: center;
+    opacity: 0.9;
+  }
+
+  /* ── Filters ───────────────────────────────────── */
+
+  .blog-page__inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 2rem var(--page-margin) 5rem;
+  }
+
+  .blog-page__filters {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+    flex-wrap: wrap;
+  }
+
+  .blog-page__tabs {
+    display: flex;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+  }
+
+  .blog-page__tab {
+    padding: 0.375rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border-radius: 9999px;
+    text-decoration: none;
+    color: var(--color-foreground);
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .blog-page__tab:hover { background: #ede9e2; }
+
+  .blog-page__tab--active {
+    background: var(--color-foreground);
+    color: var(--color-background, #fff);
+  }
+
+  .blog-page__count {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #888;
+    white-space: nowrap;
+  }
+
+  /* ── Grid ──────────────────────────────────────── */
+
+  .blog-page__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem 1.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  @media (max-width: 749px) {
+    .blog-page__grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+
+  .blog-page__card-img-wrap {
+    display: block;
+    overflow: hidden;
+    border-radius: 4px;
+    aspect-ratio: 16 / 10;
+    background: #e8e2dc;
+  }
+
+  .blog-page__card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+  }
+
+  .blog-page__card-img--placeholder {
+    width: 100%;
+    height: 100%;
+    background: #ccc;
+  }
+
+  .blog-page__card:hover .blog-page__card-img { transform: scale(1.03); }
+
+  .blog-page__card-body {
+    padding: 0.75rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .blog-page__card-tag {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #888;
+  }
+
+  .blog-page__card-title {
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: clamp(1rem, 1.5vw, 1.1875rem);
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  .blog-page__card-title-link {
+    text-decoration: none;
+    color: var(--color-foreground);
+  }
+
+  .blog-page__card-title-link:hover { text-decoration: underline; }
+
+  /* ── Pagination ────────────────────────────────── */
+
+  .blog-page__pagination {
+    margin-top: 3rem;
+    display: flex;
+    justify-content: center;
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function initFeaturedCarousel() {
+      var carousel = document.querySelector('[data-featured-carousel]');
+      if (!carousel) return;
+      var track = carousel.querySelector('[data-featured-track]');
+      var slides = carousel.querySelectorAll('[data-slide]');
+      var counter = carousel.querySelector('[data-feat-counter]');
+      if (!track || slides.length < 2) return;
+
+      var current = 0;
+      var total = slides.length;
+      var autoTimer;
+
+      function goTo(idx) {
+        current = (idx + total) % total;
+        track.style.transform = 'translateX(-' + (current * 100) + '%)';
+        if (counter) counter.textContent = (current + 1) + ' / ' + total;
+      }
+
+      function startAuto() {
+        autoTimer = setInterval(function () { goTo(current + 1); }, 5000);
+      }
+
+      function stopAuto() { clearInterval(autoTimer); }
+
+      var prevBtn = carousel.querySelector('[data-feat-prev]');
+      var nextBtn = carousel.querySelector('[data-feat-next]');
+      if (prevBtn) prevBtn.addEventListener('click', function () { stopAuto(); goTo(current - 1); startAuto(); });
+      if (nextBtn) nextBtn.addEventListener('click', function () { stopAuto(); goTo(current + 1); startAuto(); });
+
+      // Swipe
+      var startX = 0;
+      track.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
+      track.addEventListener('touchend', function (e) {
+        var diff = startX - e.changedTouches[0].clientX;
+        if (Math.abs(diff) > 40) { stopAuto(); goTo(diff > 0 ? current + 1 : current - 1); startAuto(); }
+      }, { passive: true });
+
+      startAuto();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initFeaturedCarousel);
+    } else {
+      initFeaturedCarousel();
+    }
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:general.blog",
+  "blocks": [
+    {
+      "type": "featured_article",
+      "name": "t:sections.blog.featured_article",
+      "settings": [
+        {
+          "type": "article",
+          "id": "article",
+          "label": "t:labels.article"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 5,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:sections.blog.featured_article_fallback_note"
+    },
+    {
+      "type": "range",
+      "id": "featured_count",
+      "label": "t:sections.blog.featured_count",
+      "min": 1,
+      "max": 5,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "articles_per_page",
+      "label": "t:sections.blog.articles_per_page",
+      "min": 6,
+      "max": 24,
+      "step": 2,
+      "default": 12
+    }
+  ]
+}
+{% endschema %}

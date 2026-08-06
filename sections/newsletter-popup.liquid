@@ -1,0 +1,575 @@
+{%- if section.settings.enabled -%}
+<div
+  id="newsletter-popup"
+  class="newsletter-popup"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-labelledby="newsletter-popup-heading"
+  data-trigger-views="{{ section.settings.trigger_page_views }}"
+  style="--newsletter-popup-bg: {{ section.settings.background_color }}"
+>
+  <div class="newsletter-popup__overlay" data-popup-overlay aria-hidden="true"></div>
+
+  <div class="newsletter-popup__panel{% if section.settings.image == blank %} newsletter-popup__panel--no-image{% endif %}">
+    <button class="newsletter-popup__close" data-popup-close aria-label="Close newsletter popup">
+      <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+
+    {%- if section.settings.image != blank -%}
+      <div class="newsletter-popup__image">
+        {{
+          section.settings.image
+          | image_url: width: 600
+          | image_tag: loading: 'lazy', widths: '300, 400, 600', alt: section.settings.heading
+        }}
+      </div>
+    {%- endif -%}
+
+    <div class="newsletter-popup__content">
+      {%- if section.settings.offer_badge != blank -%}
+        <div class="newsletter-popup__badge">{{ section.settings.offer_badge }}</div>
+      {%- endif -%}
+
+      <h2 id="newsletter-popup-heading" class="newsletter-popup__heading">
+        {{ section.settings.heading }}
+      </h2>
+
+      {%- if section.settings.body_text != blank -%}
+        <p class="newsletter-popup__body">{{ section.settings.body_text }}</p>
+      {%- endif -%}
+
+      <div data-popup-form-state>
+        {%- form 'customer', id: 'newsletter-popup-form', data-popup-form: '' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <input type="hidden" name="contact[accepts_marketing]" value="true">
+          {%- if form.posted_successfully? -%}
+            <span id="newsletter-popup-success-signal" hidden></span>
+          {%- endif -%}
+          <div class="newsletter-popup__form">
+            <input
+              type="email"
+              name="contact[email]"
+              id="newsletter-popup-email"
+              class="newsletter-popup__input"
+              data-popup-email
+              placeholder="Your email address"
+              autocomplete="email"
+              aria-label="Email address"
+              required
+            >
+            <button type="submit" class="newsletter-popup__submit">
+              {{ section.settings.button_text }}
+            </button>
+          </div>
+          <p class="newsletter-popup__error" data-popup-error hidden>
+            Something went wrong — please try again.
+          </p>
+        {%- endform -%}
+      </div>
+
+      <div data-popup-success-state hidden>
+        <p class="newsletter-popup__success-heading">{{ section.settings.success_heading }}</p>
+        {%- if section.settings.discount_code != blank -%}
+          <div class="newsletter-popup__code">
+            <span class="newsletter-popup__code-value">{{ section.settings.discount_code }}</span>
+            <button
+              type="button"
+              class="newsletter-popup__copy"
+              data-copy-code="{{ section.settings.discount_code }}"
+            >Copy</button>
+          </div>
+        {%- endif -%}
+        {%- if section.settings.success_body != blank -%}
+          <p class="newsletter-popup__success-body">{{ section.settings.success_body }}</p>
+        {%- endif -%}
+        <button type="button" class="newsletter-popup__continue" data-popup-close>
+          Continue shopping
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{%- endif -%}
+
+{% stylesheet %}
+  .newsletter-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .newsletter-popup--open {
+    pointer-events: auto;
+    opacity: 1;
+  }
+
+  .newsletter-popup__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 0;
+  }
+
+  .newsletter-popup__panel {
+    position: relative;
+    z-index: 1;
+    background: var(--newsletter-popup-bg, #ffffff);
+    max-width: 780px;
+    width: 100%;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    border-radius: 4px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    transform: translateY(16px);
+    transition: transform 0.25s ease;
+  }
+
+  .newsletter-popup--open .newsletter-popup__panel {
+    transform: translateY(0);
+  }
+
+  .newsletter-popup__panel--no-image {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+  }
+
+  .newsletter-popup__image {
+    overflow: hidden;
+    border-radius: 4px 0 0 4px;
+    min-height: 300px;
+  }
+
+  .newsletter-popup__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .newsletter-popup__close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--color-foreground);
+    border-radius: 50%;
+    transition: opacity 0.2s ease;
+    padding: 0;
+  }
+
+  .newsletter-popup__close:hover { opacity: 0.6; }
+
+  .newsletter-popup__content {
+    padding: 3rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .newsletter-popup__panel--no-image .newsletter-popup__content {
+    padding: 3rem;
+  }
+
+  .newsletter-popup__badge {
+    display: inline-block;
+    background-color: var(--color-accent);
+    color: #0E0300;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.375rem 0.75rem;
+    border-radius: 2px;
+    width: fit-content;
+  }
+
+  .newsletter-popup__heading {
+    margin: 0;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    color: var(--color-foreground);
+  }
+
+  .newsletter-popup__body {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-foreground);
+    opacity: 0.75;
+  }
+
+  .newsletter-popup__form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .newsletter-popup__input {
+    width: 100%;
+    border: 1px solid rgba(14, 3, 0, 0.2);
+    border-radius: var(--style-border-radius-inputs);
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+    color: var(--color-foreground);
+    background: transparent;
+    outline: none;
+    transition: border-color 0.2s ease;
+    box-sizing: border-box;
+  }
+
+  .newsletter-popup__input:focus {
+    border-color: var(--color-foreground);
+  }
+
+  .newsletter-popup__input::placeholder {
+    color: rgba(14, 3, 0, 0.5);
+  }
+
+  .newsletter-popup__submit {
+    background-color: var(--color-accent);
+    color: #0E0300;
+    border: none;
+    border-radius: var(--style-border-radius-inputs);
+    padding: 0.875rem 1.5rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+    width: 100%;
+  }
+
+  .newsletter-popup__submit:hover { opacity: 0.85; }
+  .newsletter-popup__submit:disabled { opacity: 0.5; cursor: default; }
+
+  .newsletter-popup__error {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #c0392b;
+  }
+
+  .newsletter-popup__success-heading {
+    margin: 0 0 0.5rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-foreground);
+  }
+
+  .newsletter-popup__code {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: rgba(14, 3, 0, 0.06);
+    border-radius: var(--style-border-radius-inputs);
+    padding: 0.75rem 1rem;
+  }
+
+  .newsletter-popup__code-value {
+    font-family: monospace;
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--color-foreground);
+    flex: 1;
+  }
+
+  .newsletter-popup__copy {
+    background: var(--color-foreground);
+    color: var(--newsletter-popup-bg, #ffffff);
+    border: none;
+    border-radius: 2px;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .newsletter-popup__copy:hover { opacity: 0.7; }
+
+  .newsletter-popup__success-body {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-foreground);
+    opacity: 0.75;
+  }
+
+  .newsletter-popup__continue {
+    background: transparent;
+    border: 1px solid var(--color-foreground);
+    border-radius: var(--style-border-radius-inputs);
+    padding: 0.75rem 1.5rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: var(--color-foreground);
+    transition: opacity 0.2s ease;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+
+  .newsletter-popup__continue:hover { opacity: 0.6; }
+
+  @media (max-width: 699px) {
+    .newsletter-popup__panel {
+      grid-template-columns: 1fr;
+    }
+
+    .newsletter-popup__image {
+      max-height: 220px;
+      min-height: 0;
+      border-radius: 4px 4px 0 0;
+    }
+
+    .newsletter-popup__content,
+    .newsletter-popup__panel--no-image .newsletter-popup__content {
+      padding: 2rem 1.5rem;
+    }
+
+    .newsletter-popup__heading {
+      font-size: 1.375rem;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function initNewsletterPopup() {
+      var popup = document.getElementById('newsletter-popup');
+      if (!popup) return;
+
+      // Don't run on Shopify's bot-protection challenge page
+      if (window.location.pathname === '/challenge') return;
+
+      var triggerViews = parseInt(popup.dataset.triggerViews, 10) || 2;
+      var cookieName = 'nm_popup_dismissed';
+      var cookieDays = 30;
+
+      function getCookie(name) {
+        var match = document.cookie.match(
+          new RegExp('(?:^|; )' + name.replace(/([.*+?^=!:${}()|[\]/\\])/g, '\\$1') + '=([^;]*)')
+        );
+        return match ? match[1] : null;
+      }
+
+      function setCookie(name, value, days) {
+        var expires = new Date();
+        expires.setTime(expires.getTime() + days * 24 * 60 * 60 * 1000);
+        document.cookie = name + '=' + value + '; expires=' + expires.toUTCString() + '; path=/; SameSite=Lax';
+      }
+
+      function openModal() {
+        popup.classList.add('newsletter-popup--open');
+        popup.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        var emailInput = popup.querySelector('[data-popup-email]');
+        if (emailInput) setTimeout(function () { emailInput.focus(); }, 50);
+      }
+
+      function closeModal() {
+        popup.classList.remove('newsletter-popup--open');
+        popup.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        setCookie(cookieName, '1', cookieDays);
+      }
+
+      function showSuccess() {
+        var formState = popup.querySelector('[data-popup-form-state]');
+        var successState = popup.querySelector('[data-popup-success-state]');
+        if (formState) formState.hidden = true;
+        if (successState) successState.hidden = false;
+        setCookie(cookieName, '1', cookieDays);
+      }
+
+      // Event listeners registered before any early return
+      document.addEventListener('click', function (e) {
+        if (e.target.closest('[data-popup-close]')) {
+          closeModal();
+          return;
+        }
+        if (e.target.matches('[data-popup-overlay]')) {
+          closeModal();
+          return;
+        }
+        var copyBtn = e.target.closest('[data-copy-code]');
+        if (!copyBtn) return;
+        var code = copyBtn.dataset.copyCode;
+        var originalText = copyBtn.textContent;
+        try {
+          navigator.clipboard.writeText(code).then(function () {
+            copyBtn.textContent = 'Copied!';
+            setTimeout(function () { copyBtn.textContent = originalText; }, 2000);
+          });
+        } catch (err) {
+          copyBtn.textContent = 'Copied!';
+          setTimeout(function () { copyBtn.textContent = originalText; }, 2000);
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && popup.classList.contains('newsletter-popup--open')) {
+          closeModal();
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!popup.classList.contains('newsletter-popup--open') || e.key !== 'Tab') return;
+        var panel = popup.querySelector('.newsletter-popup__panel');
+        var focusable = Array.from(panel.querySelectorAll(
+          'a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])'
+        )).filter(function (el) { return !el.closest('[hidden]'); });
+        if (!focusable.length) return;
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+        } else {
+          if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      });
+
+      // Shopify server-side signal: form was just processed (after /challenge or normal submit)
+      if (document.getElementById('newsletter-popup-success-signal')) {
+        history.replaceState(null, '', window.location.pathname);
+        setTimeout(function () { openModal(); showSuccess(); }, 300);
+        return;
+      }
+
+      // Normal trigger logic
+      var inDesignMode = window.Shopify && window.Shopify.designMode;
+      var views = 1;
+      try {
+        views = parseInt(localStorage.getItem('nm_popup_views') || '0', 10) + 1;
+        localStorage.setItem('nm_popup_views', String(views));
+      } catch (e) {
+        views = triggerViews;
+      }
+
+      if (inDesignMode) {
+        setTimeout(openModal, 400);
+      } else if (!getCookie(cookieName) && views >= triggerViews) {
+        setTimeout(openModal, 600);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initNewsletterPopup);
+    } else {
+      initNewsletterPopup();
+    }
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:sections.newsletter_popup.name",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.newsletter_popup.general_header"
+    },
+    {
+      "type": "checkbox",
+      "id": "enabled",
+      "label": "t:sections.newsletter_popup.enabled",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "trigger_page_views",
+      "label": "t:sections.newsletter_popup.trigger_page_views",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "header",
+      "content": "t:sections.newsletter_popup.content_header"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.newsletter_popup.image"
+    },
+    {
+      "type": "text",
+      "id": "offer_badge",
+      "label": "t:sections.newsletter_popup.offer_badge",
+      "default": "£5 CREDIT"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.newsletter_popup.heading",
+      "default": "Get £5 off your first order"
+    },
+    {
+      "type": "textarea",
+      "id": "body_text",
+      "label": "t:sections.newsletter_popup.body_text",
+      "default": "Join our newsletter for exclusive offers, new batch alerts and stories from the hive."
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "t:sections.newsletter_popup.button_text",
+      "default": "Subscribe & Save"
+    },
+    {
+      "type": "text",
+      "id": "discount_code",
+      "label": "t:sections.newsletter_popup.discount_code",
+      "default": "WELCOME5"
+    },
+    {
+      "type": "text",
+      "id": "success_heading",
+      "label": "t:sections.newsletter_popup.success_heading",
+      "default": "Here's your code"
+    },
+    {
+      "type": "textarea",
+      "id": "success_body",
+      "label": "t:sections.newsletter_popup.success_body",
+      "default": "Add it at checkout. We've also sent a reminder to your inbox."
+    },
+    {
+      "type": "header",
+      "content": "t:labels.colors_header"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:labels.background_color",
+      "default": "#FFFFFF"
+    }
+  ]
+}
+{% endschema %}

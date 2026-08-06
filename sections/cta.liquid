@@ -1,0 +1,342 @@
+<div
+  class="cta full-width"
+  style="--cta-text-color: {{ section.settings.text_color }}; --cta-min-height: {{ section.settings.min_height }}px; --cta-icon-size: {{ section.settings.icon_size }}px; --cta-mobile-bottom-padding: {{ section.settings.mobile_bottom_padding }}px"
+>
+  {%- if section.settings.background_image != blank -%}
+    <div class="cta__background cta__background--desktop">
+      {{-
+        section.settings.background_image
+        | image_url: width: 2400
+        | image_tag: loading: 'eager', fetchpriority: 'high'
+      -}}
+    </div>
+  {%- endif -%}
+
+  {%- liquid
+    if section.settings.background_image_mobile != blank
+      assign mobile_bg = section.settings.background_image_mobile
+    else
+      assign mobile_bg = section.settings.background_image
+    endif
+  -%}
+  {%- if mobile_bg != blank -%}
+    <div class="cta__background cta__background--mobile">
+      {{-
+        mobile_bg
+        | image_url: width: 1200
+        | image_tag: loading: 'eager', fetchpriority: 'high'
+      -}}
+    </div>
+  {%- endif -%}
+
+  {%- if section.settings.show_accent_icons -%}
+    <div class="cta__icon cta__icon--top-left">{% render 'icon-accent' %}</div>
+    <div class="cta__icon cta__icon--top-right">{% render 'icon-accent' %}</div>
+    <div class="cta__icon cta__icon--bottom-left">{% render 'icon-accent' %}</div>
+    <div class="cta__icon cta__icon--bottom-right">{% render 'icon-accent' %}</div>
+  {%- endif -%}
+
+  <div class="cta__inner">
+  <div class="cta__content">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="cta__heading">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+
+    {%- if section.settings.subtext != blank -%}
+      <p class="cta__subtext">{{ section.settings.subtext }}</p>
+    {%- endif -%}
+
+    {%- assign has_button_1 = false -%}
+    {%- assign has_button_2 = false -%}
+    {%- if section.settings.button_1_text != blank and section.settings.button_1_url != blank -%}
+      {%- assign has_button_1 = true -%}
+    {%- endif -%}
+    {%- if section.settings.button_2_text != blank and section.settings.button_2_url != blank -%}
+      {%- assign has_button_2 = true -%}
+    {%- endif -%}
+
+    {%- if has_button_1 or has_button_2 -%}
+      <div class="cta__buttons">
+        {%- if has_button_1 -%}
+          <a href="{{ section.settings.button_1_url }}" class="cta__button cta__button--primary">
+            {{- section.settings.button_1_text -}}
+          </a>
+        {%- endif -%}
+        {%- if has_button_2 -%}
+          <a href="{{ section.settings.button_2_url }}" class="cta__button cta__button--secondary">
+            {{- section.settings.button_2_text -}}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .cta {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: var(--cta-min-height);
+    overflow: hidden;
+    color: var(--cta-text-color);
+  }
+
+  .cta__background {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .cta__background--mobile { display: none; }
+
+  .cta__background img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .cta__icon {
+    position: absolute;
+    z-index: 1;
+  }
+
+  .cta__icon--top-left { top: var(--page-margin); left: var(--page-margin); }
+  .cta__icon--top-right { top: var(--page-margin); right: var(--page-margin); }
+  .cta__icon--bottom-left { bottom: var(--page-margin); left: var(--page-margin); }
+  .cta__icon--bottom-right { bottom: var(--page-margin); right: var(--page-margin); }
+
+  .cta__icon svg {
+    display: block;
+    width: var(--cta-icon-size);
+    height: var(--cta-icon-size);
+  }
+
+  .cta__inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 5rem var(--page-margin);
+  }
+
+  .cta__content {
+    max-width: min(55%, 560px);
+  }
+
+  .cta__heading {
+    margin: 0 0 1.25rem;
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: clamp(2.25rem, 5vw, 4rem);
+    line-height: 1.05;
+    color: var(--cta-text-color);
+  }
+
+  .cta__subtext {
+    margin: 0 0 2rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--cta-text-color);
+    max-width: 38ch;
+  }
+
+  .cta__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .cta__button {
+    display: inline-block;
+    padding: 0.875rem 1.75rem;
+    font-family: var(--font-primary--family);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 9999px;
+    transition: opacity 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .cta__button:hover { opacity: 0.85; }
+
+  .cta__button--primary {
+    background-color: var(--color-accent);
+    color: #0E0300;
+    border: 2px solid var(--color-accent);
+  }
+
+  .cta__button--secondary {
+    background-color: transparent;
+    color: var(--cta-text-color);
+    border: 2px solid var(--cta-text-color);
+  }
+
+  @media (max-width: 749px) {
+    .cta {
+      align-items: flex-start;
+    }
+
+    .cta__background--desktop { display: none; }
+    .cta__background--mobile { display: block; }
+
+    .cta__background--mobile img {
+      object-position: bottom center;
+    }
+
+    .cta__inner {
+      padding: 6rem var(--page-margin) var(--cta-mobile-bottom-padding);
+    }
+
+    .cta__content {
+      max-width: 100%;
+    }
+
+    .cta__heading {
+      margin-bottom: 0.75rem;
+    }
+
+    .cta__subtext {
+      margin-bottom: 0.75rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.cta.name",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.cta.image_header"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "t:labels.background"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image_mobile",
+      "label": "t:sections.cta.background_image_mobile"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.cta.content_header"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:general.heading",
+      "default": "Tea, toast and nature's defence"
+    },
+    {
+      "type": "textarea",
+      "id": "subtext",
+      "label": "t:labels.subtext",
+      "default": "Subscribe or try once to see what Manuka brings to your breakfast table"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.cta.buttons_header"
+    },
+    {
+      "type": "text",
+      "id": "button_1_text",
+      "label": "t:sections.cta.button_1_text",
+      "default": "Shop"
+    },
+    {
+      "type": "url",
+      "id": "button_1_url",
+      "label": "t:sections.cta.button_1_url"
+    },
+    {
+      "type": "text",
+      "id": "button_2_text",
+      "label": "t:sections.cta.button_2_text",
+      "default": "Our principles"
+    },
+    {
+      "type": "url",
+      "id": "button_2_url",
+      "label": "t:sections.cta.button_2_url"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.cta.style_header"
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "label": "t:sections.cta.min_height",
+      "min": 400,
+      "max": 900,
+      "step": 50,
+      "unit": "px",
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "t:sections.cta.content_max_width",
+      "min": 280,
+      "max": 680,
+      "step": 20,
+      "unit": "px",
+      "default": 480
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.text_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_accent_icons",
+      "label": "t:sections.cta.show_accent_icons",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "t:sections.cta.icon_size",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 40,
+      "visible_if": "{{ section.settings.show_accent_icons }}"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.cta.mobile_header"
+    },
+    {
+      "type": "range",
+      "id": "mobile_bottom_padding",
+      "label": "t:sections.cta.mobile_bottom_padding",
+      "min": 0,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "default": 300
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.cta.name"
+    }
+  ]
+}
+{% endschema %}

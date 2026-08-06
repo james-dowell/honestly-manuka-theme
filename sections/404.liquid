@@ -1,0 +1,71 @@
+<div class="not-found full-width">
+  <div class="not-found__inner">
+    <p class="not-found__code">404</p>
+    <h1 class="not-found__title">{{ '404.not_found' | t }}</h1>
+    <a href="/collections/manuka-honey" class="not-found__btn">{{ '404.back_to_shopping' | t }}</a>
+  </div>
+</div>
+
+{% stylesheet %}
+  .not-found {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    padding: var(--page-margin);
+    text-align: center;
+  }
+
+  .not-found__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .not-found__code {
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: clamp(6rem, 18vw, 12rem);
+    line-height: 1;
+    margin: 0;
+    opacity: 0.1;
+  }
+
+  .not-found__title {
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+    font-weight: 400;
+    margin: 0;
+    margin-top: -1rem;
+  }
+
+  .not-found__btn {
+    margin-top: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.65rem 1.5rem;
+    background: transparent;
+    color: var(--color-foreground);
+    border: 1.5px solid currentColor;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .not-found__btn:hover {
+    background: var(--color-foreground);
+    color: var(--color-background, #fff);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.404",
+  "settings": []
+}
+{% endschema %}

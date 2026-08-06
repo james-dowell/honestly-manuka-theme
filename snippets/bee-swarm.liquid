@@ -1,0 +1,143 @@
+{%- comment -%}
+  Bee swarm canvas animation.
+  Safe to render from multiple sections on the same page — self-guards against double registration.
+  Usage: {%- render 'bee-swarm' -%}
+  Canvas markup: <canvas class="bee-swarm" data-bee-index="0" data-bee-total="4" data-bee-max="100" data-bee-color="#e8b313">
+{%- endcomment -%}
+<script>
+(function () {
+  if (window.__HM_BeeSwarm) {
+    window.__HM_BeeSwarm.init();
+    return;
+  }
+
+  var REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function parseHex(hex) {
+    hex = hex.replace('#', '');
+    if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+    return [
+      parseInt(hex.slice(0, 2), 16),
+      parseInt(hex.slice(2, 4), 16),
+      parseInt(hex.slice(4, 6), 16),
+    ];
+  }
+
+  function BeeSwarm(canvas) {
+    var dpr = window.devicePixelRatio || 1;
+    var size = parseInt(canvas.dataset.beeSize, 10) || 80;
+    var W = size, H = size;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    var ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    this.ctx = ctx;
+    this.W = W; this.H = H;
+    this.cx = W / 2; this.cy = H / 2;
+    this.rgb = parseHex(canvas.dataset.beeColor || '#e8b313');
+    this.elapsed = 0;
+    this.lastTS = null;
+    this.rafId = null;
+    this.active = false;
+
+    var beeIndex = parseInt(canvas.dataset.beeIndex, 10) || 0;
+    var beeTotal = Math.max(parseInt(canvas.dataset.beeTotal, 10) || 1, 1);
+    var beeMax   = parseInt(canvas.dataset.beeMax,   10) || 100;
+    var count = Math.max(3, Math.min(100, Math.round((beeIndex + 1) / beeTotal * beeMax)));
+
+    this.bees = [];
+    for (var i = 0; i < count; i++) {
+      this.bees.push({
+        a:         (i / count) * Math.PI * 2,
+        baseR:     8 + (i % 8) * 2.5,
+        dir:       i % 2 === 0 ? 1 : -1,
+        speed:     0.35 + 0.10 * (i % 5),
+        rPhase:    Math.random() * Math.PI * 2,
+        rFreq:     0.6  + Math.random() * 0.7,
+        rAmp:      2    + Math.random() * 3.5,
+        sz:        2    + Math.random() * 1.6,
+        al:        0.5  + Math.random() * 0.45,
+        exciteT:   0,
+        exciteNext: 2.5 + Math.random() * 5,
+        exciteAge:  Math.random() * 4,
+      });
+    }
+
+    this._observe(canvas);
+  }
+
+  BeeSwarm.prototype._observe = function (canvas) {
+    var self = this;
+    if (!window.IntersectionObserver) { self.active = true; self._start(); return; }
+    new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) {
+        self.active = true;
+        self._start();
+      } else {
+        self.active = false;
+        if (self.rafId) { cancelAnimationFrame(self.rafId); self.rafId = null; }
+      }
+    }, { threshold: 0.1 }).observe(canvas);
+  };
+
+  BeeSwarm.prototype._start = function () {
+    if (this.rafId) return;
+    var self = this;
+    self.lastTS = null;
+    function tick(ts) {
+      if (!self.active) { self.rafId = null; return; }
+      if (self.lastTS === null) self.lastTS = ts;
+      var dt = Math.min((ts - self.lastTS) / 1000, 0.05);
+      self.lastTS = ts;
+      self.elapsed += dt;
+      self._draw(dt);
+      self.rafId = requestAnimationFrame(tick);
+    }
+    self.rafId = requestAnimationFrame(tick);
+  };
+
+  BeeSwarm.prototype._draw = function (dt) {
+    var ctx = this.ctx, W = this.W, H = this.H, cx = this.cx, cy = this.cy;
+    var elapsed = this.elapsed, rgb = this.rgb;
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < this.bees.length; i++) {
+      var b = this.bees[i];
+      if (!REDUCED_MOTION) {
+        b.exciteAge += dt;
+        if (b.exciteAge >= b.exciteNext) {
+          b.exciteT    = 0.55;
+          b.exciteAge  = 0;
+          b.exciteNext = 2.5 + Math.random() * 5;
+        }
+        if (b.exciteT > 0) b.exciteT = Math.max(0, b.exciteT - dt);
+        var speedBoost = b.exciteT > 0 ? (1 + (b.exciteT / 0.55) * 1.3) : 1;
+        b.a += b.dir * b.speed * dt * speedBoost;
+      }
+      var em = b.exciteT > 0 ? (1 + (b.exciteT / 0.55) * 0.45) : 1;
+      var r  = (b.baseR + Math.sin(elapsed * b.rFreq + b.rPhase) * b.rAmp) * em;
+      var sz = b.sz * (b.exciteT > 0 ? 1.2 : 1);
+      ctx.beginPath();
+      ctx.arc(cx + r * Math.cos(b.a), cy + r * Math.sin(b.a) * 0.72, sz, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + b.al + ')';
+      ctx.fill();
+    }
+  };
+
+  function init() {
+    var canvases = document.querySelectorAll('.bee-swarm:not([data-bees-init])');
+    for (var i = 0; i < canvases.length; i++) {
+      canvases[i].dataset.beesInit = '1';
+      new BeeSwarm(canvases[i]);
+    }
+  }
+
+  window.__HM_BeeSwarm = { init: init };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>

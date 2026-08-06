@@ -1,0 +1,387 @@
+{%- comment -%} Image + text — 50/50 split: solid colour panel + image. Stacks on mobile (image always first). {%- endcomment -%}
+
+<section
+  class="image-text full-width{% if section.settings.image_right %} image-text--reverse{% endif %}"
+  style="
+    --it-color: {{ section.settings.text_color }};
+    --it-panel-bg: {{ section.settings.panel_color }};
+    --it-min-height: {{ section.settings.min_height }}px;
+    --it-max-height: {{ section.settings.max_height }}px;
+    --it-icon-size: {{ section.settings.icon_size }}px;
+    --it-quote-mark-color: {{ section.settings.quote_mark_color }};
+  "
+>
+  {%- comment -%} Image is first in DOM so it always appears at top on mobile {%- endcomment -%}
+  <div class="image-text__image-wrap">
+    {%- if section.settings.image != blank -%}
+      {{-
+        section.settings.image
+        | image_url: width: 1400
+        | image_tag:
+          loading: 'lazy',
+          alt: section.settings.image.alt | default: ''
+      -}}
+    {%- endif -%}
+  </div>
+
+  <div class="image-text__panel">
+    {%- if section.settings.show_accent_icons -%}
+      <div class="image-text__icon image-text__icon--tl" aria-hidden="true">{% render 'icon-accent' %}</div>
+      <div class="image-text__icon image-text__icon--tr" aria-hidden="true">{% render 'icon-accent' %}</div>
+      <div class="image-text__icon image-text__icon--bl" aria-hidden="true">{% render 'icon-accent' %}</div>
+      <div class="image-text__icon image-text__icon--br" aria-hidden="true">{% render 'icon-accent' %}</div>
+    {%- endif -%}
+
+    <div class="image-text__panel-inner">
+      {%- if section.settings.quote_mode and section.settings.quote_text != blank -%}
+        <div class="image-text__quote">
+          <span class="image-text__quote-open" aria-hidden="true">&ldquo;</span>
+          <p class="image-text__quote-text">{{ section.settings.quote_text | escape }}</p>
+          {%- if section.settings.quote_author != blank -%}
+            <p class="image-text__quote-author">{{ section.settings.quote_author | escape }}</p>
+          {%- endif -%}
+        </div>
+      {%- else -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="image-text__heading">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+
+        {%- if section.settings.text != blank -%}
+          <div class="image-text__text rte">{{ section.settings.text }}</div>
+        {%- endif -%}
+
+        {%- if section.settings.link_url != blank and section.settings.link_text != blank -%}
+          <a href="{{ section.settings.link_url }}" class="image-text__link">
+            {{- section.settings.link_text -}}
+            <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true" focusable="false">
+              <path d="M1 5h12M7.5 1l4.5 4-4.5 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .image-text {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: var(--it-min-height);
+    max-height: var(--it-max-height);
+    overflow: hidden;
+    color: var(--it-color);
+  }
+
+  /* ── Default layout: panel left, image right ── */
+  .image-text__image-wrap {
+    order: 2;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .image-text__image-wrap img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .image-text__panel {
+    order: 1;
+    position: relative;
+    background-color: var(--it-panel-bg);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 5rem var(--page-margin);
+    padding-right: 5rem;
+    overflow: hidden;
+  }
+
+  /* ── Reversed layout: image left, panel right ── */
+  .image-text--reverse .image-text__image-wrap {
+    order: 1;
+  }
+
+  .image-text--reverse .image-text__panel {
+    order: 2;
+    justify-content: flex-start;
+    padding-right: var(--page-margin);
+    padding-left: 5rem;
+  }
+
+  /* ── Corner icons ── */
+  .image-text__icon {
+    position: absolute;
+    width: var(--it-icon-size);
+    height: var(--it-icon-size);
+    pointer-events: none;
+  }
+
+  .image-text__icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .image-text__icon--tl { top: var(--page-margin);    left: var(--page-margin); }
+  .image-text__icon--tr { top: var(--page-margin);    right: var(--page-margin); }
+  .image-text__icon--bl { bottom: var(--page-margin); left: var(--page-margin); }
+  .image-text__icon--br { bottom: var(--page-margin); right: var(--page-margin); }
+
+  .image-text__panel-inner {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  /* ── Standard content ── */
+  .image-text__heading {
+    margin: 0;
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: clamp(2rem, 3.5vw, 3.25rem);
+    line-height: 1.1;
+    color: var(--it-color);
+  }
+
+  .image-text__text {
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--it-color);
+    opacity: 0.85;
+  }
+
+  .image-text__text p { margin: 0; }
+  .image-text__text p + p { margin-top: 0.75em; }
+
+  .image-text__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--it-color);
+    text-decoration: none;
+    transition: gap 0.2s ease;
+  }
+
+  .image-text__link svg { flex-shrink: 0; transition: transform 0.2s ease; }
+  .image-text__link:hover { gap: 0.75rem; }
+  .image-text__link:hover svg { transform: translateX(3px); }
+
+  /* ── Quote mode ── */
+  .image-text__quote {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .image-text__quote-open {
+    display: block;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 5rem;
+    line-height: 0.7;
+    color: var(--it-quote-mark-color, currentColor);
+    margin-bottom: 0.25rem;
+  }
+
+  .image-text__quote-text {
+    font-family: var(--font-accent--family);
+    font-style: italic;
+    font-size: clamp(1.0625rem, 2vw, 1.375rem);
+    line-height: 1.6;
+    color: var(--it-color);
+    margin: 0;
+  }
+
+  .image-text__quote-text::after {
+    content: '\201D';
+    color: var(--it-quote-mark-color, currentColor);
+  }
+
+  .image-text__quote-author {
+    font-size: 0.875rem;
+    color: var(--it-color);
+    opacity: 0.65;
+    margin: 0;
+  }
+
+  /* ── Mobile: always image first, then panel ── */
+  @media (max-width: 749px) {
+    .image-text {
+      grid-template-columns: 1fr;
+      max-height: none;
+    }
+
+    .image-text__image-wrap {
+      order: 1 !important;
+      min-height: 280px;
+    }
+
+    .image-text__panel,
+    .image-text--reverse .image-text__panel {
+      order: 2 !important;
+      justify-content: center;
+      padding: 5rem var(--page-margin);
+    }
+
+    .image-text__panel-inner {
+      max-width: 100%;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.image_text.name",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.cta.image_header"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.background"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "checkbox",
+      "id": "image_right",
+      "label": "Image on right (desktop)",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:sections.cta.content_header"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:general.heading",
+      "default": "Accept no imitations"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:labels.text",
+      "default": "<p>Mānuka honey is a protected export in New Zealand, but more 'Mānuka honey' is sold globally each year than the country could possibly produce.</p><p>Much of it contains MGO levels of around 30, not enough to see any benefits. Ours starts at 350+.</p>"
+    },
+    {
+      "type": "text",
+      "id": "link_text",
+      "label": "t:sections.image_text.link_text",
+      "default": "See lab results"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "t:labels.link"
+    },
+    {
+      "type": "header",
+      "content": "Quote mode"
+    },
+    {
+      "type": "checkbox",
+      "id": "quote_mode",
+      "label": "Enable quote mode",
+      "info": "Replaces the heading and text with a styled quote and author attribution.",
+      "default": false
+    },
+    {
+      "type": "textarea",
+      "id": "quote_text",
+      "label": "Quote text",
+      "visible_if": "{{ section.settings.quote_mode }}"
+    },
+    {
+      "type": "text",
+      "id": "quote_author",
+      "label": "Author attribution",
+      "visible_if": "{{ section.settings.quote_mode }}"
+    },
+    {
+      "type": "color",
+      "id": "quote_mark_color",
+      "label": "Quotation mark colour",
+      "default": "#E8B313",
+      "visible_if": "{{ section.settings.quote_mode }}"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.cta.style_header"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_accent_icons",
+      "label": "t:sections.cta.show_accent_icons",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "t:sections.cta.icon_size",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 40,
+      "visible_if": "{{ section.settings.show_accent_icons }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.colors_header"
+    },
+    {
+      "type": "color",
+      "id": "panel_color",
+      "label": "t:sections.image_text.panel_color",
+      "default": "#262A82"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.text_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "label": "t:sections.cta.min_height",
+      "min": 300,
+      "max": 900,
+      "step": 50,
+      "unit": "px",
+      "default": 500
+    },
+    {
+      "type": "range",
+      "id": "max_height",
+      "label": "t:sections.image_text.max_height",
+      "min": 300,
+      "max": 900,
+      "step": 50,
+      "unit": "px",
+      "default": 700
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.image_text.name"
+    }
+  ]
+}
+{% endschema %}

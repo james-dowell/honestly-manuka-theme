@@ -1,0 +1,469 @@
+<div
+  class="story full-width"
+  style="
+    --story-bg: {{ section.settings.background_color }};
+    --story-color: {{ section.settings.text_color }};
+    --story-link-highlight: {{ section.settings.link_highlight_color }};
+    --story-slide-width: {{ section.settings.image_width }}px;
+    --story-slide-width-mobile: {{ section.settings.image_width_mobile }}px;
+    --story-image-height: {{ section.settings.image_height }}px;
+    --story-image-height-mobile: {{ section.settings.image_height_mobile }}px;
+    --story-icon-size: {{ section.settings.icon_size }}px;
+  "
+>
+  <div class="story__inner">
+
+    {%- if section.settings.intro_accent != blank or section.settings.intro_text != blank -%}
+      <p class="story__intro">
+        {%- if section.settings.intro_accent != blank -%}
+          <span class="story__accent">{{ section.settings.intro_accent }}</span>
+          {%- if section.settings.intro_text != blank -%}&nbsp;{%- endif -%}
+        {%- endif -%}
+        {{- section.settings.intro_text -}}
+      </p>
+    {%- endif -%}
+
+  </div>
+
+  {%- if section.blocks.size > 0 -%}
+    <div class="story__media-wrap">
+      {%- if section.settings.show_accent_icons -%}
+        <div class="story__icon story__icon--top-right">{% render 'icon-accent', color: section.settings.icon_color %}</div>
+        <div class="story__icon story__icon--bottom-left">{% render 'icon-accent', color: section.settings.icon_color %}</div>
+      {%- endif -%}
+
+<div class="story__strip" data-speed="{{ section.settings.scroll_speed }}" aria-label="{{ 'sections.story.name' | t }}">
+        <div class="story__track">
+          {%- for block in section.blocks -%}
+            <div class="story__slide" {{ block.shopify_attributes }}>
+              {%- if block.settings.video != blank -%}
+                {{-
+                  block.settings.video
+                  | video_tag:
+                    autoplay: true,
+                    loop: true,
+                    muted: true,
+                    controls: false,
+                    playsinline: true,
+                    class: 'story__media'
+                -}}
+              {%- elsif block.settings.image != blank -%}
+                {{-
+                  block.settings.image
+                  | image_url: width: 800
+                  | image_tag: class: 'story__media', loading: 'lazy'
+                -}}
+              {%- else -%}
+                <div class="story__media story__media--placeholder"></div>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+
+  <div class="story__inner">
+    {%- if section.settings.outro_text != blank or section.settings.outro_link_text != blank -%}
+      <p class="story__outro">
+        {{- section.settings.outro_text -}}
+        {%- if section.settings.outro_link_text != blank -%}
+          {%- if section.settings.outro_text != blank %} {% endif -%}
+          <a
+            href="{{ section.settings.outro_link_url | default: '#' }}"
+            class="story__link"
+          >{{- section.settings.outro_link_text | escape -}}</a>
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .story {
+    background-color: var(--story-bg);
+    color: var(--story-color);
+  }
+
+  .story__inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 0 var(--page-margin);
+  }
+
+  .story__intro {
+    margin: 0;
+    padding: 4rem 0 3rem;
+    font-size: 2rem;
+    line-height: 1.6;
+    max-width: 38rem;
+    color: var(--story-color);
+  }
+
+  .story__accent {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  .story__media-wrap {
+    position: relative;
+    padding: 2rem 0;
+  }
+
+  .story__icon {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .story__icon svg {
+    display: block;
+    width: var(--story-icon-size);
+    height: var(--story-icon-size);
+  }
+
+  .story__icon--top-right {
+    top: 1rem;
+    right: var(--page-margin);
+  }
+
+  .story__icon--bottom-left {
+    bottom: 1rem;
+    left: var(--page-margin);
+  }
+
+  .story__strip {
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .story__track {
+    display: flex;
+    gap: 1rem;
+    width: max-content;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .story__strip {
+      overflow-x: auto;
+    }
+    .story__strip::-webkit-scrollbar { display: none; }
+  }
+
+  .story__slide {
+    flex-shrink: 0;
+    width: var(--story-slide-width);
+  }
+
+  .story__media {
+    display: block;
+    width: 100%;
+    height: var(--story-image-height);
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  .story__media--placeholder {
+    background-color: #e8e4db;
+  }
+
+  .story__outro {
+    margin: 0;
+    padding: 3rem 0 4rem;
+    font-size: 2rem;
+    line-height: 1.6;
+    max-width: 38rem;
+    margin-left: auto;
+    color: var(--story-color);
+  }
+
+  .story__link {
+    color: var(--story-color);
+    background-color: var(--story-link-highlight);
+    text-decoration: none;
+    font-weight: inherit;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .story__link:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 749px) {
+    .story__intro,
+    .story__outro {
+      max-width: 100%;
+      margin-left: 0;
+      padding-top: 2.5rem;
+      padding-bottom: 2rem;
+      font-size: 1.5rem;
+    }
+
+    .story__slide {
+      width: var(--story-slide-width-mobile);
+    }
+
+    .story__media {
+      height: var(--story-image-height-mobile);
+    }
+  }
+
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    var REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function initMarquee(strip) {
+      var track = strip.querySelector('.story__track');
+      if (!track) return;
+
+      if (REDUCED_MOTION) {
+        strip.style.overflowX = 'auto';
+        return;
+      }
+
+      var speedValue = Math.max(1, Math.min(10, parseInt(strip.dataset.speed, 10) || 3));
+      var pxPerSec = speedValue * 20;
+
+      // Capture original slides before any cloning
+      var origSlides = Array.prototype.slice.call(track.children);
+      var origCount = origSlides.length;
+
+      var pos = 0;
+      var loopWidth = 0;
+      var lastTs = null;
+      var paused = false;
+
+      function measure() {
+        // Strip back to originals for a clean measurement
+        while (track.children.length > origCount) {
+          track.removeChild(track.lastChild);
+        }
+        // columnGap is the flex row gap — use parseFloat for sub-pixel accuracy
+        var colGap = parseFloat(window.getComputedStyle(track).columnGap) || 16;
+        // loopWidth = distance from start of orig set[0] to start of clone set[0]
+        // = scrollWidth(N items with N-1 gaps) + 1 more gap before first clone
+        loopWidth = track.scrollWidth + colGap;
+        // Fill until track extends at least one full loop past the strip edge,
+        // guaranteeing no whitespace at any pos value in [0, loopWidth)
+        var minWidth = loopWidth + strip.offsetWidth;
+        while (track.scrollWidth < minWidth) {
+          for (var j = 0; j < origCount; j++) {
+            var clone = origSlides[j].cloneNode(true);
+            clone.setAttribute('aria-hidden', 'true');
+            track.appendChild(clone);
+          }
+        }
+      }
+
+      function tick(ts) {
+        if (!paused && lastTs !== null) {
+          var dt = Math.min((ts - lastTs) / 1000, 0.1);
+          pos += pxPerSec * dt;
+          if (loopWidth > 0 && pos >= loopWidth) pos -= loopWidth;
+          track.style.transform = 'translateX(-' + pos + 'px)';
+        }
+        lastTs = ts;
+        requestAnimationFrame(tick);
+      }
+
+      strip.addEventListener('mouseenter', function () { paused = true; });
+      strip.addEventListener('mouseleave', function () { paused = false; lastTs = null; });
+
+      measure();
+      window.addEventListener('resize', function () {
+        measure();
+        if (loopWidth > 0 && pos >= loopWidth) pos = pos % loopWidth;
+      });
+
+      requestAnimationFrame(tick);
+    }
+
+    function init() {
+      var strips = document.querySelectorAll('.story__strip');
+      for (var i = 0; i < strips.length; i++) {
+        initMarquee(strips[i]);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:sections.story.name",
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "t:sections.story.block_name",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:labels.background"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "t:sections.story.video"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.story.intro_header"
+    },
+    {
+      "type": "text",
+      "id": "intro_accent",
+      "label": "t:sections.story.intro_accent",
+      "default": "The Manuka flower"
+    },
+    {
+      "type": "textarea",
+      "id": "intro_text",
+      "label": "t:sections.story.intro_text",
+      "default": "blooms for just four to six weeks of the year, when our beekeepers brave the remote wilds of its native New Zealand to make sure their hives have their fill. We pay them fairly for their hard work and old knowledge."
+    },
+    {
+      "type": "header",
+      "content": "t:sections.story.outro_header"
+    },
+    {
+      "type": "textarea",
+      "id": "outro_text",
+      "label": "t:sections.story.outro_text",
+      "default": "The best news? It just happens to taste amazing. Like the love child of honey and burnt caramel. Take one teaspoon a day, however you like, to benefit from nature's own shield."
+    },
+    {
+      "type": "text",
+      "id": "outro_link_text",
+      "label": "t:sections.story.outro_link_text"
+    },
+    {
+      "type": "url",
+      "id": "outro_link_url",
+      "label": "t:sections.story.outro_link_url"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.story.style_header"
+    },
+    {
+      "type": "range",
+      "id": "scroll_speed",
+      "label": "t:sections.story.scroll_speed",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "label": "t:sections.story.image_width",
+      "min": 120,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "default": 220
+    },
+    {
+      "type": "range",
+      "id": "image_width_mobile",
+      "label": "t:sections.story.image_width_mobile",
+      "min": 100,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "default": 160
+    },
+    {
+      "type": "range",
+      "id": "image_height",
+      "label": "Image height",
+      "min": 120,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 320
+    },
+    {
+      "type": "range",
+      "id": "image_height_mobile",
+      "label": "Image height (mobile)",
+      "min": 100,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "default": 240
+    },
+    {
+      "type": "checkbox",
+      "id": "show_accent_icons",
+      "label": "t:sections.story.show_accent_icons",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48,
+      "visible_if": "{{ section.settings.show_accent_icons }}"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "t:sections.story.icon_color",
+      "default": "#e8b313",
+      "visible_if": "{{ section.settings.show_accent_icons }}"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.story.colors_header"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:labels.background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.text_color",
+      "default": "#0E0300"
+    },
+    {
+      "type": "color",
+      "id": "link_highlight_color",
+      "label": "t:sections.story.link_highlight_color",
+      "default": "#e8b313"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.story.name",
+      "blocks": [
+        { "type": "slide" },
+        { "type": "slide" },
+        { "type": "slide" }
+      ]
+    }
+  ]
+}
+{% endschema %}

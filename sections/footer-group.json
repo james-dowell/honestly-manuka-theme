@@ -1,0 +1,46 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "footer",
+  "name": "t:general.footer",
+  "sections": {
+    "footer-main": {
+      "type": "footer-main",
+      "settings": {
+        "menu_1_heading": "Menu",
+        "menu_1": "main-menu",
+        "menu_2_heading": "Products",
+        "menu_2": "products",
+        "newsletter_heading": "A little Honestly in your inbox",
+        "newsletter_subtext": "Be the first to hear when fresh batches drop, learn how we care for our bees and get early access to limited releases",
+        "newsletter_background_color": "#f7f3ed",
+        "social_instagram": "",
+        "social_facebook": "",
+        "social_tiktok": "",
+        "social_pinterest": "",
+        "background_color": "#FFFFFF",
+        "text_color": "#1a1a1a"
+      }
+    },
+    "footer": {
+      "type": "footer",
+      "settings": {
+        "logo_max_height": 32,
+        "background_color": "#ffffff",
+        "text_color": "#333333",
+        "show_payment_icons": true
+      }
+    }
+  },
+  "order": [
+    "footer-main",
+    "footer"
+  ]
+}

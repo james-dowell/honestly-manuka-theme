@@ -1,0 +1,254 @@
+{%- comment -%} Image Quote – three-column banner: image panel | centred quote | image panel {%- endcomment -%}
+
+<section
+  class="image-quote full-width"
+  style="
+    --iq-bg: {{ section.settings.background_color }};
+    --iq-color: {{ section.settings.text_color }};
+    --iq-accent: {{ section.settings.accent_color }};
+    --iq-min-height: {{ section.settings.min_height }}px;
+  "
+>
+  <div class="image-quote__image-wrap image-quote__image-wrap--tl" aria-hidden="true">
+    {%- if section.settings.image_tl != blank -%}
+      {{- section.settings.image_tl | image_url: width: 900 | image_tag: loading: 'lazy', alt: '' -}}
+    {%- endif -%}
+  </div>
+
+  <div class="image-quote__image-wrap image-quote__image-wrap--tr" aria-hidden="true">
+    {%- if section.settings.image_tr != blank -%}
+      {{- section.settings.image_tr | image_url: width: 900 | image_tag: loading: 'lazy', alt: '' -}}
+    {%- endif -%}
+  </div>
+
+  <div class="image-quote__content">
+    <blockquote class="image-quote__blockquote">
+      <span class="image-quote__mark" aria-hidden="true">&ldquo;</span>
+      {%- if section.settings.quote_text != blank -%}
+        <p class="image-quote__text">{{ section.settings.quote_text }}</p>
+      {%- endif -%}
+      {%- if section.settings.attribution != blank -%}
+        <footer class="image-quote__footer">
+          <cite class="image-quote__attribution">{{ section.settings.attribution }}</cite>
+        </footer>
+      {%- endif -%}
+    </blockquote>
+  </div>
+
+  <div class="image-quote__image-wrap image-quote__image-wrap--bl" aria-hidden="true">
+    {%- if section.settings.image_bl != blank -%}
+      {{- section.settings.image_bl | image_url: width: 900 | image_tag: loading: 'lazy', alt: '' -}}
+    {%- endif -%}
+  </div>
+
+  <div class="image-quote__image-wrap image-quote__image-wrap--br" aria-hidden="true">
+    {%- if section.settings.image_br != blank -%}
+      {{- section.settings.image_br | image_url: width: 900 | image_tag: loading: 'lazy', alt: '' -}}
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  /* ── Desktop: cream background, 4 images absolute at corners ── */
+  .image-quote {
+    position: relative;
+    height: var(--iq-min-height);
+    background-color: var(--iq-bg);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Each image is a smaller corner accent: ~30% wide, 44% tall */
+  .image-quote__image-wrap {
+    position: absolute;
+    width: 30%;
+    height: 44%;
+    overflow: hidden;
+  }
+
+  .image-quote__image-wrap--tl { top: 0;    left: 0; }
+  .image-quote__image-wrap--tr { top: 0;    right: 0; }
+  .image-quote__image-wrap--bl { bottom: 0; left: 0; }
+  .image-quote__image-wrap--br { bottom: 0; right: 0; }
+
+  .image-quote__image-wrap img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* ── Centred quote sits above images ── */
+  .image-quote__content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 2rem;
+    max-width: 420px;
+  }
+
+  /* ── Quote block ── */
+  .image-quote__blockquote {
+    margin: 0;
+    padding: 0;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .image-quote__mark {
+    display: block;
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-size: 4rem;
+    line-height: 0.6;
+    color: var(--iq-accent);
+  }
+
+  .image-quote__text {
+    margin: 0;
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: clamp(1rem, 1.5vw, 1.375rem);
+    line-height: 1.4;
+    color: var(--iq-color);
+  }
+
+  .image-quote__footer {
+    margin-top: 0.25rem;
+  }
+
+  .image-quote__attribution {
+    font-style: normal;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--iq-color);
+    opacity: 0.65;
+  }
+
+  /* ── Mobile: stack tl → quote → br, hide tr + bl ── */
+  @media (max-width: 749px) {
+    .image-quote {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      height: auto;
+      overflow: visible;
+    }
+
+    .image-quote__image-wrap {
+      position: static;
+      width: 100%;
+      height: auto;
+    }
+
+    .image-quote__image-wrap--tr,
+    .image-quote__image-wrap--bl { display: none; }
+
+    .image-quote__image-wrap--tl { order: 1; }
+    .image-quote__content         { order: 2; padding: 3rem var(--page-margin); max-width: 100%; }
+    .image-quote__image-wrap--br  { order: 3; }
+
+    .image-quote__image-wrap img {
+      height: auto;
+      aspect-ratio: 1;
+    }
+
+    .image-quote__mark {
+      font-size: 3.5rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.image_quote.name",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.cta.image_header"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_tl",
+      "label": "t:sections.image_quote.image_tl"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_bl",
+      "label": "t:sections.image_quote.image_bl"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_tr",
+      "label": "t:sections.image_quote.image_tr"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_br",
+      "label": "t:sections.image_quote.image_br"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.cta.content_header"
+    },
+    {
+      "type": "textarea",
+      "id": "quote_text",
+      "label": "t:sections.image_quote.quote_text",
+      "default": "These bees have supported my family for four generations. We, in turn, support them. Honestly respects that."
+    },
+    {
+      "type": "text",
+      "id": "attribution",
+      "label": "t:sections.image_quote.attribution",
+      "default": "Jakob Dill — Beekeeper, Aotearoa Mānuka"
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "label": "t:sections.cta.min_height",
+      "min": 300,
+      "max": 900,
+      "step": 50,
+      "unit": "px",
+      "default": 500
+    },
+    {
+      "type": "header",
+      "content": "t:labels.colors_header"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:labels.background_color",
+      "default": "#F5F0E8"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.text_color",
+      "default": "#0E0300"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "t:labels.accent_color",
+      "default": "#e8b313"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.image_quote.name"
+    }
+  ]
+}
+{% endschema %}

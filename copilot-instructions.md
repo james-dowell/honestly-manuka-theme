@@ -1,0 +1,1 @@
+/Volumes/Projects/honestlymanuka/AGENTS.md

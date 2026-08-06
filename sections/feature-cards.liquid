@@ -1,0 +1,368 @@
+{%- comment -%} Feature Cards – constrained heading + bee-swarm card grid (desktop) / scroll-snap carousel (mobile) {%- endcomment -%}
+
+<section
+  class="feature-cards full-width"
+  style="
+    --fc-bg: {{ section.settings.background_color }};
+    --fc-color: {{ section.settings.text_color }};
+    --fc-card-bg: {{ section.settings.card_background_color }};
+  "
+>
+  <div class="feature-cards__inner">
+
+    {%- if section.settings.heading != blank -%}
+      <div class="feature-cards__heading">
+        {{- section.settings.heading -}}
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="feature-cards__track" data-fc-track>
+        {%- for block in section.blocks -%}
+          <div class="feature-cards__card" {{ block.shopify_attributes }}>
+            <div class="feature-cards__card-icon">
+              <canvas
+                class="bee-swarm"
+                data-bee-index="{{ forloop.index0 }}"
+                data-bee-total="{{ section.blocks.size }}"
+                data-bee-max="{{ section.settings.bee_count_max }}"
+                data-bee-color="{{ section.settings.bee_color }}"
+                data-bee-size="100"
+                aria-hidden="true"
+              ></canvas>
+            </div>
+            {%- if block.settings.heading != blank -%}
+              <h3 class="feature-cards__card-heading">{{ block.settings.heading }}</h3>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <p class="feature-cards__card-text">{{ block.settings.text }}</p>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+
+      {%- if section.blocks.size > 1 -%}
+        <div class="feature-cards__dots" aria-hidden="true" data-fc-dots>
+          {%- for block in section.blocks -%}
+            <button
+              class="feature-cards__dot{% if forloop.first %} feature-cards__dot--active{% endif %}"
+              data-index="{{ forloop.index0 }}"
+              tabindex="-1"
+            ></button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+
+  </div>
+</section>
+
+{%- render 'bee-swarm' -%}
+
+{% stylesheet %}
+  .feature-cards {
+    background-color: var(--fc-bg);
+    color: var(--fc-color);
+  }
+
+  .feature-cards__inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 5rem var(--page-margin);
+  }
+
+  /* ── Heading ── */
+  .feature-cards__heading {
+    max-width: 520px;
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    line-height: 1.2;
+    color: var(--fc-color);
+    margin: 0 0 3rem;
+  }
+
+  .feature-cards__heading p {
+    font-size: inherit;
+    line-height: inherit;
+    font-family: inherit;
+    font-style: inherit;
+    color: inherit;
+    margin: 0;
+  }
+
+  .feature-cards__heading em {
+    color: var(--color-accent);
+    font-style: inherit;
+  }
+
+  /* ── Grid (desktop) ── */
+  .feature-cards__track {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3.5rem 4rem;
+  }
+
+  /* ── Item (no card boxing on desktop) ── */
+  .feature-cards__card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .feature-cards__card-icon {
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+  }
+
+  .feature-cards__card-icon canvas {
+    display: block;
+    width: 100px;
+    height: 100px;
+  }
+
+  .feature-cards__card-heading {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-style: var(--font-heading--style);
+    font-weight: 600;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--fc-color);
+  }
+
+  .feature-cards__card-text {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--fc-color);
+    opacity: 0.75;
+  }
+
+  /* Dots hidden on desktop */
+  .feature-cards__dots { display: none; }
+
+  /* ── Mobile: scroll-snap carousel ── */
+  @media (max-width: 749px) {
+    .feature-cards__inner {
+      /* Left padding only — track bleeds to right edge */
+      padding: 3.5rem 0 3.5rem var(--page-margin);
+    }
+
+    .feature-cards__heading {
+      max-width: 100%;
+      padding-right: var(--page-margin);
+      margin-bottom: 2rem;
+      font-size: clamp(1.75rem, 7vw, 2.5rem);
+    }
+
+    .feature-cards__track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 0.75rem;
+      /* Right padding so final card doesn't sit flush to edge */
+      padding-right: var(--page-margin);
+    }
+
+    .feature-cards__track::-webkit-scrollbar { display: none; }
+
+    .feature-cards__card {
+      scroll-snap-align: start;
+      /* ~85% wide so the next card peeks */
+      flex: 0 0 85%;
+      min-width: 0;
+      /* Restore card boxing for carousel */
+      background-color: var(--fc-card-bg);
+      padding: 2rem;
+    }
+
+    /* ── Dots ── */
+    .feature-cards__dots {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      padding-top: 1.5rem;
+      padding-right: var(--page-margin);
+    }
+
+    .feature-cards__dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: color-mix(in srgb, var(--fc-color) 25%, transparent);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .feature-cards__dot--active {
+      background-color: var(--fc-color);
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    var sections = document.querySelectorAll('.feature-cards');
+    sections.forEach(function (section) {
+      var track = section.querySelector('[data-fc-track]');
+      var dots  = section.querySelectorAll('[data-fc-dots] .feature-cards__dot');
+      if (!track || !dots.length) return;
+
+      /* Update active dot based on which card is snapped */
+      function updateDots() {
+        var cards = track.querySelectorAll('.feature-cards__card');
+        var closest = 0, minDist = Infinity;
+        for (var i = 0; i < cards.length; i++) {
+          var dist = Math.abs(cards[i].offsetLeft - track.scrollLeft);
+          if (dist < minDist) { minDist = dist; closest = i; }
+        }
+        dots.forEach(function (dot, i) {
+          dot.classList.toggle('feature-cards__dot--active', i === closest);
+        });
+      }
+
+      track.addEventListener('scroll', updateDots, { passive: true });
+
+      /* Dot click → scroll to card */
+      dots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          var idx  = parseInt(dot.dataset.index, 10);
+          var card = track.querySelectorAll('.feature-cards__card')[idx];
+          if (card) track.scrollTo({ left: card.offsetLeft, behavior: 'smooth' });
+        });
+      });
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:sections.feature_cards.name",
+  "blocks": [
+    {
+      "type": "card",
+      "name": "t:sections.feature_cards.block_name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:general.heading",
+          "default": "Feature"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:labels.text",
+          "default": "A short description of this feature goes here."
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "t:general.heading",
+      "info": "Use italic for the accent colour.",
+      "default": "<p>A functional food for <em>balanced wellbeing</em></p>"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.feature_cards.bee_header"
+    },
+    {
+      "type": "range",
+      "id": "bee_count_max",
+      "label": "t:sections.benefits.bee_count_max",
+      "min": 4,
+      "max": 100,
+      "step": 1,
+      "default": 80
+    },
+    {
+      "type": "color",
+      "id": "bee_color",
+      "label": "t:sections.benefits.bee_color",
+      "default": "#e8b313"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.colors_header"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:labels.background_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_background_color",
+      "label": "t:sections.feature_cards.card_background_color",
+      "default": "#F5F0E8"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.text_color",
+      "default": "#0E0300"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.feature_cards.name",
+      "blocks": [
+        {
+          "type": "card",
+          "settings": {
+            "heading": "Antibacterial support",
+            "text": "Effective against MRSA and other drug-resistant bacteria, including Helicobacter pylori linked to stomach ulcers."
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "heading": "Antioxidant load for anti-aging",
+            "text": "Rich in phenols and flavonoids, reducing oxidative stress associated with chronic disease and ageing."
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "heading": "Gut health & digestive support",
+            "text": "Prebiotic properties support beneficial gut bacteria; early evidence for reducing IBS symptoms and acid reflux."
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "heading": "Wound healing",
+            "text": "Promotes tissue regeneration; approved as a medical-grade wound dressing (MediHoney) by the FDA and CE mark."
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "heading": "Oral health",
+            "text": "Inhibits Streptococcus mutans (tooth decay) and reduces gingival inflammation in clinical trials."
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "heading": "Sore throat & immunity",
+            "text": "Anti-inflammatory; soothes mucous membranes and may reduce the duration of upper respiratory infections."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

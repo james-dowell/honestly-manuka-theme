@@ -1,0 +1,317 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "cover_video_ixerQC": {
+      "type": "cover-video",
+      "name": "t:sections.cover_video.name",
+      "settings": {
+        "video": "shopify://files/videos/V1-Website-Header-optimised.mp4",
+        "heading": "It's honey, but it's not <em>honey</em>, honey",
+        "button_text": "Shop Manuka",
+        "button_url": "shopify://collections/manuka-honey",
+        "overlay_opacity": 40,
+        "min_height": 600,
+        "text_color": "#ffffff",
+        "button_color": "#e8b313",
+        "button_text_color": "#0e0300"
+      }
+    },
+    "story_pwecLQ": {
+      "type": "story",
+      "blocks": {
+        "slide_AjWCpH": {
+          "type": "slide",
+          "settings": {}
+        },
+        "slide_T4bMNb": {
+          "type": "slide",
+          "settings": {}
+        },
+        "slide_DhEp3C": {
+          "type": "slide",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "slide_AjWCpH",
+        "slide_T4bMNb",
+        "slide_DhEp3C"
+      ],
+      "name": "t:sections.story.name",
+      "settings": {
+        "intro_accent": "The Manuka flower",
+        "intro_text": "blooms for just four to six weeks of the year, when our beekeepers brave the remote wilds of its native New Zealand to make sure their hives have their fill. We pay them fairly for their hard work and old knowledge.",
+        "outro_text": "The best news? It just happens to taste amazing. Like the love child of honey and burnt caramel. Take one teaspoon a day, however you like, to benefit from nature's own shield.",
+        "outro_link_text": "",
+        "outro_link_url": "",
+        "scroll_speed": 3,
+        "image_width": 220,
+        "image_width_mobile": 160,
+        "show_accent_icons": true,
+        "icon_color": "#e8b313",
+        "background_color": "#ffffff",
+        "text_color": "#0e0300",
+        "link_highlight_color": "#e8b313"
+      }
+    },
+    "collection_grid_AcVfTf": {
+      "type": "collection-grid",
+      "blocks": {
+        "product_R67bxE": {
+          "type": "product",
+          "settings": {
+            "product": "",
+            "name_part_1": "",
+            "name_part_2": ""
+          }
+        },
+        "product_qkD7jz": {
+          "type": "product",
+          "settings": {
+            "product": "",
+            "name_part_1": "",
+            "name_part_2": ""
+          }
+        },
+        "product_D47ym3": {
+          "type": "product",
+          "settings": {
+            "product": "",
+            "name_part_1": "",
+            "name_part_2": ""
+          }
+        }
+      },
+      "block_order": [
+        "product_R67bxE",
+        "product_qkD7jz",
+        "product_D47ym3"
+      ],
+      "name": "t:sections.collection_grid.name",
+      "settings": {
+        "section_label": "Our Manuka",
+        "all_products_text": "All Products",
+        "all_products_url": "",
+        "background_color": "#ffffff",
+        "card_background_color": "#f0ece5",
+        "text_color": "#0e0300",
+        "button_color": "#e8b313",
+        "button_text_color": "#0e0300",
+        "accent_color": "#c9a84c"
+      }
+    },
+    "featured_product_iEegzP": {
+      "type": "featured-product",
+      "name": "t:sections.featured_product.name",
+      "settings": {
+        "product": "",
+        "tagline": "",
+        "background_color": "#f0ece5",
+        "text_color": "#0e0300",
+        "button_color": "#e8b313",
+        "button_text_color": "#0e0300"
+      }
+    },
+    "current_batch_wFLtEy": {
+      "type": "current-batch",
+      "blocks": {
+        "link_row_UFhxYe": {
+          "type": "link_row",
+          "settings": {
+            "text": "Current batch harvested in July 2025, Taranaki, New Zealand",
+            "cta_text": "Keeper & Tasting Notes",
+            "url": ""
+          }
+        }
+      },
+      "block_order": [
+        "link_row_UFhxYe"
+      ],
+      "name": "t:sections.current_batch.name",
+      "settings": {
+        "background_color": "#353868",
+        "text_color": "#ffffff",
+        "accent_color": "#c9a84c"
+      }
+    },
+    "story_JTj8Xz": {
+      "type": "story",
+      "blocks": {
+        "slide_jqTQQH": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/0E734C44-F4FD-46E8-876D-4D1833743694_1_105_c.jpg"
+          }
+        },
+        "slide_hfTVDD": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/2BE6DF0D-A69B-4B66-9D7B-5FD6E27EEDD4_4_5005_c.jpg"
+          }
+        },
+        "slide_zme4ra": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/1535C90D-BA96-40CC-8555-B11568564C97_1_105_c.jpg"
+          }
+        },
+        "slide_jNrBGd": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/F7F0E063-A16D-4666-BE47-39CC927F5004_4_5005_c.jpg"
+          }
+        },
+        "slide_JA4dPc": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/879F303B-EF89-405D-BAF8-03B841F73379_1_105_c.jpg"
+          }
+        },
+        "slide_rCpB4K": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/FF56614F-F30F-407C-B8AD-F8CD06EC5092_1_105_c.jpg"
+          }
+        },
+        "slide_P8iHrJ": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/IMG_0823.jpg"
+          }
+        },
+        "slide_XVwe8e": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/Bee_Keeper_1.jpg"
+          }
+        },
+        "slide_aAYm7X": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/IMG_7614.jpg"
+          }
+        },
+        "slide_tWC7qM": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/IMG_6581.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "slide_jqTQQH",
+        "slide_hfTVDD",
+        "slide_zme4ra",
+        "slide_jNrBGd",
+        "slide_JA4dPc",
+        "slide_rCpB4K",
+        "slide_P8iHrJ",
+        "slide_XVwe8e",
+        "slide_aAYm7X",
+        "slide_tWC7qM"
+      ],
+      "name": "t:sections.story.name",
+      "settings": {
+        "intro_accent": "The Manuka flower",
+        "intro_text": "blooms for just four to six weeks of the year, when our beekeepers brave the remote wilds of its native New Zealand to make sure their hives have their fill. We pay them fairly for their hard work and old knowledge.",
+        "outro_text": "The best news? It just happens to taste amazing. Like the love child of honey and burnt caramel. Take one teaspoon a day, however you like, to benefit from nature's own shield.",
+        "outro_link_text": "",
+        "outro_link_url": "",
+        "scroll_speed": 3,
+        "image_width": 220,
+        "image_width_mobile": 160,
+        "show_accent_icons": true,
+        "icon_color": "#e8b313",
+        "background_color": "#ffffff",
+        "text_color": "#0e0300",
+        "link_highlight_color": "#e8b313"
+      }
+    },
+    "benefits_beWJJX": {
+      "type": "benefits",
+      "blocks": {
+        "benefit_6RaexT": {
+          "type": "benefit",
+          "settings": {
+            "heading": "Antibacterial support",
+            "text": "MGO prevents bacterial growth to keep you safe and healthy."
+          }
+        },
+        "benefit_xk8h6G": {
+          "type": "benefit",
+          "settings": {
+            "heading": "Digestive & oral health",
+            "text": "Antibacterial effects reduce harmful microbes and discomfort."
+          }
+        },
+        "benefit_Bcjyqp": {
+          "type": "benefit",
+          "settings": {
+            "heading": "Wound healing",
+            "text": "Apply directly to ulcers, burns and wounds to speed up healing."
+          }
+        },
+        "benefit_QCj4Yq": {
+          "type": "benefit",
+          "settings": {
+            "heading": "Cold & throat relief",
+            "text": "Antimicrobial to reduce irritation and relieve symptoms."
+          }
+        }
+      },
+      "block_order": [
+        "benefit_6RaexT",
+        "benefit_xk8h6G",
+        "benefit_Bcjyqp",
+        "benefit_QCj4Yq"
+      ],
+      "name": "t:sections.benefits.name",
+      "settings": {
+        "section_label": "Benefits",
+        "read_more_text": "Read more",
+        "read_more_url": "",
+        "bee_count_max": 100,
+        "bee_color": "#e8b313",
+        "background_color": "#f5f0e8",
+        "text_color": "#0e0300"
+      }
+    },
+    "cta_EUAgKG": {
+      "type": "cta",
+      "name": "t:sections.cta.name",
+      "settings": {
+        "background_image": "shopify://shop_images/mxjqnn_expand_image_--ar_9549_--v_7_6c7b5c80-978e-45e4-9375-3aee6f7204cc_1.png",
+        "background_image_mobile": "shopify://shop_images/mxjqnn_expand_image_--ar_9549_--v_7_6c7b5c80-978e-45e4-9375-3aee6f7204cc_1_1.jpg",
+        "heading": "Tea, toast and nature's defence",
+        "subtext": "Subscribe or try once to see what Manuka brings to your breakfast table",
+        "button_1_text": "Shop",
+        "button_1_url": "shopify://collections/manuka-honey",
+        "button_2_text": "Our principles",
+        "button_2_url": "",
+        "min_height": 600,
+        "text_color": "#ffffff",
+        "show_accent_icons": true,
+        "icon_size": 40,
+        "mobile_bottom_padding": 300
+      }
+    }
+  },
+  "order": [
+    "cover_video_ixerQC",
+    "story_pwecLQ",
+    "collection_grid_AcVfTf",
+    "featured_product_iEegzP",
+    "current_batch_wFLtEy",
+    "story_JTj8Xz",
+    "benefits_beWJJX",
+    "cta_EUAgKG"
+  ]
+}

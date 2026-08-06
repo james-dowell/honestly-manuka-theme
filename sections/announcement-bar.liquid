@@ -1,0 +1,327 @@
+{%- assign utm_active = false -%}
+{%- if section.settings.utm_value != blank -%}
+  {%- assign utm_active = true -%}
+{%- endif -%}
+<div
+  class="announcement-bar full-width"
+  {% if utm_active %}
+    data-utm-param="{{ section.settings.utm_param }}"
+    data-utm-value="{{ section.settings.utm_value | escape }}"
+  {% endif %}
+  style="--announcement-bg: {{ section.settings.background_color }}; --announcement-color: {{ section.settings.text_color }}; --announcement-font-size: {{ section.settings.font_size }}px; --announcement-font-weight: {{ section.settings.font_weight }}; --announcement-text-align: {{ section.settings.text_align }}{% if utm_active %}; display: none{% endif %}"
+>
+  <div class="announcement-bar__inner">
+    <p class="announcement-bar__text">{{ section.settings.text }}</p>
+
+    {% if section.settings.show_currency_selector %}
+      {% if localization.available_countries.size > 1 %}
+        <div class="announcement-bar__locale">
+          {% form 'localization', class: 'announcement-bar__form' %}
+            <div class="announcement-bar__selector">
+              <button
+                type="button"
+                class="announcement-bar__selector-button"
+                aria-expanded="false"
+                aria-controls="announcement-country-list"
+                data-country-code="{{ localization.country.iso_code }}"
+              >
+                <span class="announcement-bar__flag"></span>
+                <span>{{ localization.country.currency.iso_code }} {{ localization.country.currency.symbol }}</span>
+                <svg aria-hidden="true" focusable="false" width="10" height="6" viewBox="0 0 10 6" fill="none">
+                  <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <ul
+                id="announcement-country-list"
+                class="announcement-bar__dropdown"
+              >
+                {% for country in localization.available_countries %}
+                  <li>
+                    <button
+                      type="submit"
+                      name="country_code"
+                      value="{{ country.iso_code }}"
+                      data-country-code="{{ country.iso_code }}"
+                      {% if country.iso_code == localization.country.iso_code %}aria-current="true"{% endif %}
+                    >
+                      <span class="announcement-bar__flag"></span> {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+                    </button>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endform %}
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .announcement-bar {
+    background-color: var(--announcement-bg);
+    color: var(--announcement-color);
+    font-size: var(--announcement-font-size, 0.875rem);
+  }
+
+  .announcement-bar__inner {
+    display: flex;
+    align-items: center;
+    padding: 0.625rem var(--page-margin);
+    max-width: var(--page-width);
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .announcement-bar__text {
+    flex: 1;
+    margin: 0;
+    text-align: var(--announcement-text-align, center);
+    font-weight: var(--announcement-font-weight, 600);
+  }
+
+  .announcement-bar__locale {
+    position: absolute;
+    right: var(--page-margin);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 200;
+  }
+
+  .announcement-bar__selector {
+    position: relative;
+  }
+
+  .announcement-bar__selector-button {
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+    border-radius: 4px;
+    white-space: nowrap;
+    line-height: 1;
+    font-weight: 500;
+  }
+
+  .announcement-bar__selector-button:hover {
+    background-color: rgb(255 255 255 / 10%);
+  }
+
+  .announcement-bar__dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    border: 1px solid rgb(0 0 0 / 10%);
+    border-radius: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 0;
+    min-width: 12rem;
+    max-height: 50vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+    z-index: 200;
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .announcement-bar__selector-button[aria-expanded="true"] ~ .announcement-bar__dropdown {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .announcement-bar__dropdown button {
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .announcement-bar__dropdown button:hover,
+  .announcement-bar__dropdown button[aria-current="true"] {
+    background-color: rgb(0 0 0 / 5%);
+  }
+
+  @media (max-width: 749px) {
+    .announcement-bar__inner:has(.announcement-bar__locale) .announcement-bar__text {
+      padding-right: 5rem;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  // ── UTM-gated announcement bars ────────────────────────────
+  (function () {
+    var bars = document.querySelectorAll('.announcement-bar[data-utm-value]');
+    if (!bars.length) return;
+
+    var params = new URLSearchParams(window.location.search);
+
+    bars.forEach(function (bar) {
+      var utmParam = bar.dataset.utmParam || 'utm_source';
+      var utmValue = bar.dataset.utmValue;
+      var storageKey = 'ann_utm_' + utmParam + '_' + utmValue;
+
+      // Always show in the theme editor
+      if (window.Shopify && window.Shopify.designMode) {
+        bar.style.display = '';
+        return;
+      }
+
+      // Persist a match so the bar survives page-to-page navigation
+      if (params.get(utmParam) === utmValue) {
+        try { sessionStorage.setItem(storageKey, '1'); } catch (e) {}
+      }
+
+      var matched = false;
+      try { matched = sessionStorage.getItem(storageKey) === '1'; } catch (e) {}
+
+      if (matched) bar.style.display = '';
+    });
+  })();
+
+  document.addEventListener('DOMContentLoaded', function () {
+    function isoToFlag(code) {
+      return [...code.toUpperCase()].map(function (c) {
+        return String.fromCodePoint(c.charCodeAt(0) + 0x1F1A5);
+      }).join('');
+    }
+
+    document.querySelectorAll('.announcement-bar__flag').forEach(function (el) {
+      var code = el.closest('[data-country-code]').getAttribute('data-country-code');
+      if (code) el.textContent = isoToFlag(code);
+    });
+
+    var buttons = document.querySelectorAll('.announcement-bar [aria-controls]');
+
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var isOpen = button.getAttribute('aria-expanded') === 'true';
+        button.setAttribute('aria-expanded', String(!isOpen));
+      });
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.announcement-bar__selector')) {
+        buttons.forEach(function (button) {
+          button.setAttribute('aria-expanded', 'false');
+        });
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      buttons.forEach(function (button) {
+        button.setAttribute('aria-expanded', 'false');
+      });
+    });
+  });
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "t:sections.announcement_bar.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "t:labels.text",
+      "default": "Free shipping on orders over £50"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Font size",
+      "min": 11,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font weight",
+      "options": [
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semi-bold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:labels.background",
+      "default": "#1c2d5a"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:labels.text_color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_currency_selector",
+      "label": "t:sections.announcement_bar.show_currency_selector",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "UTM filter"
+    },
+    {
+      "type": "select",
+      "id": "utm_param",
+      "label": "UTM parameter",
+      "options": [
+        { "value": "utm_source",   "label": "Source (utm_source)" },
+        { "value": "utm_medium",   "label": "Medium (utm_medium)" },
+        { "value": "utm_campaign", "label": "Campaign (utm_campaign)" },
+        { "value": "utm_content",  "label": "Content (utm_content)" }
+      ],
+      "default": "utm_source"
+    },
+    {
+      "type": "text",
+      "id": "utm_value",
+      "label": "Required value",
+      "info": "e.g. instagram — leave blank to always show this bar."
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.announcement_bar.name"
+    }
+  ]
+}
+{% endschema %}
