@@ -24,42 +24,67 @@
         "button_text_color": "#0e0300"
       }
     },
-    "story_pwecLQ": {
-      "type": "story",
+    "stockists_qHVktj": {
+      "type": "stockists",
       "blocks": {
-        "slide_AjWCpH": {
-          "type": "slide",
-          "settings": {}
+        "logo_jgpVnW": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/healf-logo.svg"
+          }
         },
-        "slide_T4bMNb": {
-          "type": "slide",
-          "settings": {}
-        },
-        "slide_DhEp3C": {
-          "type": "slide",
-          "settings": {}
+        "logo_knFDd7": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/selfridges-logo.svg"
+          }
         }
       },
       "block_order": [
-        "slide_AjWCpH",
-        "slide_T4bMNb",
-        "slide_DhEp3C"
+        "logo_jgpVnW",
+        "logo_knFDd7"
       ],
-      "name": "t:sections.story.name",
+      "name": "t:sections.stockists.name",
       "settings": {
-        "intro_accent": "The Manuka flower",
-        "intro_text": "blooms for just four to six weeks of the year, when our beekeepers brave the remote wilds of its native New Zealand to make sure their hives have their fill. We pay them fairly for their hard work and old knowledge.",
-        "outro_text": "The best news? It just happens to taste amazing. Like the love child of honey and burnt caramel. Take one teaspoon a day, however you like, to benefit from nature's own shield.",
-        "outro_link_text": "",
-        "outro_link_url": "",
-        "scroll_speed": 3,
-        "image_width": 220,
-        "image_width_mobile": 160,
-        "show_accent_icons": true,
-        "icon_color": "#e8b313",
+        "label": "Now stocked in...",
+        "logo_height": 28,
+        "scroll_speed": 25,
+        "background_color": "#1c2d5a",
+        "text_color": "#ffffff"
+      }
+    },
+    "split_content_4CEqj8": {
+      "type": "split-content",
+      "name": "t:sections.split_content.name",
+      "settings": {
+        "image": "shopify://shop_images/3F1D1CF3-F6A0-43B6-A0EC-0775CCE58FD7_1_105_c.jpg",
+        "image_position": "right",
+        "image_height": 500,
+        "label": "Honey?",
+        "heading": "Just a condiment.",
+        "text": "<p>Manuka Honey is a functional food. It's full of antioxidants for skin health, energy and everyday wellbeing.</p>",
+        "link_text": "",
+        "link_url": "",
         "background_color": "#ffffff",
         "text_color": "#0e0300",
-        "link_highlight_color": "#e8b313"
+        "accent_color": "#e8b313"
+      }
+    },
+    "split_content_m6Ytzp": {
+      "type": "split-content",
+      "name": "t:sections.split_content.name",
+      "settings": {
+        "image": "shopify://shop_images/DSC00789_1.jpg",
+        "image_position": "left",
+        "image_height": 650,
+        "label": "MGO.",
+        "heading": "That’s what makes it special.",
+        "text": "<p>The higher the number, the better. Most Manuka is 100+ MGO, barely even Manuka. Ours starts at 350+ MGO.</p>",
+        "link_text": "Find out more.",
+        "link_url": "shopify://blogs/insights/the-power-of-methylglyoxal-mgo",
+        "background_color": "#ffffff",
+        "text_color": "#0e0300",
+        "accent_color": "#e8b313"
       }
     },
     "collection_grid_AcVfTf": {
@@ -68,7 +93,7 @@
         "product_R67bxE": {
           "type": "product",
           "settings": {
-            "product": "",
+            "product": "honestly-manuka-defensive-350-mgo",
             "name_part_1": "",
             "name_part_2": ""
           }
@@ -76,7 +101,7 @@
         "product_qkD7jz": {
           "type": "product",
           "settings": {
-            "product": "",
+            "product": "honestly-manuka-restorative-550-mgo",
             "name_part_1": "",
             "name_part_2": ""
           }
@@ -84,7 +109,7 @@
         "product_D47ym3": {
           "type": "product",
           "settings": {
-            "product": "",
+            "product": "honestly-manuka-intensive-850-mgo",
             "name_part_1": "",
             "name_part_2": ""
           }
@@ -99,43 +124,68 @@
       "settings": {
         "section_label": "Our Manuka",
         "all_products_text": "All Products",
-        "all_products_url": "",
+        "all_products_url": "shopify://collections/all",
         "background_color": "#ffffff",
         "card_background_color": "#f0ece5",
         "text_color": "#0e0300",
         "button_color": "#e8b313",
         "button_text_color": "#0e0300",
-        "accent_color": "#c9a84c"
+        "accent_color": "#e8b313"
       }
     },
     "featured_product_iEegzP": {
       "type": "featured-product",
       "name": "t:sections.featured_product.name",
       "settings": {
-        "product": "",
-        "tagline": "",
+        "product": "get-well-spoon",
+        "tagline": "Nature's \"Get Well\" gift. Five servings of our most potent 850+ MGO Mānuka and a beautiful serving spoon, for when someone needs a little extra care.",
+        "background_image_desktop": "shopify://shop_images/desktop-background-image.png",
+        "background_image_mobile": "shopify://shop_images/mobile-background-image.png",
         "background_color": "#f0ece5",
         "text_color": "#0e0300",
         "button_color": "#e8b313",
         "button_text_color": "#0e0300"
       }
     },
-    "current_batch_wFLtEy": {
-      "type": "current-batch",
+    "info_rows_MBJRCj": {
+      "type": "info-rows",
       "blocks": {
-        "link_row_UFhxYe": {
+        "link_row_pjje8B": {
           "type": "link_row",
           "settings": {
-            "text": "Current batch harvested in July 2025, Taranaki, New Zealand",
+            "text": "Current batch harvested in July 2025, Northland, New Zealand",
             "cta_text": "Keeper & Tasting Notes",
-            "url": ""
+            "url": "shopify://pages/current-batch"
           }
         }
       },
       "block_order": [
-        "link_row_UFhxYe"
+        "link_row_pjje8B"
       ],
-      "name": "t:sections.current_batch.name",
+      "name": "t:sections.info_rows.name",
+      "settings": {
+        "background_color": "#353868",
+        "text_color": "#ffffff",
+        "accent_color": "#c9a84c"
+      }
+    },
+    "info_rows_J83AGa": {
+      "type": "info-rows",
+      "blocks": {
+        "link_row_FC6Gmw": {
+          "type": "link_row",
+          "settings": {
+            "text": "Current batch harvested in July 2025, Northland, New Zealand",
+            "cta_text": "Keeper & Tasting Notes",
+            "url": "shopify://collections/all"
+          }
+        }
+      },
+      "block_order": [
+        "link_row_FC6Gmw"
+      ],
+      "disabled": true,
+      "name": "t:sections.info_rows.name",
       "settings": {
         "background_color": "#353868",
         "text_color": "#ffffff",
@@ -222,12 +272,14 @@
       "settings": {
         "intro_accent": "The Manuka flower",
         "intro_text": "blooms for just four to six weeks of the year, when our beekeepers brave the remote wilds of its native New Zealand to make sure their hives have their fill. We pay them fairly for their hard work and old knowledge.",
-        "outro_text": "The best news? It just happens to taste amazing. Like the love child of honey and burnt caramel. Take one teaspoon a day, however you like, to benefit from nature's own shield.",
+        "outro_text": "The best news? It just happens to taste amazing. Like the love child of honey and burnt caramel. Take one teaspoon a day, however you like, to make the most of what nature has to offer.",
         "outro_link_text": "",
         "outro_link_url": "",
         "scroll_speed": 3,
         "image_width": 220,
         "image_width_mobile": 160,
+        "image_height": 320,
+        "image_height_mobile": 240,
         "show_accent_icons": true,
         "icon_color": "#e8b313",
         "background_color": "#ffffff",
@@ -242,28 +294,28 @@
           "type": "benefit",
           "settings": {
             "heading": "Antibacterial support",
-            "text": "MGO prevents bacterial growth to keep you safe and healthy."
+            "text": "Manuka's naturally high MGO content is what gives it its remarkable, well-researched reputation."
           }
         },
         "benefit_xk8h6G": {
           "type": "benefit",
           "settings": {
             "heading": "Digestive & oral health",
-            "text": "Antibacterial effects reduce harmful microbes and discomfort."
+            "text": "Widely accepted to create an unwelcoming environment for bad bacteria, Manuka is a natural choice for gut and oral health."
           }
         },
         "benefit_Bcjyqp": {
           "type": "benefit",
           "settings": {
-            "heading": "Wound healing",
-            "text": "Apply directly to ulcers, burns and wounds to speed up healing."
+            "heading": "Trusted on skin",
+            "text": "Long trusted for topical use, thanks to its rich and natural properties."
           }
         },
         "benefit_QCj4Yq": {
           "type": "benefit",
           "settings": {
-            "heading": "Cold & throat relief",
-            "text": "Antimicrobial to reduce irritation and relieve symptoms."
+            "heading": "Naturally soothing",
+            "text": "Manuka's high MGO goes far deeper than regular honey, making it a trusted companion for scratchy throats."
           }
         }
       },
@@ -277,7 +329,7 @@
       "settings": {
         "section_label": "Benefits",
         "read_more_text": "Read more",
-        "read_more_url": "",
+        "read_more_url": "https://honestlymanuka.com/blogs/insights/why-is-manuka-special-the-sciency-bit",
         "bee_count_max": 100,
         "bee_color": "#e8b313",
         "background_color": "#f5f0e8",
@@ -290,26 +342,30 @@
       "settings": {
         "background_image": "shopify://shop_images/mxjqnn_expand_image_--ar_9549_--v_7_6c7b5c80-978e-45e4-9375-3aee6f7204cc_1.png",
         "background_image_mobile": "shopify://shop_images/mxjqnn_expand_image_--ar_9549_--v_7_6c7b5c80-978e-45e4-9375-3aee6f7204cc_1_1.jpg",
-        "heading": "Tea, toast and nature's defence",
-        "subtext": "Subscribe or try once to see what Manuka brings to your breakfast table",
+        "heading": "Tea, toast and nature's defence.",
+        "subtext": "Subscribe or try once to see what Manuka brings to your breakfast table.",
         "button_1_text": "Shop",
         "button_1_url": "shopify://collections/manuka-honey",
         "button_2_text": "Our principles",
-        "button_2_url": "",
+        "button_2_url": "shopify://pages/about",
         "min_height": 600,
+        "content_max_width": 480,
         "text_color": "#ffffff",
         "show_accent_icons": true,
-        "icon_size": 40,
+        "icon_size": 20,
         "mobile_bottom_padding": 300
       }
     }
   },
   "order": [
     "cover_video_ixerQC",
-    "story_pwecLQ",
+    "stockists_qHVktj",
+    "split_content_4CEqj8",
+    "split_content_m6Ytzp",
     "collection_grid_AcVfTf",
     "featured_product_iEegzP",
-    "current_batch_wFLtEy",
+    "info_rows_MBJRCj",
+    "info_rows_J83AGa",
     "story_JTj8Xz",
     "benefits_beWJJX",
     "cta_EUAgKG"

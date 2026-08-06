@@ -14,36 +14,90 @@
     "announcement-bar": {
       "type": "announcement-bar",
       "settings": {
-        "text": "Free shipping on orders over £50",
+        "text": "Free shipping on orders over £25",
+        "font_size": 14,
+        "font_weight": "500",
+        "text_align": "left",
         "background_color": "#1c2d5a",
         "text_color": "#ffffff",
-        "show_currency_selector": true
+        "show_currency_selector": true,
+        "utm_param": "utm_source",
+        "utm_value": ""
       }
     },
     "header": {
       "type": "header",
       "blocks": {
+        "mobile_featured_tpjkDe": {
+          "type": "mobile_featured",
+          "settings": {
+            "label": "Shop",
+            "product_1": "honestly-manuka-intensive-850-mgo",
+            "product_1_subtitle": "850+ MGO Mānuka honey",
+            "product_2": "get-well-spoon",
+            "product_2_subtitle": "Manuka honey gift set",
+            "all_url": "shopify://collections/manuka-honey",
+            "all_text": "All Products"
+          }
+        },
         "shop_dropdown_gghQp7": {
           "type": "shop_dropdown",
           "settings": {
             "linked_nav_title": "Shop",
             "heading": "Honestly Mānuka",
-            "description": "The highest quality Manuka Honey, direct from New  Zealand beekeepers.",
+            "description": "Premium raw Mānuka Honey, direct from New Zealand beekeepers.",
             "cta_text": "All Products",
             "cta_url": "shopify://collections/manuka-honey",
-            "product_1": "honestly-manuka-defensive-350-mgo-250g",
+            "product_1": "honestly-manuka-defensive-350-mgo",
             "product_1_subtitle": "",
-            "product_2": "honestly-manuka-restorative-550-mgo-250g",
+            "product_2": "honestly-manuka-restorative-550-mgo",
             "product_2_subtitle": "",
-            "product_3": "honestly-manuka-defensive-850-mgo-250g",
+            "product_3": "honestly-manuka-intensive-850-mgo",
             "product_3_subtitle": "",
-            "product_4": "honestly-manuka-defensive-850-mgo-250g",
+            "product_4": "get-well-spoon",
             "product_4_subtitle": ""
+          }
+        },
+        "mobile_link_dYJpwi": {
+          "type": "mobile_link",
+          "settings": {
+            "title": "About us",
+            "url": "shopify://pages/about",
+            "description": "Discover what makes our Mānuka different and meet the beekeepers we partner with directly to ensure it is ethically and sustainably sourced.",
+            "show_bee_swarms": true,
+            "bee_count_max": 100,
+            "bee_color": "#e8b313"
+          }
+        },
+        "mobile_link_WPqrXq": {
+          "type": "mobile_link",
+          "settings": {
+            "title": "BLOG",
+            "url": "shopify://blogs/insights",
+            "description": "",
+            "show_bee_swarms": false,
+            "bee_count_max": 100,
+            "bee_color": "#e8b313"
+          }
+        },
+        "mobile_link_nd8keV": {
+          "type": "mobile_link",
+          "settings": {
+            "title": "Contact",
+            "url": "shopify://pages/contact",
+            "description": "",
+            "show_bee_swarms": false,
+            "bee_count_max": 100,
+            "bee_color": "#e8b313"
           }
         }
       },
       "block_order": [
-        "shop_dropdown_gghQp7"
+        "mobile_featured_tpjkDe",
+        "shop_dropdown_gghQp7",
+        "mobile_link_dYJpwi",
+        "mobile_link_WPqrXq",
+        "mobile_link_nd8keV"
       ],
       "settings": {
         "logo": "shopify://shop_images/Honestly.Logo-Master.RGB.250px.png",
@@ -51,10 +105,44 @@
         "menu": "main-menu",
         "customer_account_menu": "customer-account-main-menu"
       }
+    },
+    "announcement_bar_cUHyhN": {
+      "type": "announcement-bar",
+      "disabled": true,
+      "name": "t:sections.announcement_bar.name",
+      "settings": {
+        "text": "Yonder only YONDER15 for 15% off",
+        "font_size": 18,
+        "font_weight": "600",
+        "text_align": "center",
+        "background_color": "#e8b313",
+        "text_color": "#0e0300",
+        "show_currency_selector": false,
+        "utm_param": "utm_source",
+        "utm_value": "yonder"
+      }
+    },
+    "announcement_bar_kXJWXw": {
+      "type": "announcement-bar",
+      "disabled": true,
+      "name": "t:sections.announcement_bar.name",
+      "settings": {
+        "text": "Summer sale - 25% off until the 26th of June",
+        "font_size": 18,
+        "font_weight": "600",
+        "text_align": "center",
+        "background_color": "#e8b313",
+        "text_color": "#0e0300",
+        "show_currency_selector": false,
+        "utm_param": "utm_source",
+        "utm_value": ""
+      }
     }
   },
   "order": [
     "announcement-bar",
-    "header"
+    "header",
+    "announcement_bar_cUHyhN",
+    "announcement_bar_kXJWXw"
   ]
 }

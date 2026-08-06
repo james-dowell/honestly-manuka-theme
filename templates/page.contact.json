@@ -1,11 +1,124 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
-      "type": "contact-page",
+      "type": "page",
+      "disabled": true,
       "settings": {}
+    },
+    "contact_form_QDVxxb": {
+      "type": "contact-form",
+      "name": "Contact Form",
+      "settings": {
+        "title": "",
+        "intro_text": "For all enquiries, please complete this form. Rest assured we monitor submissions daily and will get back to you as soon as we can.",
+        "background_image_desktop": "shopify://shop_images/contact-us-bg-desktop.png",
+        "background_image_mobile": "shopify://shop_images/mobile-background-image.png",
+        "background_color": "#f5f0e8",
+        "text_color": "#0e0300"
+      }
+    },
+    "story_caWYBp": {
+      "type": "story",
+      "blocks": {
+        "slide_PhXmB3": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/IMG_6581.jpg"
+          }
+        },
+        "slide_mfrdKj": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/2FBA8659-C153-4491-8E86-5384E1BFA770_1_105_c_1.png"
+          }
+        },
+        "slide_Gd64kY": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/3F1D1CF3-F6A0-43B6-A0EC-0775CCE58FD7_1_105_c.jpg"
+          }
+        },
+        "slide_R6J9Un": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/0E734C44-F4FD-46E8-876D-4D1833743694_1_105_c.jpg"
+          }
+        },
+        "slide_Aw7N7e": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/FF56614F-F30F-407C-B8AD-F8CD06EC5092_1_105_c.jpg"
+          }
+        },
+        "slide_E8EtPR": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/F7F0E063-A16D-4666-BE47-39CC927F5004_4_5005_c.jpg"
+          }
+        },
+        "slide_Qw3GH6": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/2BE6DF0D-A69B-4B66-9D7B-5FD6E27EEDD4_4_5005_c.jpg"
+          }
+        },
+        "slide_FArwEB": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/879F303B-EF89-405D-BAF8-03B841F73379_1_105_c.jpg"
+          }
+        },
+        "slide_awp8K8": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/Bee_Keeper_1.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "slide_PhXmB3",
+        "slide_mfrdKj",
+        "slide_Gd64kY",
+        "slide_R6J9Un",
+        "slide_Aw7N7e",
+        "slide_E8EtPR",
+        "slide_Qw3GH6",
+        "slide_FArwEB",
+        "slide_awp8K8"
+      ],
+      "name": "t:sections.story.name",
+      "settings": {
+        "intro_accent": "",
+        "intro_text": "",
+        "outro_text": "",
+        "outro_link_text": "",
+        "outro_link_url": "",
+        "scroll_speed": 3,
+        "image_width": 180,
+        "image_width_mobile": 140,
+        "image_height": 250,
+        "image_height_mobile": 190,
+        "show_accent_icons": true,
+        "icon_size": 32,
+        "icon_color": "#e8b313",
+        "background_color": "#ffffff",
+        "text_color": "#0e0300",
+        "link_highlight_color": "#e8b313"
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "contact_form_QDVxxb",
+    "story_caWYBp"
   ]
 }

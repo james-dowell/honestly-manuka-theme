@@ -15,7 +15,7 @@
       "type": "footer-main",
       "settings": {
         "menu_1_heading": "Menu",
-        "menu_1": "main-menu",
+        "menu_1": "footer",
         "menu_2_heading": "Products",
         "menu_2": "products",
         "newsletter_heading": "A little Honestly in your inbox",
@@ -25,7 +25,7 @@
         "social_facebook": "",
         "social_tiktok": "",
         "social_pinterest": "",
-        "background_color": "#FFFFFF",
+        "background_color": "#ffffff",
         "text_color": "#1a1a1a"
       }
     },

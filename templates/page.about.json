@@ -1,0 +1,476 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "disabled": true,
+      "settings": {}
+    },
+    "heading_i7JLyp": {
+      "type": "heading",
+      "name": "Heading",
+      "settings": {
+        "heading": "<p><em>Honestly</em> are a small team of beekeepers based in Aotearoa (New Zealand). We produce small batch, highly concentrated Manuka made to support everyday health.</p>",
+        "font_size": 36,
+        "subtext": "",
+        "alignment": "left",
+        "background_color": "#ffffff",
+        "text_color": "#0e0300"
+      }
+    },
+    "story_3dEgjm": {
+      "type": "story",
+      "blocks": {
+        "slide_UbwARy": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/3F1D1CF3-F6A0-43B6-A0EC-0775CCE58FD7_1_105_c.jpg"
+          }
+        },
+        "slide_EP84mk": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/0E734C44-F4FD-46E8-876D-4D1833743694_1_105_c.jpg"
+          }
+        },
+        "slide_HqNT4L": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/FF56614F-F30F-407C-B8AD-F8CD06EC5092_1_105_c.jpg"
+          }
+        },
+        "slide_YkXLTV": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/1535C90D-BA96-40CC-8555-B11568564C97_1_105_c.jpg"
+          }
+        },
+        "slide_Fxcrej": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/F7F0E063-A16D-4666-BE47-39CC927F5004_4_5005_c.jpg"
+          }
+        },
+        "slide_e7XziN": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/879F303B-EF89-405D-BAF8-03B841F73379_1_105_c.jpg"
+          }
+        },
+        "slide_RL7CD8": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/2BE6DF0D-A69B-4B66-9D7B-5FD6E27EEDD4_4_5005_c.jpg"
+          }
+        },
+        "slide_3wTF6P": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/Leptospermum_20Scoparium_20Manuka_20Tea_20Tree1_20_1.jpg"
+          }
+        },
+        "slide_gQHrLJ": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/IMG_7846_1.jpg"
+          }
+        },
+        "slide_D39LcM": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/Bee_Keeper_2.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "slide_UbwARy",
+        "slide_EP84mk",
+        "slide_HqNT4L",
+        "slide_YkXLTV",
+        "slide_Fxcrej",
+        "slide_e7XziN",
+        "slide_RL7CD8",
+        "slide_3wTF6P",
+        "slide_gQHrLJ",
+        "slide_D39LcM"
+      ],
+      "name": "t:sections.story.name",
+      "settings": {
+        "intro_accent": "",
+        "intro_text": "",
+        "outro_text": "",
+        "outro_link_text": "",
+        "outro_link_url": "",
+        "scroll_speed": 3,
+        "image_width": 220,
+        "image_width_mobile": 160,
+        "image_height": 320,
+        "image_height_mobile": 240,
+        "show_accent_icons": true,
+        "icon_size": 48,
+        "icon_color": "#e8b313",
+        "background_color": "#ffffff",
+        "text_color": "#0e0300",
+        "link_highlight_color": "#e8b313"
+      }
+    },
+    "text_columns_GpGqpe": {
+      "type": "text-columns",
+      "blocks": {
+        "column_wTWUfJ": {
+          "type": "column",
+          "settings": {
+            "label": "",
+            "text": "<p>Manuka is a monofloral honey from New Zealand, made by bees foraging on the indigenous Leptospermum scoparium (mānuka) shrub.</p>"
+          }
+        },
+        "column_cpdBEx": {
+          "type": "column",
+          "settings": {
+            "label": "",
+            "text": "<p>While regular contains around 100 compounds, Manuka contains over 2,000 - including MGO, a powerful antibacterial found nowhere else in such extraordinary amounts.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "column_wTWUfJ",
+        "column_cpdBEx"
+      ],
+      "name": "Text Columns",
+      "settings": {
+        "heading": "",
+        "columns": "2",
+        "background_color": "#ffffff",
+        "text_color": "#0e0300"
+      }
+    },
+    "feature_list_nhCcDE": {
+      "type": "feature-list",
+      "blocks": {
+        "feature_YcBEVK": {
+          "type": "feature",
+          "settings": {
+            "icon_variant": "1",
+            "heading": "Methylglyoxal (MGO)",
+            "text": "Derived from dihydroxyacetone (DHA) in mānuka nectar, this disrupts bacterial cell membranes and is present at 100× higher concentrations than in standard honey."
+          }
+        },
+        "feature_JcTVEz": {
+          "type": "feature",
+          "settings": {
+            "icon_variant": "2",
+            "heading": "Hydrogen peroxide",
+            "text": "All honey contains H₂O₂ from glucose oxidase, but mānuka's non-peroxide activity is unique. It persists even when H₂O₂ is neutralised — the key differentiator."
+          }
+        },
+        "feature_LJaqKV": {
+          "type": "feature",
+          "settings": {
+            "icon_variant": "3",
+            "heading": "Low pH + osmosis",
+            "text": "pH ~3.5 and very low water activity (high sugar concentration) create a hostile environment for pathogens, synergising with MGO."
+          }
+        }
+      },
+      "block_order": [
+        "feature_YcBEVK",
+        "feature_JcTVEz",
+        "feature_LJaqKV"
+      ],
+      "name": "Feature List",
+      "settings": {
+        "heading": "<p>Rich in antibacterial compounds</p>",
+        "heading_size": 44,
+        "text_size": 15,
+        "icon_size": 64,
+        "background_image": "shopify://shop_images/desktop-background-image.png",
+        "background_color": "#f5f0e8",
+        "text_color": "#0e0300"
+      }
+    },
+    "info_rows_yN6Dqn": {
+      "type": "info-rows",
+      "blocks": {
+        "split_accordion_row_pULQx9": {
+          "type": "split_accordion_row",
+          "settings": {
+            "title": "Want to know more? Click to read about trace minerals and compounds in Mānuka",
+            "body": "<p>Mānuka honey naturally contains trace minerals and plant-derived compounds such as polyphenols and antioxidants. These elements aren’t about high doses — they’re part of a wider, whole-food matrix that works in synergy with Mānuka’s naturally occurring bioactive properties.</p><p>Unlike fortified products or supplements, these compounds exist in their natural form, shaped by the Mānuka plant and New Zealand’s environment. They contribute to Mānuka honey’s role as a functional food, supporting everyday wellbeing through balance.</p><p>In essence, it’s not one ingredient doing the work, but the way nature intended them to work together.</p>",
+            "tags_heading": "Naturally occurring trace minerals found in Mānuka honey...",
+            "tags": "Potassium, Calcium, Magnesium, Zinc, Iron, Phosphorus, Copper, Manganese, Selenium (trace)",
+            "tags_footnote": "Present in small amounts; varies by batch and floral source",
+            "default_open": false
+          }
+        }
+      },
+      "block_order": [
+        "split_accordion_row_pULQx9"
+      ],
+      "name": "t:sections.info_rows.name",
+      "settings": {
+        "background_color": "#353868",
+        "text_color": "#ffffff",
+        "accent_color": "#c9a84c"
+      }
+    },
+    "feature_cards_bwid7K": {
+      "type": "feature-cards",
+      "blocks": {
+        "card_CDQG7h": {
+          "type": "card",
+          "settings": {
+            "heading": "Antibacterial support",
+            "text": "Effective against MRSA and other drug-resistant bacteria, including Helicobacter pylori linked to stomach ulcers."
+          }
+        },
+        "card_YmYkiC": {
+          "type": "card",
+          "settings": {
+            "heading": "Antioxidant load for anti-aging",
+            "text": "Rich in phenols and flavonoids, reducing oxidative stress associated with chronic disease and ageing."
+          }
+        },
+        "card_UinAmT": {
+          "type": "card",
+          "settings": {
+            "heading": "Gut health & digestive support",
+            "text": "Prebiotic properties support beneficial gut bacteria; early evidence for reducing IBS symptoms and acid reflux."
+          }
+        },
+        "card_twMz48": {
+          "type": "card",
+          "settings": {
+            "heading": "Wound healing",
+            "text": "Promotes tissue regeneration; approved as a medical-grade wound dressing (MediHoney) by the FDA and CE mark."
+          }
+        },
+        "card_MTQyE9": {
+          "type": "card",
+          "settings": {
+            "heading": "Oral health",
+            "text": "Inhibits Streptococcus mutans (tooth decay) and reduces gingival inflammation in clinical trials."
+          }
+        },
+        "card_GtwhY4": {
+          "type": "card",
+          "settings": {
+            "heading": "Sore throat & immunity",
+            "text": "Anti-inflammatory; soothes mucous membranes and may reduce the duration of upper respiratory infections."
+          }
+        }
+      },
+      "block_order": [
+        "card_CDQG7h",
+        "card_YmYkiC",
+        "card_UinAmT",
+        "card_twMz48",
+        "card_MTQyE9",
+        "card_GtwhY4"
+      ],
+      "name": "t:sections.feature_cards.name",
+      "settings": {
+        "heading": "<p>A functional food for <em>balanced wellbeing</em></p>",
+        "bee_count_max": 80,
+        "bee_color": "#e8b313",
+        "background_color": "#ffffff",
+        "card_background_color": "#f5f0e8",
+        "text_color": "#0e0300"
+      }
+    },
+    "image_text_L8mi9t": {
+      "type": "image-text",
+      "name": "t:sections.image_text.name",
+      "settings": {
+        "image": "shopify://shop_images/1535C90D-BA96-40CC-8555-B11568564C97_1_105_c.jpg",
+        "image_right": false,
+        "heading": "Accept no imitations",
+        "text": "<p>Mānuka honey is a protected export in New Zealand, but more 'Mānuka honey' is sold globally each year than the country could possibly produce.</p><p>Much of it contains MGO levels of around 100, not enough to see any benefits. Ours starts at 350+.</p>",
+        "link_text": "See lab results",
+        "link_url": "",
+        "quote_mode": false,
+        "quote_text": "",
+        "quote_author": "",
+        "quote_mark_color": "#e8b313",
+        "show_accent_icons": true,
+        "icon_size": 32,
+        "panel_color": "#262a82",
+        "text_color": "#ffffff",
+        "min_height": 500,
+        "max_height": 700
+      }
+    },
+    "credentials_XnMRnp": {
+      "type": "credentials",
+      "blocks": {
+        "item_tBnfbB": {
+          "type": "item",
+          "settings": {
+            "title": "Fair pay for beekeepers",
+            "text": "<p>Some big honey companies source Manuka honey at or below market rates - prices that have been driving small to medium-sized beekeepers out of the industry in New Zealand. We choose a different path. We believe the people behind the honey, those who care for the land where Manuka grows, deserve a fair price for their craft and dedication.</p>",
+            "image": "shopify://shop_images/2FBA8659-C153-4491-8E86-5384E1BFA770_1_105_c_1.png"
+          }
+        },
+        "item_na8zKB": {
+          "type": "item",
+          "settings": {
+            "title": "Truly carbon neutral",
+            "text": "<p>We don't just offset carbon emissions - we remove them. Through a partnership with Climeworks, we utilise direct carbon capture technology to remove the carbon directly and store it back in the ground, ensuring minimal impact for every jar of honey bought.</p>",
+            "image": "shopify://shop_images/hq720.jpg"
+          }
+        },
+        "item_PJy73c": {
+          "type": "item",
+          "settings": {
+            "title": "Pure, authentic small batches",
+            "text": "<p>Most brands blend their honey each year to achieve a consistent texture and flavour profile. Whilst this is good business sense it can create what we believe to be an inauthentic product. We jar our honey in small batches - straight from beekeepers as nature intended.</p>",
+            "image": "shopify://shop_images/HONESTLY_Line_550MGO_spoon-smaller.jpg"
+          }
+        },
+        "item_FdmbDG": {
+          "type": "item",
+          "settings": {
+            "title": "Traceable from hive to jar",
+            "text": "<p>Every jar of Honestly honey comes with a direct link to its origin. No blending, no mystery - just pure, traceable Mānuka honey from the untouched landscapes of New Zealand.</p>",
+            "image": "shopify://shop_images/Bee_Keeper_1.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "item_tBnfbB",
+        "item_na8zKB",
+        "item_PJy73c",
+        "item_FdmbDG"
+      ],
+      "name": "t:sections.credentials.name",
+      "settings": {
+        "heading": "<p>Sourced ethically, in partnership with beekeepers</p>",
+        "min_height": 600,
+        "background_color": "#ffffff",
+        "text_color": "#0e0300"
+      }
+    },
+    "image_quote_h7M9UH": {
+      "type": "image-quote",
+      "disabled": true,
+      "name": "t:sections.image_quote.name",
+      "settings": {
+        "image_tl": "shopify://shop_images/FF56614F-F30F-407C-B8AD-F8CD06EC5092_1_105_c.jpg",
+        "image_bl": "shopify://shop_images/879F303B-EF89-405D-BAF8-03B841F73379_1_105_c.jpg",
+        "image_tr": "shopify://shop_images/1535C90D-BA96-40CC-8555-B11568564C97_1_105_c.jpg",
+        "image_br": "shopify://shop_images/IMG_0823.jpg",
+        "quote_text": "These bees have supported my family for four generations. We, in turn, support them. Honestly respects that.",
+        "attribution": "Jakob Dill — Beekeeper, Aotearoa Mānuka",
+        "min_height": 400,
+        "background_color": "#f5f0e8",
+        "text_color": "#0e0300",
+        "accent_color": "#e8b313"
+      }
+    },
+    "collection_grid_GMHUf8": {
+      "type": "collection-grid",
+      "blocks": {
+        "product_H4DAAd": {
+          "type": "product",
+          "settings": {
+            "product": "honestly-manuka-defensive-350-mgo",
+            "name_part_1": "",
+            "name_part_2": ""
+          }
+        },
+        "product_EgXYM6": {
+          "type": "product",
+          "settings": {
+            "product": "honestly-manuka-restorative-550-mgo",
+            "name_part_1": "",
+            "name_part_2": ""
+          }
+        },
+        "product_ndy4JP": {
+          "type": "product",
+          "settings": {
+            "product": "honestly-manuka-intensive-850-mgo",
+            "name_part_1": "",
+            "name_part_2": ""
+          }
+        }
+      },
+      "block_order": [
+        "product_H4DAAd",
+        "product_EgXYM6",
+        "product_ndy4JP"
+      ],
+      "name": "t:sections.collection_grid.name",
+      "settings": {
+        "section_label": "Our Manuka",
+        "all_products_text": "All Products",
+        "all_products_url": "shopify://collections/manuka-honey",
+        "background_color": "#ffffff",
+        "card_background_color": "#f0ece5",
+        "text_color": "#0e0300",
+        "button_color": "#e8b313",
+        "button_text_color": "#0e0300",
+        "accent_color": "#e8b313"
+      }
+    },
+    "featured_product_xtpCa4": {
+      "type": "featured-product",
+      "name": "t:sections.featured_product.name",
+      "settings": {
+        "product": "get-well-spoon",
+        "tagline": "Nature's \"Get Well\" gift. Five servings of our most potent 850+ MGO Mānuka and a beautiful serving spoon, for when someone needs a little extra care.",
+        "background_image_desktop": "shopify://shop_images/desktop-background-image.png",
+        "background_image_mobile": "shopify://shop_images/mobile-background-image.png",
+        "background_color": "#f0ece5",
+        "text_color": "#0e0300",
+        "button_color": "#e8b313",
+        "button_text_color": "#0e0300"
+      }
+    },
+    "info_rows_7AWEA4": {
+      "type": "info-rows",
+      "blocks": {
+        "link_row_B7B4xM": {
+          "type": "link_row",
+          "settings": {
+            "text": "Current batch harvested in July 2025, Northland, New Zealand",
+            "cta_text": "Keeper & Tasting Notes",
+            "url": ""
+          }
+        }
+      },
+      "block_order": [
+        "link_row_B7B4xM"
+      ],
+      "disabled": true,
+      "name": "t:sections.info_rows.name",
+      "settings": {
+        "background_color": "#353868",
+        "text_color": "#ffffff",
+        "accent_color": "#c9a84c"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "heading_i7JLyp",
+    "story_3dEgjm",
+    "text_columns_GpGqpe",
+    "feature_list_nhCcDE",
+    "info_rows_yN6Dqn",
+    "feature_cards_bwid7K",
+    "image_text_L8mi9t",
+    "credentials_XnMRnp",
+    "image_quote_h7M9UH",
+    "collection_grid_GMHUf8",
+    "featured_product_xtpCa4",
+    "info_rows_7AWEA4"
+  ]
+}

@@ -1,0 +1,190 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "disabled": true,
+      "settings": {}
+    },
+    "current_batch_VedBPU": {
+      "type": "current-batch",
+      "name": "t:sections.current_batch.name",
+      "settings": {
+        "image": "shopify://shop_images/2FBA8659-C153-4491-8E86-5384E1BFA770_1_105_c_1_1.png",
+        "image_height": 600,
+        "label": "Current Batch",
+        "heading": "Harvested by a second generation beekeepers",
+        "text": "<p>To ensure the highest quality and most ethical sourcing possible, every batch of Honestly Manuka comes from a single honey farm in a specific season. Just think of it like fine wine. Our current batch is from a small, family owned land in Northland, a region blessed with mature Manuka forests.</p>",
+        "location_label": "Location",
+        "location": "Northland, New Zealand",
+        "season_label": "Season",
+        "season": "December 2024",
+        "button_text": "Shop Now",
+        "button_url": "shopify://collections/manuka-honey",
+        "background_color": "#ffffff",
+        "text_color": "#0e0300",
+        "accent_color": "#e8b313"
+      }
+    },
+    "feature_list_kEtQDh": {
+      "type": "feature-list",
+      "blocks": {
+        "feature_nNKXdT": {
+          "type": "feature",
+          "settings": {
+            "icon_variant": "1",
+            "heading": "Appearance",
+            "text": "A hazy, dark gold with hints of tawny red"
+          }
+        },
+        "feature_mQbVNH": {
+          "type": "feature",
+          "settings": {
+            "icon_variant": "2",
+            "heading": "Nose",
+            "text": "Subtle, floral notes with vanilla undertone"
+          }
+        },
+        "feature_J8kErV": {
+          "type": "feature",
+          "settings": {
+            "icon_variant": "3",
+            "heading": "Palette",
+            "text": "Rich, burnt caramel with umami warmth"
+          }
+        }
+      },
+      "block_order": [
+        "feature_nNKXdT",
+        "feature_mQbVNH",
+        "feature_J8kErV"
+      ],
+      "name": "Feature List",
+      "settings": {
+        "heading": "<p>Testing notes</p>",
+        "heading_size": 40,
+        "text_size": 21,
+        "icon_size": 40,
+        "background_image": "shopify://shop_images/desktop-background-image.png",
+        "background_color": "#f5f0e8",
+        "text_color": "#0e0300"
+      }
+    },
+    "image_text_L8mi9t": {
+      "type": "image-text",
+      "name": "t:sections.image_text.name",
+      "settings": {
+        "image": "shopify://shop_images/3F1D1CF3-F6A0-43B6-A0EC-0775CCE58FD7_1_105_c.jpg",
+        "image_right": true,
+        "heading": "",
+        "text": "",
+        "link_text": "See lab results",
+        "link_url": "",
+        "quote_mode": true,
+        "quote_text": "My father kept bees, and I followed him into it. Every jar has to be the best it can be. I've known the founders for years, and they share that same obsession with doing things properly. That's why this works.",
+        "quote_author": "Jake Thomas - Expert beekeeper",
+        "quote_mark_color": "#e8b313",
+        "show_accent_icons": false,
+        "icon_size": 40,
+        "panel_color": "#262a82",
+        "text_color": "#ffffff",
+        "min_height": 500,
+        "max_height": 700
+      }
+    },
+    "image_quote_h7M9UH": {
+      "type": "image-quote",
+      "disabled": true,
+      "name": "t:sections.image_quote.name",
+      "settings": {
+        "image_tl": "shopify://shop_images/FF56614F-F30F-407C-B8AD-F8CD06EC5092_1_105_c.jpg",
+        "image_bl": "shopify://shop_images/879F303B-EF89-405D-BAF8-03B841F73379_1_105_c.jpg",
+        "image_tr": "shopify://shop_images/1535C90D-BA96-40CC-8555-B11568564C97_1_105_c.jpg",
+        "image_br": "shopify://shop_images/IMG_0823.jpg",
+        "quote_text": "These bees have supported my family for four generations. We, in turn, support them. Honestly respects that.",
+        "attribution": "Jakob Dill — Beekeeper, Aotearoa Mānuka",
+        "min_height": 400,
+        "background_color": "#f5f0e8",
+        "text_color": "#0e0300",
+        "accent_color": "#e8b313"
+      }
+    },
+    "collection_grid_GMHUf8": {
+      "type": "collection-grid",
+      "blocks": {
+        "product_H4DAAd": {
+          "type": "product",
+          "settings": {
+            "product": "honestly-manuka-defensive-350-mgo",
+            "name_part_1": "",
+            "name_part_2": ""
+          }
+        },
+        "product_EgXYM6": {
+          "type": "product",
+          "settings": {
+            "product": "honestly-manuka-restorative-550-mgo",
+            "name_part_1": "",
+            "name_part_2": ""
+          }
+        },
+        "product_ndy4JP": {
+          "type": "product",
+          "settings": {
+            "product": "honestly-manuka-intensive-850-mgo",
+            "name_part_1": "",
+            "name_part_2": ""
+          }
+        }
+      },
+      "block_order": [
+        "product_H4DAAd",
+        "product_EgXYM6",
+        "product_ndy4JP"
+      ],
+      "name": "t:sections.collection_grid.name",
+      "settings": {
+        "section_label": "Our Manuka",
+        "all_products_text": "All Products",
+        "all_products_url": "shopify://collections/manuka-honey",
+        "background_color": "#ffffff",
+        "card_background_color": "#f0ece5",
+        "text_color": "#0e0300",
+        "button_color": "#e8b313",
+        "button_text_color": "#0e0300",
+        "accent_color": "#e8b313"
+      }
+    },
+    "featured_product_xtpCa4": {
+      "type": "featured-product",
+      "name": "t:sections.featured_product.name",
+      "settings": {
+        "product": "get-well-spoon",
+        "tagline": "Nature's \"Get Well\" gift. Five servings of our most potent 850+ MGO Mānuka and a beautiful serving spoon, for when someone needs a little extra care.",
+        "background_image_desktop": "shopify://shop_images/desktop-background-image.png",
+        "background_image_mobile": "shopify://shop_images/mobile-background-image.png",
+        "background_color": "#f0ece5",
+        "text_color": "#0e0300",
+        "button_color": "#e8b313",
+        "button_text_color": "#0e0300"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "current_batch_VedBPU",
+    "feature_list_kEtQDh",
+    "image_text_L8mi9t",
+    "image_quote_h7M9UH",
+    "collection_grid_GMHUf8",
+    "featured_product_xtpCa4"
+  ]
+}

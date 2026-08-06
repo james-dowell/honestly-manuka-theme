@@ -1,0 +1,235 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "stockists_CUz7g3": {
+      "type": "stockists",
+      "blocks": {
+        "logo_NtMqjj": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/healf-logo.svg"
+          }
+        },
+        "logo_wcKnwE": {
+          "type": "logo",
+          "settings": {
+            "logo": "shopify://shop_images/selfridges-logo.svg"
+          }
+        }
+      },
+      "block_order": [
+        "logo_NtMqjj",
+        "logo_wcKnwE"
+      ],
+      "name": "t:sections.stockists.name",
+      "settings": {
+        "label": "Now stocked in...",
+        "logo_height": 28,
+        "scroll_speed": 25,
+        "background_color": "#1c2d5a",
+        "text_color": "#ffffff"
+      }
+    },
+    "main": {
+      "type": "collection",
+      "settings": {}
+    },
+    "featured_product_eDxAWD": {
+      "type": "featured-product",
+      "name": "t:sections.featured_product.name",
+      "settings": {
+        "product": "get-well-spoon",
+        "tagline": "Nature's \"Get Well\" gift. Five servings of our most potent 850+ MGO Mānuka and a beautiful serving spoon, for when someone needs a little extra care.",
+        "background_image_desktop": "shopify://shop_images/desktop-background-image.png",
+        "background_image_mobile": "shopify://shop_images/mobile-background-image.png",
+        "background_color": "#f0ece5",
+        "text_color": "#0e0300",
+        "button_color": "#e8b313",
+        "button_text_color": "#0e0300"
+      }
+    },
+    "info_rows_taeBJV": {
+      "type": "info-rows",
+      "blocks": {
+        "link_row_QE3HMQ": {
+          "type": "link_row",
+          "settings": {
+            "text": "Current batch harvested in July 2025, Northland, New Zealand",
+            "cta_text": "Keeper & Tasting Notes",
+            "url": "shopify://pages/current-batch"
+          }
+        }
+      },
+      "block_order": [
+        "link_row_QE3HMQ"
+      ],
+      "name": "t:sections.info_rows.name",
+      "settings": {
+        "background_color": "#353868",
+        "text_color": "#ffffff",
+        "accent_color": "#c9a84c"
+      }
+    },
+    "benefits_hJgGtq": {
+      "type": "benefits",
+      "blocks": {
+        "benefit_GwB9jB": {
+          "type": "benefit",
+          "settings": {
+            "heading": "Antibacterial support",
+            "text": "MGO prevents bacterial growth to keep you safe and healthy."
+          }
+        },
+        "benefit_4ByeyC": {
+          "type": "benefit",
+          "settings": {
+            "heading": "Digestive & oral health",
+            "text": "Antibacterial effects reduce harmful microbes and discomfort."
+          }
+        },
+        "benefit_nE8LT6": {
+          "type": "benefit",
+          "settings": {
+            "heading": "Wound healing",
+            "text": "Apply directly to ulcers, burns and wounds to speed up healing."
+          }
+        },
+        "benefit_dmH8Kp": {
+          "type": "benefit",
+          "settings": {
+            "heading": "Cold & throat relief",
+            "text": "Antimicrobial to reduce irritation and relieve symptoms."
+          }
+        }
+      },
+      "block_order": [
+        "benefit_GwB9jB",
+        "benefit_4ByeyC",
+        "benefit_nE8LT6",
+        "benefit_dmH8Kp"
+      ],
+      "name": "t:sections.benefits.name",
+      "settings": {
+        "section_label": "Benefits",
+        "read_more_text": "Read more",
+        "read_more_url": "",
+        "bee_count_max": 100,
+        "bee_color": "#e8b313",
+        "background_color": "#f5f0e8",
+        "text_color": "#0e0300"
+      }
+    },
+    "reviews_carousel_MXDtzY": {
+      "type": "reviews-carousel",
+      "name": "Reviews Carousel",
+      "settings": {
+        "heading": "Reviews"
+      }
+    },
+    "story_yPx893": {
+      "type": "story",
+      "blocks": {
+        "slide_3NL6gb": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/0E734C44-F4FD-46E8-876D-4D1833743694_1_105_c.jpg"
+          }
+        },
+        "slide_RBbpkm": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/FF56614F-F30F-407C-B8AD-F8CD06EC5092_1_105_c.jpg"
+          }
+        },
+        "slide_UfH4xT": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/1535C90D-BA96-40CC-8555-B11568564C97_1_105_c.jpg"
+          }
+        },
+        "slide_RKCRG9": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/F7F0E063-A16D-4666-BE47-39CC927F5004_4_5005_c.jpg"
+          }
+        },
+        "slide_7cqzrc": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/879F303B-EF89-405D-BAF8-03B841F73379_1_105_c.jpg"
+          }
+        },
+        "slide_xzKF7b": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/2BE6DF0D-A69B-4B66-9D7B-5FD6E27EEDD4_4_5005_c.jpg"
+          }
+        },
+        "slide_jzFVrD": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/Leptospermum_20Scoparium_20Manuka_20Tea_20Tree1_20_1.jpg"
+          }
+        },
+        "slide_Jt3QPQ": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/IMG_6581.jpg"
+          }
+        },
+        "slide_fxBAkJ": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/IMG_7846_1.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "slide_3NL6gb",
+        "slide_RBbpkm",
+        "slide_UfH4xT",
+        "slide_RKCRG9",
+        "slide_7cqzrc",
+        "slide_xzKF7b",
+        "slide_jzFVrD",
+        "slide_Jt3QPQ",
+        "slide_fxBAkJ"
+      ],
+      "name": "t:sections.story.name",
+      "settings": {
+        "intro_accent": "",
+        "intro_text": "",
+        "outro_text": "",
+        "outro_link_text": "",
+        "outro_link_url": "",
+        "scroll_speed": 3,
+        "image_width": 220,
+        "image_width_mobile": 160,
+        "image_height": 320,
+        "image_height_mobile": 240,
+        "show_accent_icons": true,
+        "icon_color": "#e8b313",
+        "background_color": "#ffffff",
+        "text_color": "#0e0300",
+        "link_highlight_color": "#e8b313"
+      }
+    }
+  },
+  "order": [
+    "stockists_CUz7g3",
+    "main",
+    "featured_product_eDxAWD",
+    "info_rows_taeBJV",
+    "benefits_hJgGtq",
+    "reviews_carousel_MXDtzY",
+    "story_yPx893"
+  ]
+}
