@@ -547,6 +547,7 @@
     transition: border-color 0.2s, background 0.2s;
     flex: 1;
     max-width: 50%;
+    min-width: 0;
     text-align: left;
   }
 
@@ -584,12 +585,18 @@
     display: block;
   }
 
-  /* Label: title stacked above servings */
+  /* Label: title + servings, wrapping as whole units when tight */
   .product__variant-label {
     display: flex;
     flex-direction: row;
-    gap: 0.35rem;
-    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 0.35rem;
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  .product__variant-servings {
+    white-space: nowrap;
   }
 
   .product__variant-title {
