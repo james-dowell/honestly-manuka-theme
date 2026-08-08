@@ -163,13 +163,27 @@
               {%- if sub_servings > 0 -%}
                 {%- assign sub_price_per_serving = sub_price | divided_by: sub_servings -%}
               {%- endif -%}
+              {%- comment -%}
+                selling_plan has no delivery_policy in Liquid; the interval lives in
+                the plan's "Deliver every" option value, e.g. "month" or "2 months".
+              {%- endcomment -%}
+              {%- assign fp_interval = first_plan.options.first.value | default: 'month' | downcase | strip -%}
+              {%- assign fp_parts = fp_interval | split: ' ' -%}
+              {%- if fp_parts.size > 1 -%}
+                {%- assign fp_count = fp_parts.first | plus: 0 -%}
+                {%- assign fp_unit = fp_parts.last -%}
+              {%- else -%}
+                {%- assign fp_count = 1 -%}
+                {%- assign fp_unit = fp_interval -%}
+              {%- endif -%}
+              {%- assign fp_unit = fp_unit | replace: 'months', 'month' | replace: 'weeks', 'week' | replace: 'days', 'day' | replace: 'years', 'year' -%}
               <div
                 class="product__option product__option--subscribe product__option--active"
                 data-purchase-option="subscribe"
                 data-selling-plan-id="{{ first_plan.id }}"
                 data-discount-pct="{{ discount_pct }}"
-                data-interval-count="{{ first_plan.delivery_policy.interval_count }}"
-                data-interval-unit="{{ first_plan.delivery_policy.interval }}"
+                data-interval-count="{{ fp_count }}"
+                data-interval-unit="{{ fp_unit }}"
                 role="button"
                 tabindex="0"
               >
@@ -213,10 +227,20 @@
                       <div class="product__plan-select-wrap">
                         <select class="product__plan-select" data-plan-select>
                           {%- for plan in group.selling_plans -%}
+                            {%- assign p_interval = plan.options.first.value | default: 'month' | downcase | strip -%}
+                            {%- assign p_parts = p_interval | split: ' ' -%}
+                            {%- if p_parts.size > 1 -%}
+                              {%- assign p_count = p_parts.first | plus: 0 -%}
+                              {%- assign p_unit = p_parts.last -%}
+                            {%- else -%}
+                              {%- assign p_count = 1 -%}
+                              {%- assign p_unit = p_interval -%}
+                            {%- endif -%}
+                            {%- assign p_unit = p_unit | replace: 'months', 'month' | replace: 'weeks', 'week' | replace: 'days', 'day' | replace: 'years', 'year' -%}
                             <option
                               value="{{ plan.id }}"
-                              data-interval-count="{{ plan.delivery_policy.interval_count }}"
-                              data-interval-unit="{{ plan.delivery_policy.interval }}"
+                              data-interval-count="{{ p_count }}"
+                              data-interval-unit="{{ p_unit }}"
                               {% if plan == first_plan %}selected{% endif %}
                             >
                               {{- plan.name -}}
@@ -225,17 +249,19 @@
                         </select>
                       </div>
                     {%- else -%}
-                      {%- assign interval_str = first_plan.delivery_policy.interval_count | append: ' ' | append: first_plan.delivery_policy.interval -%}
+                      {%- if fp_count == 1 -%}
+                        {%- assign interval_str = fp_unit -%}
+                      {%- else -%}
+                        {%- assign interval_str = fp_count | append: ' ' | append: fp_unit | append: 's' -%}
+                      {%- endif -%}
                       <span class="product__delivery-interval">{{ interval_str }}</span>
                     {%- endif -%}
                     <span class="product__delivery-cancel">{{ 'sections.product.cancel_note' | t }}</span>
                   </div>
-                  {%- assign plan_interval_count = first_plan.delivery_policy.interval_count | default: 1 -%}
-                  {%- assign plan_interval_unit = first_plan.delivery_policy.interval | default: 'month' -%}
-                  {%- if plan_interval_count == 1 -%}
-                    {%- assign plan_interval_phrase = 'sections.product.interval_per' | t: unit: plan_interval_unit -%}
+                  {%- if fp_count == 1 -%}
+                    {%- assign plan_interval_phrase = 'sections.product.interval_per' | t: unit: fp_unit -%}
                   {%- else -%}
-                    {%- assign plan_interval_phrase = 'sections.product.interval_every' | t: count: plan_interval_count, unit: plan_interval_unit -%}
+                    {%- assign plan_interval_phrase = 'sections.product.interval_every' | t: count: fp_count, unit: fp_unit -%}
                   {%- endif -%}
                   <button
                     type="submit"
@@ -1276,7 +1302,7 @@
       "type": "text",
       "id": "club_perk_1",
       "label": "Perk 1",
-      "default": "20% off every order"
+      "default": "20% off every jar"
     },
     {
       "type": "text",
