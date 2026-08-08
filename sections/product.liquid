@@ -176,7 +176,7 @@
                 <div class="product__option-header">
                   <div class="product__option-radio" aria-hidden="true"></div>
                   <div class="product__option-label">
-                    <span class="product__option-title">{{ 'sections.product.subscribe_save' | t }}</span>
+                    <span class="product__option-title">{{ 'sections.product.club_title' | t }}</span>
                     {%- if sub_servings > 0 -%}
                       {%- assign sub_price_per_serving_money = sub_price_per_serving | money -%}
                       <span class="product__option-price" data-sub-price>
@@ -185,10 +185,27 @@
                     {%- endif -%}
                   </div>
                   {%- if discount_pct > 0 -%}
-                    <span class="product__option-badge">save {{ discount_pct }}%</span>
+                    <span class="product__option-badge">{{ 'sections.product.club_badge' | t: pct: discount_pct }}</span>
                   {%- endif -%}
                 </div>
                 <div class="product__option-body">
+                  {%- comment -%} Club perks (theme editor settings; blank = hidden) {%- endcomment -%}
+                  {%- capture club_perks -%}
+                    {%- for i in (1..4) -%}
+                      {%- assign perk_key = 'club_perk_' | append: i -%}
+                      {%- assign perk = section.settings[perk_key] -%}
+                      {%- if perk != blank -%}
+                        <li class="product__club-perk">
+                          <svg class="product__club-perk-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                          <span>{{ perk | escape }}</span>
+                        </li>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endcapture -%}
+                  {%- if club_perks != blank -%}
+                    <ul class="product__club-perks">{{ club_perks }}</ul>
+                  {%- endif -%}
+
                   {%- comment -%} Inline delivery row {%- endcomment -%}
                   <div class="product__delivery-row">
                     <span class="product__delivery-label">{{ 'sections.product.delivered_every' | t }}</span>
@@ -213,15 +230,23 @@
                     {%- endif -%}
                     <span class="product__delivery-cancel">{{ 'sections.product.cancel_note' | t }}</span>
                   </div>
+                  {%- assign plan_interval_count = first_plan.delivery_policy.interval_count | default: 1 -%}
+                  {%- assign plan_interval_unit = first_plan.delivery_policy.interval | default: 'month' -%}
+                  {%- if plan_interval_count == 1 -%}
+                    {%- assign plan_interval_phrase = 'sections.product.interval_per' | t: unit: plan_interval_unit -%}
+                  {%- else -%}
+                    {%- assign plan_interval_phrase = 'sections.product.interval_every' | t: count: plan_interval_count, unit: plan_interval_unit -%}
+                  {%- endif -%}
                   <button
                     type="submit"
                     class="product__subscribe-btn"
                     data-subscribe-btn
+                    data-label-prefix="{{ 'sections.product.join_club_price' | t: price: '', interval: '' | strip }}"
                     {% unless current_variant.available %}disabled{% endunless %}
                   >
                     {%- if current_variant.available -%}
                       {%- assign sub_price_money = sub_price | money -%}
-                      {{- 'sections.product.subscribe_now_price' | t: price: sub_price_money -}}
+                      {{- 'sections.product.join_club_price' | t: price: sub_price_money, interval: plan_interval_phrase | strip -}}
                     {%- else -%}
                       {{- 'sections.product.sold_out' | t -}}
                     {%- endif -%}
@@ -464,7 +489,6 @@
 
   /* Extended description rendered below the buy box */
   .product__description--details {
-    margin-top: 2rem;
   }
 
   .product__description--details h2,
@@ -804,6 +828,31 @@
 
   /* Subscribe body always visible */
 
+  /* Club perks list */
+  .product__club-perks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .product__club-perk {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--product-text-color, #3a3a3a);
+  }
+
+  .product__club-perk-icon {
+    flex-shrink: 0;
+    color: var(--color-accent);
+    transform: translateY(1px);
+  }
+
   .product__delivery-row {
     display: flex;
     align-items: center;
@@ -988,6 +1037,7 @@
     const sellingPlanInput = root.querySelector('[data-selling-plan]');
     const addBtn = root.querySelector('[data-add-btn]');
     const subscribeBtn = root.querySelector('[data-subscribe-btn]');
+    const subscribeLabelPrefix = (subscribeBtn && subscribeBtn.dataset.labelPrefix) || 'Join the club –';
     const onetimePriceEl = root.querySelector('[data-onetime-price]');
     const subPriceEl = root.querySelector('[data-sub-price]');
 
@@ -1039,7 +1089,7 @@
           const pct = parseInt(subOption.dataset.discountPct) || 0;
           const discountAmount = Math.round(price * pct / 100);
           const subPrice = price - discountAmount;
-          subscribeBtn.textContent = 'Subscribe now \u2013 ' + formatMoney(subPrice) + ' ' + currentIntervalSuffix();
+          subscribeBtn.textContent = subscribeLabelPrefix + ' ' + formatMoney(subPrice) + ' ' + currentIntervalSuffix();
         }
 
         if (subPriceEl) {
@@ -1104,7 +1154,7 @@
           var text = subscribeBtn.textContent;
           var priceMatch = text.match(/[\u00a3$\u20ac][\d,.]+/);
           if (priceMatch) {
-            subscribeBtn.textContent = 'Subscribe now \u2013 ' + priceMatch[0] + ' ' + currentIntervalSuffix();
+            subscribeBtn.textContent = subscribeLabelPrefix + ' ' + priceMatch[0] + ' ' + currentIntervalSuffix();
           }
         }
       });
@@ -1213,6 +1263,38 @@
       "id": "text_color",
       "label": "t:sections.product.text_color",
       "default": "#3a3a3a"
+    },
+    {
+      "type": "header",
+      "content": "The Honestly Club"
+    },
+    {
+      "type": "paragraph",
+      "content": "Perks shown in the subscription card. Leave a perk blank to hide it."
+    },
+    {
+      "type": "text",
+      "id": "club_perk_1",
+      "label": "Perk 1",
+      "default": "20% off every order"
+    },
+    {
+      "type": "text",
+      "id": "club_perk_2",
+      "label": "Perk 2",
+      "default": "Early access to new products"
+    },
+    {
+      "type": "text",
+      "id": "club_perk_3",
+      "label": "Perk 3",
+      "default": "Free gifts at least once a year"
+    },
+    {
+      "type": "text",
+      "id": "club_perk_4",
+      "label": "Perk 4",
+      "default": "A free spoon & the Honestly Mānuka guide"
     }
   ],
   "disabled_on": {
