@@ -8,6 +8,7 @@
 {%- assign has_selling_plans = false -%}
 {%- for group in product.selling_plan_groups -%}
   {%- assign has_selling_plans = true -%}
+  {%- assign default_selling_plan = group.selling_plans | first -%}
   {%- break -%}
 {%- endfor -%}
 
@@ -92,7 +93,7 @@
       {%- comment -%} Purchase form {%- endcomment -%}
       {%- form 'product', product, class: 'product__form', id: 'product-form', data-product-form: '' -%}
         <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
-        <input type="hidden" name="selling_plan" value="" data-selling-plan>
+        <input type="hidden" name="selling_plan" value="{% if has_selling_plans %}{{ default_selling_plan.id }}{% endif %}" data-selling-plan>
 
         {%- comment -%} Hide Seal Subscriptions widget {%- endcomment -%}
 
@@ -144,57 +145,7 @@
         {%- comment -%} Purchase options {%- endcomment -%}
         <div class="product__purchase-options">
 
-          {%- comment -%} One-time purchase {%- endcomment -%}
-          <div
-            class="product__option product__option--onetime product__option--active"
-            data-purchase-option="onetime"
-            role="button"
-            tabindex="0"
-          >
-            <div class="product__option-header">
-              <div class="product__option-header-top">
-                <div class="product__option-radio" aria-hidden="true"></div>
-                <div class="product__option-label">
-                  <span class="product__option-title">{{ 'sections.product.one_time' | t }}</span>
-                  <span class="product__option-price" data-onetime-price>
-                    {%- assign servings = current_variant.metafields.custom.servings | default: 0 -%}
-                    {%- if servings > 0 -%}
-                      {%- assign price_per_serving = current_variant.price | divided_by: servings -%}
-                      {%- assign price_per_serving_money = price_per_serving | money -%}
-                      {{- 'sections.product.per_serving' | t: price: price_per_serving_money -}}
-                    {%- endif -%}
-                  </span>
-                </div>
-              </div>
-              <div class="product__option-actions">
-                <div class="product__qty" data-qty-widget>
-                  <button type="button" class="product__qty-btn" data-qty-dec aria-label="{{ 'sections.product.qty_decrease' | t }}">
-                    <svg width="12" height="2" viewBox="0 0 12 2" fill="none" aria-hidden="true"><path d="M1 1h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                  </button>
-                  <span class="product__qty-value" data-qty-display>1</span>
-                  <input type="hidden" name="quantity" value="1" data-qty-input>
-                  <button type="button" class="product__qty-btn" data-qty-inc aria-label="{{ 'sections.product.qty_increase' | t }}">
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                  </button>
-                </div>
-                <button
-                  type="submit"
-                  class="product__add-btn"
-                  data-add-btn
-                  {% unless current_variant.available %}disabled{% endunless %}
-                >
-                  {%- if current_variant.available -%}
-                    {%- assign add_price_money = current_variant.price | money -%}
-                    {{- 'sections.product.add_to_cart_price' | t: price: add_price_money -}}
-                  {%- else -%}
-                    {{- 'sections.product.sold_out' | t -}}
-                  {%- endif -%}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {%- comment -%} Subscribe & save {%- endcomment -%}
+          {%- comment -%} Subscribe & save (default when plans exist) {%- endcomment -%}
           {%- if has_selling_plans -%}
             {%- for group in product.selling_plan_groups -%}
               {%- assign first_plan = group.selling_plans | first -%}
@@ -213,7 +164,7 @@
                 {%- assign sub_price_per_serving = sub_price | divided_by: sub_servings -%}
               {%- endif -%}
               <div
-                class="product__option product__option--subscribe"
+                class="product__option product__option--subscribe product__option--active"
                 data-purchase-option="subscribe"
                 data-selling-plan-id="{{ first_plan.id }}"
                 data-discount-pct="{{ discount_pct }}"
@@ -280,6 +231,56 @@
               {%- break -%}
             {%- endfor -%}
           {%- endif -%}
+
+          {%- comment -%} One-time purchase {%- endcomment -%}
+          <div
+            class="product__option product__option--onetime{% unless has_selling_plans %} product__option--active{% endunless %}"
+            data-purchase-option="onetime"
+            role="button"
+            tabindex="0"
+          >
+            <div class="product__option-header">
+              <div class="product__option-header-top">
+                <div class="product__option-radio" aria-hidden="true"></div>
+                <div class="product__option-label">
+                  <span class="product__option-title">{{ 'sections.product.one_time' | t }}</span>
+                  <span class="product__option-price" data-onetime-price>
+                    {%- assign servings = current_variant.metafields.custom.servings | default: 0 -%}
+                    {%- if servings > 0 -%}
+                      {%- assign price_per_serving = current_variant.price | divided_by: servings -%}
+                      {%- assign price_per_serving_money = price_per_serving | money -%}
+                      {{- 'sections.product.per_serving' | t: price: price_per_serving_money -}}
+                    {%- endif -%}
+                  </span>
+                </div>
+              </div>
+              <div class="product__option-actions">
+                <div class="product__qty" data-qty-widget>
+                  <button type="button" class="product__qty-btn" data-qty-dec aria-label="{{ 'sections.product.qty_decrease' | t }}">
+                    <svg width="12" height="2" viewBox="0 0 12 2" fill="none" aria-hidden="true"><path d="M1 1h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  </button>
+                  <span class="product__qty-value" data-qty-display>1</span>
+                  <input type="hidden" name="quantity" value="1" data-qty-input>
+                  <button type="button" class="product__qty-btn" data-qty-inc aria-label="{{ 'sections.product.qty_increase' | t }}">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  </button>
+                </div>
+                <button
+                  type="submit"
+                  class="product__add-btn"
+                  data-add-btn
+                  {% unless current_variant.available %}disabled{% endunless %}
+                >
+                  {%- if current_variant.available -%}
+                    {%- assign add_price_money = current_variant.price | money -%}
+                    {{- 'sections.product.add_to_cart_price' | t: price: add_price_money -}}
+                  {%- else -%}
+                    {{- 'sections.product.sold_out' | t -}}
+                  {%- endif -%}
+                </button>
+              </div>
+            </div>
+          </div>
 
         </div>
 
