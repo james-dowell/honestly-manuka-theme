@@ -115,12 +115,25 @@
                 data-variant-image-id="{{ variant.featured_image.id }}"
                 data-variant-servings="{{ variant.metafields.custom.servings | default: 0 }}"
               >
-                <span class="product__variant-label">
-                  <span class="product__variant-title">{{ variant.title }}</span>
-                  {%- assign servings = variant.metafields.custom.servings | default: 0 -%}
-                  {%- if servings > 0 -%}
-                    <span class="product__variant-servings">({{ servings }} servings)</span>
+                <span class="product__variant-main">
+                  {%- if variant.featured_image -%}
+                    <img
+                      class="product__variant-img"
+                      src="{{ variant.featured_image | image_url: width: 96 }}"
+                      srcset="{{ variant.featured_image | image_url: width: 96 }} 1x, {{ variant.featured_image | image_url: width: 192 }} 2x"
+                      width="48"
+                      height="48"
+                      alt=""
+                      loading="lazy"
+                    >
                   {%- endif -%}
+                  <span class="product__variant-label">
+                    <span class="product__variant-title">{{ variant.title }}</span>
+                    {%- assign servings = variant.metafields.custom.servings | default: 0 -%}
+                    {%- if servings > 0 -%}
+                      <span class="product__variant-servings">({{ servings }} servings)</span>
+                    {%- endif -%}
+                  </span>
                 </span>
                 <span class="product__variant-radio" aria-hidden="true"></span>
               </button>
@@ -516,6 +529,29 @@
   .product__variant-btn--sold-out {
     opacity: 0.45;
     cursor: not-allowed;
+  }
+
+  /* Pills grow into cards when they contain a variant image; the full
+     stadium radius would clip into the image's corner at that height */
+  .product__variant-btn:has(.product__variant-img) {
+    border-radius: 1.25rem;
+    padding: 1rem 1rem 1rem 1.25rem;
+  }
+
+  /* Left column: variant image stacked above the label */
+  .product__variant-main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .product__variant-img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    display: block;
   }
 
   /* Label: title stacked above servings */
