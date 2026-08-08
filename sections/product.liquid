@@ -210,7 +210,7 @@
                       {%- if perk != blank -%}
                         <li class="product__club-perk">
                           <svg class="product__club-perk-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                          <span>{{ perk | escape }}</span>
+                          <span>{{ perk | escape | replace: '[pct]', discount_pct }}</span>
                         </li>
                       {%- endif -%}
                     {%- endfor -%}
@@ -1267,13 +1267,13 @@
     },
     {
       "type": "paragraph",
-      "content": "Perks shown in the subscription card. Leave a perk blank to hide it."
+      "content": "Perks shown in the subscription card. Leave a perk blank to hide it. Use [pct] to insert the plan's discount percentage."
     },
     {
       "type": "text",
       "id": "club_perk_1",
       "label": "Perk 1",
-      "default": "20% off every jar"
+      "default": "[pct]% off every jar"
     },
     {
       "type": "text",
