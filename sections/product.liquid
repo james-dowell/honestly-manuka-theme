@@ -188,7 +188,6 @@
                 tabindex="0"
               >
                 <div class="product__option-header">
-                  <div class="product__option-radio" aria-hidden="true"></div>
                   <div class="product__option-label">
                     <span class="product__option-title">{{ 'sections.product.club_title' | t }}</span>
                     {%- if sub_servings > 0 -%}
@@ -292,7 +291,6 @@
           >
             <div class="product__option-header">
               <div class="product__option-header-top">
-                <div class="product__option-radio" aria-hidden="true"></div>
                 <div class="product__option-label">
                   <span class="product__option-title">{{ 'sections.product.one_time' | t }}</span>
                   <span class="product__option-price" data-onetime-price>
@@ -726,39 +724,12 @@
     flex: 1;
   }
 
-  .product__option-radio {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    border: 1.5px solid #ccc;
-    flex-shrink: 0;
-    position: relative;
-    transition: border-color 0.15s;
-  }
-
-  .product__option--active .product__option-radio {
-    border-color: #0E0300;
-  }
-
-  .product__option--active .product__option-radio::after {
-    content: '';
-    position: absolute;
-    inset: 3px;
-    border-radius: 50%;
-    background: #0E0300;
-  }
-
   .product__option-label {
     flex: 1;
     display: flex;
-    flex-direction: row;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0;
-  }
-
-  .product__option-price::before {
-    content: '\00a0\2013\00a0';
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.125rem;
   }
 
   .product__option-title {
