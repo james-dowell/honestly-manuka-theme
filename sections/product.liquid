@@ -154,14 +154,27 @@
               {%- if discount_alloc.value_type == 'percentage' -%}
                 {%- assign discount_pct = discount_alloc.value | round -%}
               {%- endif -%}
-              {%- assign sub_price = current_variant.price -%}
-              {%- if discount_pct > 0 -%}
-                {%- assign discount_amount = current_variant.price | times: discount_pct | divided_by: 100 -%}
-                {%- assign sub_price = current_variant.price | minus: discount_amount -%}
+              {%- comment -%}
+                Use Shopify's exact allocation price for the plan; fall back to a
+                rounded computation (matching the JS Math.round) if none exists.
+              {%- endcomment -%}
+              {%- assign sub_price = nil -%}
+              {%- for alloc in current_variant.selling_plan_allocations -%}
+                {%- if alloc.selling_plan.id == first_plan.id -%}
+                  {%- assign sub_price = alloc.price -%}
+                  {%- break -%}
+                {%- endif -%}
+              {%- endfor -%}
+              {%- if sub_price == nil -%}
+                {%- assign sub_price = current_variant.price -%}
+                {%- if discount_pct > 0 -%}
+                  {%- assign discount_amount = current_variant.price | times: discount_pct | divided_by: 100.0 | round -%}
+                  {%- assign sub_price = current_variant.price | minus: discount_amount -%}
+                {%- endif -%}
               {%- endif -%}
               {%- assign sub_servings = current_variant.metafields.custom.servings | default: 0 -%}
               {%- if sub_servings > 0 -%}
-                {%- assign sub_price_per_serving = sub_price | divided_by: sub_servings -%}
+                {%- assign sub_price_per_serving = sub_price | times: 1.0 | divided_by: sub_servings | round -%}
               {%- endif -%}
               {%- comment -%}
                 selling_plan has no delivery_policy in Liquid; the interval lives in
@@ -296,7 +309,7 @@
                   <span class="product__option-price" data-onetime-price>
                     {%- assign servings = current_variant.metafields.custom.servings | default: 0 -%}
                     {%- if servings > 0 -%}
-                      {%- assign price_per_serving = current_variant.price | divided_by: servings -%}
+                      {%- assign price_per_serving = current_variant.price | times: 1.0 | divided_by: servings | round -%}
                       {%- assign price_per_serving_money = price_per_serving | money -%}
                       {{- 'sections.product.per_serving' | t: price: price_per_serving_money -}}
                     {%- endif -%}
