@@ -24,11 +24,21 @@
           <div class="product__carousel-track" data-carousel-track>
             {%- for image in product.images -%}
               <div class="product__carousel-slide" data-slide="{{ forloop.index0 }}" data-image-id="{{ image.id }}">
-                {{ image | image_url: width: 1200 | image_tag:
-                  loading: 'eager',
-                  class: 'product__carousel-img',
-                  alt: image.alt | default: product.title | escape
-                }}
+                {%- if forloop.first -%}
+                  {%- comment -%} First slide is the LCP element — fetch it ahead of everything else {%- endcomment -%}
+                  {{ image | image_url: width: 1200 | image_tag:
+                    loading: 'eager',
+                    fetchpriority: 'high',
+                    class: 'product__carousel-img',
+                    alt: image.alt | default: product.title | escape
+                  }}
+                {%- else -%}
+                  {{ image | image_url: width: 1200 | image_tag:
+                    loading: 'lazy',
+                    class: 'product__carousel-img',
+                    alt: image.alt | default: product.title | escape
+                  }}
+                {%- endif -%}
               </div>
             {%- endfor -%}
           </div>

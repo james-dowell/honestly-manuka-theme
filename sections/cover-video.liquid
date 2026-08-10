@@ -9,6 +9,15 @@
   "
 >
   {%- if section.settings.video != blank -%}
+    {%- comment -%}
+      A full-resolution poster (fallback image, or the video's own preview
+      frame) paints early and counts as the LCP candidate; the auto-generated
+      thumbnail poster is too low-detail for Chrome to count, which made LCP
+      wait for the video's first frame.
+    {%- endcomment -%}
+    {%- assign cv_poster_url = section.settings.poster
+          | default: section.settings.video.preview_image
+          | image_url: width: 1600 -%}
     <div class="cover-video__media" aria-hidden="true">
       {{- section.settings.video | video_tag:
         autoplay: true,
@@ -16,6 +25,7 @@
         muted: true,
         controls: false,
         playsinline: true,
+        poster: cv_poster_url,
         class: 'cover-video__video'
       -}}
     </div>
