@@ -8,6 +8,17 @@
         "theme_support_url": "https://support.shopify.com/"
     },
     {
+        "name": "Favicon",
+        "settings": [
+            {
+                "type": "image_picker",
+                "id": "favicon",
+                "label": "Favicon image",
+                "info": "A square image at least 180 x 180px. Shown in browser tabs, bookmarks and on iOS home screens."
+            }
+        ]
+    },
+    {
         "name": "t:general.typography",
         "settings": [
             {
