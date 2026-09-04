@@ -8,210 +8,211 @@
  * ------------------------------------------------------------
  */
 {
-  "sections": {
-    "main": {
-      "type": "product",
-      "settings": {
-        "text_color": "#3a3a3a"
-      }
-    },
-    "info_rows_8WCaYK": {
-      "type": "info-rows",
-      "blocks": {
-        "link_row_WtKXXM": {
-          "type": "link_row",
-          "settings": {
-            "text": "Current batch harvested in July 2025, Northland, New Zealand",
-            "cta_text": "Keeper & Tasting Notes",
-            "url": "shopify://pages/current-batch"
-          }
+    "sections": {
+        "main": {
+            "type": "product",
+            "settings": {
+                "text_color": "#3a3a3a",
+                "club_perk_3": "A free gift once a year"
+            }
         },
-        "accordion_row_Q87fbP": {
-          "type": "accordion_row",
-          "settings": {
-            "title": "How to use",
-            "content": "<p>On top of it’s health benefits, Mānuka honey just happens to taste amazing. Like the love child of honey and burnt caramel. Take one teaspoon a day, however you like, to benefit from nature’s own shield. Spread it on toast, melt it into tea, trickle it over yoghurt. Enjoy it, then enjoy the benefits.</p>",
-            "default_open": true
-          }
+        "info_rows_8WCaYK": {
+            "type": "info-rows",
+            "blocks": {
+                "link_row_WtKXXM": {
+                    "type": "link_row",
+                    "settings": {
+                        "text": "Current batch harvested in July 2025, Northland, New Zealand",
+                        "cta_text": "Keeper & Tasting Notes",
+                        "url": "shopify://pages/current-batch"
+                    }
+                },
+                "accordion_row_Q87fbP": {
+                    "type": "accordion_row",
+                    "settings": {
+                        "title": "How to use",
+                        "content": "<p>On top of it’s health benefits, Mānuka honey just happens to taste amazing. Like the love child of honey and burnt caramel. Take one teaspoon a day, however you like, to benefit from nature’s own shield. Spread it on toast, melt it into tea, trickle it over yoghurt. Enjoy it, then enjoy the benefits.</p>",
+                        "default_open": true
+                    }
+                },
+                "accordion_row_kd3VHJ": {
+                    "type": "accordion_row",
+                    "settings": {
+                        "title": "Ingredients",
+                        "content": "<p>100% Raw Monofloral Mānuka Honey, nothing else.</p>",
+                        "default_open": false
+                    }
+                },
+                "accordion_row_qBTHTe": {
+                    "type": "accordion_row",
+                    "settings": {
+                        "title": "NUTRITIONAL INFORMATION",
+                        "content": "<p>Average quantity per 100g: Energy 1388kJ / 327kcal, Fat 0.3g (of which saturates 0.2g), Carbohydrate 81g (of which sugars 79g), Protein 0g, Salt 0g.</p>",
+                        "default_open": false
+                    }
+                }
+            },
+            "block_order": [
+                "link_row_WtKXXM",
+                "accordion_row_Q87fbP",
+                "accordion_row_kd3VHJ",
+                "accordion_row_qBTHTe"
+            ],
+            "name": "t:sections.info_rows.name",
+            "settings": {
+                "background_color": "#353868",
+                "text_color": "#ffffff",
+                "accent_color": "#c9a84c"
+            }
         },
-        "accordion_row_kd3VHJ": {
-          "type": "accordion_row",
-          "settings": {
-            "title": "Ingredients",
-            "content": "<p>100% Raw Monofloral Mānuka Honey, nothing else.</p>",
-            "default_open": false
-          }
+        "product_reviews_h3Q93G": {
+            "type": "product-reviews",
+            "name": "Product Reviews",
+            "settings": {}
         },
-        "accordion_row_qBTHTe": {
-          "type": "accordion_row",
-          "settings": {
-            "title": "NUTRITIONAL INFORMATION",
-            "content": "<p>Average quantity per 100g: Energy 1197KJ / 286kcal, Fat 0.3g (of which saturates 0.2g), Carbohydrates 81g (of which sugars 79g), Protein 0g, Salt 0g.</p>",
-            "default_open": false
-          }
+        "benefits_HPWDP3": {
+            "type": "benefits",
+            "blocks": {
+                "benefit_nbwMDJ": {
+                    "type": "benefit",
+                    "settings": {
+                        "heading": "Antibacterial support",
+                        "text": "MGO prevents bacterial growth to keep you safe and healthy."
+                    }
+                },
+                "benefit_M8JXdc": {
+                    "type": "benefit",
+                    "settings": {
+                        "heading": "Digestive & oral health",
+                        "text": "Antibacterial effects reduce harmful microbes and discomfort."
+                    }
+                },
+                "benefit_LHtG9F": {
+                    "type": "benefit",
+                    "settings": {
+                        "heading": "Wound healing",
+                        "text": "Apply directly to ulcers, burns and wounds to speed up healing."
+                    }
+                },
+                "benefit_zfLpqw": {
+                    "type": "benefit",
+                    "settings": {
+                        "heading": "Cold & throat relief",
+                        "text": "Antimicrobial to reduce irritation and relieve symptoms."
+                    }
+                }
+            },
+            "block_order": [
+                "benefit_nbwMDJ",
+                "benefit_M8JXdc",
+                "benefit_LHtG9F",
+                "benefit_zfLpqw"
+            ],
+            "name": "t:sections.benefits.name",
+            "settings": {
+                "section_label": "Benefits",
+                "read_more_text": "Read more",
+                "read_more_url": "",
+                "bee_count_max": 100,
+                "bee_color": "#e8b313",
+                "background_color": "#f5f0e8",
+                "text_color": "#0e0300"
+            }
+        },
+        "story_GGTQUk": {
+            "type": "story",
+            "blocks": {
+                "slide_GDYNfr": {
+                    "type": "slide",
+                    "settings": {
+                        "image": "shopify://shop_images/3F1D1CF3-F6A0-43B6-A0EC-0775CCE58FD7_1_105_c.jpg"
+                    }
+                },
+                "slide_URm6g4": {
+                    "type": "slide",
+                    "settings": {
+                        "image": "shopify://shop_images/0E734C44-F4FD-46E8-876D-4D1833743694_1_105_c.jpg"
+                    }
+                },
+                "slide_ynabxb": {
+                    "type": "slide",
+                    "settings": {
+                        "image": "shopify://shop_images/FF56614F-F30F-407C-B8AD-F8CD06EC5092_1_105_c.jpg"
+                    }
+                },
+                "slide_xg47Vk": {
+                    "type": "slide",
+                    "settings": {
+                        "image": "shopify://shop_images/1535C90D-BA96-40CC-8555-B11568564C97_1_105_c.jpg"
+                    }
+                },
+                "slide_t74qeF": {
+                    "type": "slide",
+                    "settings": {
+                        "image": "shopify://shop_images/F7F0E063-A16D-4666-BE47-39CC927F5004_4_5005_c.jpg"
+                    }
+                },
+                "slide_d8ad8C": {
+                    "type": "slide",
+                    "settings": {
+                        "image": "shopify://shop_images/879F303B-EF89-405D-BAF8-03B841F73379_1_105_c.jpg"
+                    }
+                },
+                "slide_LbApJe": {
+                    "type": "slide",
+                    "settings": {
+                        "image": "shopify://shop_images/2BE6DF0D-A69B-4B66-9D7B-5FD6E27EEDD4_4_5005_c.jpg"
+                    }
+                },
+                "slide_nQkren": {
+                    "type": "slide",
+                    "settings": {
+                        "image": "shopify://shop_images/IMG_7846_1.jpg"
+                    }
+                },
+                "slide_CEWPPy": {
+                    "type": "slide",
+                    "settings": {
+                        "image": "shopify://shop_images/Bee_Keeper_2.jpg"
+                    }
+                }
+            },
+            "block_order": [
+                "slide_GDYNfr",
+                "slide_URm6g4",
+                "slide_ynabxb",
+                "slide_xg47Vk",
+                "slide_t74qeF",
+                "slide_d8ad8C",
+                "slide_LbApJe",
+                "slide_nQkren",
+                "slide_CEWPPy"
+            ],
+            "name": "t:sections.story.name",
+            "settings": {
+                "intro_accent": "The Manuka flower",
+                "intro_text": "blooms for just four to six weeks of the year, when our beekeepers brave the remote wilds of its native New Zealand to make sure their hives have their fill. We pay them fairly for their hard work and old knowledge.",
+                "outro_text": "",
+                "outro_link_text": "",
+                "outro_link_url": "",
+                "scroll_speed": 3,
+                "image_width": 220,
+                "image_width_mobile": 160,
+                "image_height": 320,
+                "image_height_mobile": 240,
+                "show_accent_icons": true,
+                "icon_color": "#e8b313",
+                "background_color": "#ffffff",
+                "text_color": "#0e0300",
+                "link_highlight_color": "#e8b313"
+            }
         }
-      },
-      "block_order": [
-        "link_row_WtKXXM",
-        "accordion_row_Q87fbP",
-        "accordion_row_kd3VHJ",
-        "accordion_row_qBTHTe"
-      ],
-      "name": "t:sections.info_rows.name",
-      "settings": {
-        "background_color": "#353868",
-        "text_color": "#ffffff",
-        "accent_color": "#c9a84c"
-      }
     },
-    "product_reviews_h3Q93G": {
-      "type": "product-reviews",
-      "name": "Product Reviews",
-      "settings": {}
-    },
-    "benefits_HPWDP3": {
-      "type": "benefits",
-      "blocks": {
-        "benefit_nbwMDJ": {
-          "type": "benefit",
-          "settings": {
-            "heading": "Antibacterial support",
-            "text": "MGO prevents bacterial growth to keep you safe and healthy."
-          }
-        },
-        "benefit_M8JXdc": {
-          "type": "benefit",
-          "settings": {
-            "heading": "Digestive & oral health",
-            "text": "Antibacterial effects reduce harmful microbes and discomfort."
-          }
-        },
-        "benefit_LHtG9F": {
-          "type": "benefit",
-          "settings": {
-            "heading": "Wound healing",
-            "text": "Apply directly to ulcers, burns and wounds to speed up healing."
-          }
-        },
-        "benefit_zfLpqw": {
-          "type": "benefit",
-          "settings": {
-            "heading": "Cold & throat relief",
-            "text": "Antimicrobial to reduce irritation and relieve symptoms."
-          }
-        }
-      },
-      "block_order": [
-        "benefit_nbwMDJ",
-        "benefit_M8JXdc",
-        "benefit_LHtG9F",
-        "benefit_zfLpqw"
-      ],
-      "name": "t:sections.benefits.name",
-      "settings": {
-        "section_label": "Benefits",
-        "read_more_text": "Read more",
-        "read_more_url": "",
-        "bee_count_max": 100,
-        "bee_color": "#e8b313",
-        "background_color": "#f5f0e8",
-        "text_color": "#0e0300"
-      }
-    },
-    "story_GGTQUk": {
-      "type": "story",
-      "blocks": {
-        "slide_GDYNfr": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/3F1D1CF3-F6A0-43B6-A0EC-0775CCE58FD7_1_105_c.jpg"
-          }
-        },
-        "slide_URm6g4": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/0E734C44-F4FD-46E8-876D-4D1833743694_1_105_c.jpg"
-          }
-        },
-        "slide_ynabxb": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/FF56614F-F30F-407C-B8AD-F8CD06EC5092_1_105_c.jpg"
-          }
-        },
-        "slide_xg47Vk": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/1535C90D-BA96-40CC-8555-B11568564C97_1_105_c.jpg"
-          }
-        },
-        "slide_t74qeF": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/F7F0E063-A16D-4666-BE47-39CC927F5004_4_5005_c.jpg"
-          }
-        },
-        "slide_d8ad8C": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/879F303B-EF89-405D-BAF8-03B841F73379_1_105_c.jpg"
-          }
-        },
-        "slide_LbApJe": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/2BE6DF0D-A69B-4B66-9D7B-5FD6E27EEDD4_4_5005_c.jpg"
-          }
-        },
-        "slide_nQkren": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/IMG_7846_1.jpg"
-          }
-        },
-        "slide_CEWPPy": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/Bee_Keeper_2.jpg"
-          }
-        }
-      },
-      "block_order": [
-        "slide_GDYNfr",
-        "slide_URm6g4",
-        "slide_ynabxb",
-        "slide_xg47Vk",
-        "slide_t74qeF",
-        "slide_d8ad8C",
-        "slide_LbApJe",
-        "slide_nQkren",
-        "slide_CEWPPy"
-      ],
-      "name": "t:sections.story.name",
-      "settings": {
-        "intro_accent": "The Manuka flower",
-        "intro_text": "blooms for just four to six weeks of the year, when our beekeepers brave the remote wilds of its native New Zealand to make sure their hives have their fill. We pay them fairly for their hard work and old knowledge.",
-        "outro_text": "",
-        "outro_link_text": "",
-        "outro_link_url": "",
-        "scroll_speed": 3,
-        "image_width": 220,
-        "image_width_mobile": 160,
-        "image_height": 320,
-        "image_height_mobile": 240,
-        "show_accent_icons": true,
-        "icon_color": "#e8b313",
-        "background_color": "#ffffff",
-        "text_color": "#0e0300",
-        "link_highlight_color": "#e8b313"
-      }
-    }
-  },
-  "order": [
-    "main",
-    "info_rows_8WCaYK",
-    "product_reviews_h3Q93G",
-    "benefits_HPWDP3",
-    "story_GGTQUk"
-  ]
+    "order": [
+        "main",
+        "info_rows_8WCaYK",
+        "product_reviews_h3Q93G",
+        "benefits_HPWDP3",
+        "story_GGTQUk"
+    ]
 }

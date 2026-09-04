@@ -9,11 +9,12 @@
  */
 {
   "current": {
-    "type_primary_font": "barlow_n4",
+    "favicon": "shopify://shop_images/favicon.png",
     "type_heading_font": "barlow_n6",
-    "type_accent_font": "lora_n4",
     "max_page_width": 80,
     "accent_color": "#e8b313",
+    "type_primary_font": "barlow_n4",
+    "type_accent_font": "lora_n4",
     "sections": {
       "cart-drawer": {
         "type": "cart-drawer",
@@ -40,8 +41,18 @@
     },
     "content_for_index": [],
     "blocks": {
-      "14060646107696862457": {
-        "type": "shopify://apps/judge-me-reviews/blocks/judgeme_core/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+      "6174324309569838175": {
+        "type": "shopify://apps/smile-io/blocks/smile-shopify-app/2fae4e25-1841-4ea2-bc02-bd548478c4f6",
+        "disabled": false,
+        "settings": {}
+      },
+      "7539343560218715217": {
+        "type": "shopify://apps/lucky-orange-heatmaps-replay/blocks/lucky_orange_tracking/019b2899-e426-7dbd-b9e7-ff9f0bb0d0f3",
+        "disabled": false,
+        "settings": {}
+      },
+      "13768625480086291342": {
+        "type": "shopify://apps/forms/blocks/forms/8744a304-fcb1-4347-b211-bb6b4759a76a",
         "disabled": false,
         "settings": {}
       }
