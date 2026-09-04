@@ -6,9 +6,24 @@
 
 {%- assign current_variant = product.selected_or_first_available_variant -%}
 {%- assign has_selling_plans = false -%}
+{%- comment -%}
+  Preselect the frequency named in the section settings, matching either the plan's
+  "Deliver every" value or its name. Falls back to the first plan if nothing matches.
+{%- endcomment -%}
+{%- assign preferred_interval = section.settings.default_plan_interval | downcase | strip -%}
 {%- for group in product.selling_plan_groups -%}
   {%- assign has_selling_plans = true -%}
   {%- assign default_selling_plan = group.selling_plans | first -%}
+  {%- if preferred_interval != blank -%}
+    {%- for plan in group.selling_plans -%}
+      {%- assign plan_interval = plan.options.first.value | default: '' | downcase | strip -%}
+      {%- assign plan_name = plan.name | downcase -%}
+      {%- if plan_interval == preferred_interval or plan_name contains preferred_interval -%}
+        {%- assign default_selling_plan = plan -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
   {%- break -%}
 {%- endfor -%}
 
@@ -158,8 +173,9 @@
           {%- comment -%} Subscribe & save (default when plans exist) {%- endcomment -%}
           {%- if has_selling_plans -%}
             {%- for group in product.selling_plan_groups -%}
-              {%- assign first_plan = group.selling_plans | first -%}
-              {%- assign discount_alloc = first_plan.price_adjustments | first -%}
+              {%- comment -%} Resolved once at the top of the section {%- endcomment -%}
+              {%- assign default_plan = default_selling_plan -%}
+              {%- assign discount_alloc = default_plan.price_adjustments | first -%}
               {%- assign discount_pct = 0 -%}
               {%- if discount_alloc.value_type == 'percentage' -%}
                 {%- assign discount_pct = discount_alloc.value | round -%}
@@ -170,7 +186,7 @@
               {%- endcomment -%}
               {%- assign sub_price = nil -%}
               {%- for alloc in current_variant.selling_plan_allocations -%}
-                {%- if alloc.selling_plan.id == first_plan.id -%}
+                {%- if alloc.selling_plan.id == default_plan.id -%}
                   {%- assign sub_price = alloc.price -%}
                   {%- break -%}
                 {%- endif -%}
@@ -190,7 +206,7 @@
                 selling_plan has no delivery_policy in Liquid; the interval lives in
                 the plan's "Deliver every" option value, e.g. "month" or "2 months".
               {%- endcomment -%}
-              {%- assign fp_interval = first_plan.options.first.value | default: 'month' | downcase | strip -%}
+              {%- assign fp_interval = default_plan.options.first.value | default: 'month' | downcase | strip -%}
               {%- assign fp_parts = fp_interval | split: ' ' -%}
               {%- if fp_parts.size > 1 -%}
                 {%- assign fp_count = fp_parts.first | plus: 0 -%}
@@ -203,20 +219,27 @@
               <div
                 class="product__option product__option--subscribe product__option--active"
                 data-purchase-option="subscribe"
-                data-selling-plan-id="{{ first_plan.id }}"
+                data-selling-plan-id="{{ default_plan.id }}"
                 data-discount-pct="{{ discount_pct }}"
                 data-interval-count="{{ fp_count }}"
                 data-interval-unit="{{ fp_unit }}"
-                role="button"
-                tabindex="0"
               >
                 <div class="product__option-header">
                   <div class="product__option-label">
                     <span class="product__option-title">{{ 'sections.product.club_title' | t }}</span>
                     {%- if sub_servings > 0 -%}
                       {%- assign sub_price_per_serving_money = sub_price_per_serving | money -%}
-                      <span class="product__option-price" data-sub-price>
-                        {{- 'sections.product.per_serving' | t: price: sub_price_per_serving_money -}}
+                      <span class="product__option-price-row">
+                        <span class="product__option-price" data-sub-price>
+                          {{- 'sections.product.per_serving' | t: price: sub_price_per_serving_money -}}
+                        </span>
+                        {%- comment -%} One-time rate for comparison, hidden when there's no saving {%- endcomment -%}
+                        {%- assign onetime_per_serving = current_variant.price | times: 1.0 | divided_by: sub_servings | round -%}
+                        <span
+                          class="product__option-compare"
+                          data-sub-compare
+                          {% if onetime_per_serving <= sub_price_per_serving %}hidden{% endif %}
+                        >(<s>{{ onetime_per_serving | money }}</s>)</span>
                       </span>
                     {%- endif -%}
                   </div>
@@ -242,63 +265,68 @@
                     <ul class="product__club-perks">{{ club_perks }}</ul>
                   {%- endif -%}
 
-                  {%- comment -%} Inline delivery row {%- endcomment -%}
-                  <div class="product__delivery-row">
-                    <span class="product__delivery-label">{{ 'sections.product.delivered_every' | t }}</span>
-                    {%- if group.selling_plans.size > 1 -%}
-                      <div class="product__plan-select-wrap">
-                        <select class="product__plan-select" data-plan-select>
-                          {%- for plan in group.selling_plans -%}
-                            {%- assign p_interval = plan.options.first.value | default: 'month' | downcase | strip -%}
-                            {%- assign p_parts = p_interval | split: ' ' -%}
-                            {%- if p_parts.size > 1 -%}
-                              {%- assign p_count = p_parts.first | plus: 0 -%}
-                              {%- assign p_unit = p_parts.last -%}
-                            {%- else -%}
-                              {%- assign p_count = 1 -%}
-                              {%- assign p_unit = p_interval -%}
-                            {%- endif -%}
-                            {%- assign p_unit = p_unit | replace: 'months', 'month' | replace: 'weeks', 'week' | replace: 'days', 'day' | replace: 'years', 'year' -%}
-                            <option
+                  {%- comment -%} Delivery frequency {%- endcomment -%}
+                  {%- if group.selling_plans.size > 1 -%}
+                    <fieldset class="product__plan-group">
+                      <legend class="product__plan-legend">{{ 'sections.product.how_often' | t }}</legend>
+                      <div class="product__plan-choices">
+                        {%- for plan in group.selling_plans -%}
+                          {%- assign p_interval = plan.options.first.value | default: 'month' | downcase | strip -%}
+                          {%- assign p_parts = p_interval | split: ' ' -%}
+                          {%- if p_parts.size > 1 -%}
+                            {%- assign p_count = p_parts.first | plus: 0 -%}
+                            {%- assign p_unit = p_parts.last -%}
+                          {%- else -%}
+                            {%- assign p_count = 1 -%}
+                            {%- assign p_unit = p_interval -%}
+                          {%- endif -%}
+                          {%- assign p_unit = p_unit | replace: 'months', 'month' | replace: 'weeks', 'week' | replace: 'days', 'day' | replace: 'years', 'year' -%}
+                          <label class="product__plan-choice">
+                            <input
+                              type="radio"
+                              class="product__plan-radio"
+                              name="plan-choice-{{ section.id }}"
                               value="{{ plan.id }}"
+                              data-plan-radio
                               data-interval-count="{{ p_count }}"
                               data-interval-unit="{{ p_unit }}"
-                              {% if plan == first_plan %}selected{% endif %}
+                              {% if plan == default_plan %}checked{% endif %}
                             >
+                            <span class="product__plan-choice-label">
                               {{- plan.name -}}
-                            </option>
-                          {%- endfor -%}
-                        </select>
+                              <svg class="product__plan-choice-check" width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </span>
+                          </label>
+                        {%- endfor -%}
                       </div>
-                    {%- else -%}
-                      {%- if fp_count == 1 -%}
-                        {%- assign interval_str = fp_unit -%}
-                      {%- else -%}
-                        {%- assign interval_str = fp_count | append: ' ' | append: fp_unit | append: 's' -%}
-                      {%- endif -%}
-                      <span class="product__delivery-interval">{{ interval_str }}</span>
-                    {%- endif -%}
-                    <span class="product__delivery-cancel">{{ 'sections.product.cancel_note' | t }}</span>
-                  </div>
-                  {%- if fp_count == 1 -%}
-                    {%- assign plan_interval_phrase = 'sections.product.interval_per' | t: unit: fp_unit -%}
+                    </fieldset>
                   {%- else -%}
-                    {%- assign plan_interval_phrase = 'sections.product.interval_every' | t: count: fp_count, unit: fp_unit -%}
+                    {%- if fp_count == 1 -%}
+                      {%- assign interval_str = fp_unit -%}
+                    {%- else -%}
+                      {%- assign interval_str = fp_count | append: ' ' | append: fp_unit | append: 's' -%}
+                    {%- endif -%}
+                    <div class="product__delivery-row">
+                      <span class="product__delivery-label">{{ 'sections.product.delivered_every' | t }}</span>
+                      <span class="product__delivery-interval">{{ interval_str }}</span>
+                    </div>
                   {%- endif -%}
+                  <p class="product__delivery-note">{{ 'sections.product.delivery_note' | t }}</p>
                   <button
                     type="submit"
                     class="product__subscribe-btn"
                     data-subscribe-btn
-                    data-label-prefix="{{ 'sections.product.join_club_price' | t: price: '', interval: '' | strip }}"
+                    data-label-prefix="{{ 'sections.product.join_club_price' | t: price: '' | strip }}"
                     {% unless current_variant.available %}disabled{% endunless %}
                   >
                     {%- if current_variant.available -%}
                       {%- assign sub_price_money = sub_price | money -%}
-                      {{- 'sections.product.join_club_price' | t: price: sub_price_money, interval: plan_interval_phrase | strip -}}
+                      {{- 'sections.product.join_club_price' | t: price: sub_price_money | strip -}}
                     {%- else -%}
                       {{- 'sections.product.sold_out' | t -}}
                     {%- endif -%}
                   </button>
+                  <p class="product__club-note">{{ 'sections.product.club_note' | t }}</p>
                 </div>
               </div>
               {%- break -%}
@@ -309,48 +337,63 @@
           <div
             class="product__option product__option--onetime{% unless has_selling_plans %} product__option--active{% endunless %}"
             data-purchase-option="onetime"
-            role="button"
-            tabindex="0"
           >
             <div class="product__option-header">
-              <div class="product__option-header-top">
-                <div class="product__option-label">
-                  <span class="product__option-title">{{ 'sections.product.one_time' | t }}</span>
-                  <span class="product__option-price" data-onetime-price>
-                    {%- assign servings = current_variant.metafields.custom.servings | default: 0 -%}
-                    {%- if servings > 0 -%}
-                      {%- assign price_per_serving = current_variant.price | times: 1.0 | divided_by: servings | round -%}
-                      {%- assign price_per_serving_money = price_per_serving | money -%}
-                      {{- 'sections.product.per_serving' | t: price: price_per_serving_money -}}
-                    {%- endif -%}
-                  </span>
-                </div>
-              </div>
-              <div class="product__option-actions">
-                <div class="product__qty" data-qty-widget>
-                  <button type="button" class="product__qty-btn" data-qty-dec aria-label="{{ 'sections.product.qty_decrease' | t }}">
-                    <svg width="12" height="2" viewBox="0 0 12 2" fill="none" aria-hidden="true"><path d="M1 1h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                  </button>
-                  <span class="product__qty-value" data-qty-display>1</span>
-                  <input type="hidden" name="quantity" value="1" data-qty-input>
-                  <button type="button" class="product__qty-btn" data-qty-inc aria-label="{{ 'sections.product.qty_increase' | t }}">
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                  </button>
-                </div>
-                <button
-                  type="submit"
-                  class="product__add-btn"
-                  data-add-btn
-                  {% unless current_variant.available %}disabled{% endunless %}
-                >
-                  {%- if current_variant.available -%}
-                    {%- assign add_price_money = current_variant.price | money -%}
-                    {{- 'sections.product.add_to_cart_price' | t: price: add_price_money -}}
-                  {%- else -%}
-                    {{- 'sections.product.sold_out' | t -}}
+              <div class="product__option-label">
+                <span class="product__option-title">{{ 'sections.product.one_time' | t }}</span>
+                <span class="product__option-price" data-onetime-price>
+                  {%- assign servings = current_variant.metafields.custom.servings | default: 0 -%}
+                  {%- if servings > 0 -%}
+                    {%- assign price_per_serving = current_variant.price | times: 1.0 | divided_by: servings | round -%}
+                    {%- assign price_per_serving_money = price_per_serving | money -%}
+                    {{- 'sections.product.per_serving' | t: price: price_per_serving_money -}}
                   {%- endif -%}
+                </span>
+              </div>
+              <div class="product__qty" data-qty-widget>
+                <button type="button" class="product__qty-btn" data-qty-dec aria-label="{{ 'sections.product.qty_decrease' | t }}">
+                  <svg width="12" height="2" viewBox="0 0 12 2" fill="none" aria-hidden="true"><path d="M1 1h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </button>
+                <span class="product__qty-value" data-qty-display>1</span>
+                <input type="hidden" name="quantity" value="1" data-qty-input>
+                <button type="button" class="product__qty-btn" data-qty-inc aria-label="{{ 'sections.product.qty_increase' | t }}">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
                 </button>
               </div>
+            </div>
+            <div class="product__option-body">
+              {%- comment -%}
+                Best-scoring 5-star review for this product, pulled client-side from
+                the same Reviews.io store the rating snippet and carousel use.
+                Reuses the snippet's SKU list, so reviews of any linked products
+                count too. Populated by JS; stays hidden if nothing comes back.
+              {%- endcomment -%}
+              {%- if section.settings.show_buybox_review -%}
+                <div
+                  class="product__review"
+                  data-buybox-review
+                  data-review-store="honestlymanuka.com"
+                  data-review-sku="{{ ruk_snippet_sku | escape }}"
+                  data-review-ideal-length="{{ section.settings.buybox_review_ideal_length }}"
+                  data-review-count="{{ section.settings.buybox_review_count }}"
+                  data-review-verified="{{ 'sections.product.review_verified' | t | escape }}"
+                  data-review-dot-label="{{ 'sections.product.review_show' | t: n: '[n]' | escape }}"
+                  hidden
+                ></div>
+              {%- endif -%}
+              <button
+                type="submit"
+                class="product__add-btn"
+                data-add-btn
+                {% unless current_variant.available %}disabled{% endunless %}
+              >
+                {%- if current_variant.available -%}
+                  {%- assign add_price_money = current_variant.price | money -%}
+                  {{- 'sections.product.add_to_cart_price' | t: price: add_price_money -}}
+                {%- else -%}
+                  {{- 'sections.product.sold_out' | t -}}
+                {%- endif -%}
+              </button>
             </div>
           </div>
 
@@ -407,7 +450,19 @@
     flex: 1 1 auto;
     overflow: hidden;
     min-height: 0;
+    /* Vertical panning stays with the browser; horizontal gestures come to us as pointer events */
+    touch-action: pan-y;
   }
+
+  /* Only added by JS when there's more than one image to drag between */
+  .product__carousel--draggable {
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .product__carousel--dragging { cursor: grabbing; }
+  .product__carousel--dragging .product__carousel-track { transition: none; }
 
   .product__carousel-track {
     display: flex;
@@ -418,14 +473,24 @@
   .product__carousel-slide {
     flex: 0 0 100%;
     position: relative;
-    height: 100%;
+    /* No height here on purpose. The track has no definite height on desktop,
+       so `height: 100%` would resolve to auto and leave the slide hugging its
+       own image — which is what made a 4:3 shot sit at the top of a box the
+       square images had sized. Left auto, the slide stretches to the track and
+       centres the image in it. */
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .product__carousel-img {
     display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    /* Intrinsic height, so nothing is cropped and the rule above does the
+       vertical placing. Mobile overrides this — see the media query, where the
+       carousel is a fixed square and the image fills it. */
+    height: auto;
+    -webkit-user-drag: none;
   }
 
   .product__carousel-btn {
@@ -726,7 +791,6 @@
     padding: 1rem 1.25rem;
     transition: border-color 0.15s, background 0.15s;
     background: #F7F3ED;
-    user-select: none;
   }
 
   .product__option--active {
@@ -737,13 +801,6 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-  }
-
-  .product__option-header-top {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    flex: 1;
   }
 
   .product__option-label {
@@ -765,6 +822,25 @@
     color: #666;
   }
 
+  /* Club rate and the one-time rate sit on one line */
+  .product__option-price-row {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.35em;
+  }
+
+  /* One-time rate shown alongside the club rate */
+  .product__option-compare {
+    font-size: 0.8125rem;
+    color: #666;
+    opacity: 0.75;
+  }
+
+  .product__option-compare[hidden] {
+    display: none;
+  }
+
   .product__option-badge {
     display: inline-flex;
     align-items: center;
@@ -778,17 +854,6 @@
     flex-shrink: 0;
   }
 
-  /* One-time option: qty + add-to-cart inline */
-  .product__option-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-shrink: 0;
-    margin-top: 0;
-  }
-
-  /* Actions always visible */
-
   .product__qty {
     display: flex;
     align-items: center;
@@ -797,6 +862,7 @@
     border: 1.5px solid #e0dbd3;
     border-radius: 9999px;
     padding: 0.4rem 0.75rem;
+    flex-shrink: 0;
   }
 
   .product__qty-btn {
@@ -819,25 +885,27 @@
     color: #0E0300;
   }
 
+  /* Matches .product__subscribe-btn so both cards read the same */
   .product__add-btn {
-    flex: 1;
-    padding: 0.65rem 1.25rem;
+    display: block;
+    width: 100%;
+    padding: 0.9rem 2rem;
     background: #E8B313;
     color: #0E0300;
     border: none;
     border-radius: 9999px;
     font-family: inherit;
-    font-size: 0.9375rem;
+    font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    white-space: nowrap;
     transition: filter 0.15s;
+    text-align: center;
   }
 
   .product__add-btn:hover { filter: brightness(0.93); }
   .product__add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  /* Subscribe option body */
+  /* Body of either purchase card: content stacked above the submit button */
   .product__option-body {
     margin-top: 0.75rem;
     display: flex;
@@ -845,7 +913,88 @@
     gap: 0.625rem;
   }
 
-  /* Subscribe body always visible */
+  /* ── Buy-box review quote ─────────────────────────── */
+  .product__review {
+    padding: 0.125rem 0 0 0.875rem;
+    border-left: 3px solid var(--color-accent);
+  }
+
+  .product__review[hidden] { display: none; }
+
+  /* Quotes and attributions each share one grid cell, so the block is as tall as
+     the longest of them and rotating never reflows the Add to cart button. */
+  .product__review-slides,
+  .product__review-authors {
+    display: grid;
+    min-width: 0;
+  }
+
+  .product__review-slide,
+  .product__review-author {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s ease;
+  }
+
+  .product__review-slide--active,
+  .product__review-author--active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .product__review-slide {
+    margin: 0;
+  }
+
+  .product__review-text {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--product-text-color, #3a3a3a);
+  }
+
+  /* Attribution and dots stay on one line, whatever the quote's height */
+  .product__review-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.4rem;
+  }
+
+  .product__review-author {
+    font-size: 0.6875rem;
+    font-style: normal;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: #888;
+  }
+
+  .product__review-dots {
+    display: flex;
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .product__review-dot {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #d9d2c6;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .product__review-dot--active { background: var(--color-accent); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .product__review-slide,
+    .product__review-author { transition: none; }
+  }
 
   /* Club perks list */
   .product__club-perks {
@@ -879,8 +1028,7 @@
     flex-wrap: wrap;
   }
 
-  .product__delivery-label,
-  .product__delivery-cancel {
+  .product__delivery-label {
     font-size: 0.875rem;
     color: #666;
     white-space: nowrap;
@@ -911,38 +1059,96 @@
   .product__subscribe-btn:hover { filter: brightness(0.93); }
   .product__subscribe-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  .product__plan-select-wrap {
-    position: relative;
+  .product__delivery-note {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--product-text-color, #3a3a3a);
   }
 
-  .product__plan-select-wrap::after {
-    content: '';
+  .product__club-note {
+    margin: 0;
+    text-align: center;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--product-text-color, #3a3a3a);
+  }
+
+  /* ── Delivery frequency (radio pills) ─────────────── */
+  .product__plan-group {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .product__plan-legend {
+    padding: 0;
+    margin-bottom: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--product-text-color, #3a3a3a);
+  }
+
+  .product__plan-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .product__plan-choice {
+    display: inline-flex;
+  }
+
+  /* Visually hidden, but still focusable and announced */
+  .product__plan-radio {
     position: absolute;
-    right: 0.875rem;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 0;
-    height: 0;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-top: 5px solid #0E0300;
-    pointer-events: none;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
-  .product__plan-select {
-    appearance: none;
+  .product__plan-choice-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
     background: #fff;
     border: 1.5px solid #e0dbd3;
     border-radius: 9999px;
-    padding: 0.4rem 2rem 0.4rem 0.75rem;
-    font-family: inherit;
+    padding: 0.4rem 0.875rem;
     font-size: 0.875rem;
     font-weight: 500;
-    cursor: pointer;
     color: #0E0300;
-    width: auto;
-    min-width: 5rem;
-    max-width: 14rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .product__plan-choice-label:hover {
+    border-color: #c9c2b6;
+  }
+
+  .product__plan-choice-check {
+    display: none;
+    flex-shrink: 0;
+  }
+
+  .product__plan-radio:checked + .product__plan-choice-label {
+    border-color: #0E0300;
+    font-weight: 600;
+  }
+
+  .product__plan-radio:checked + .product__plan-choice-label .product__plan-choice-check {
+    display: block;
+  }
+
+  .product__plan-radio:focus-visible + .product__plan-choice-label {
+    outline: 2px solid #0E0300;
+    outline-offset: 2px;
   }
 
   /* Hide Seal's injected widget */
@@ -979,10 +1185,17 @@
 
     .product__carousel {
       border-radius: 0;
-      aspect-ratio: 3 / 4;
+      aspect-ratio: 4 / 4;
       flex: none;
       width: 100%;
       max-width: 100%;
+    }
+
+    /* Definite height here, so fill the square and crop as before rather than
+       leaving bands above and below a non-square image. */
+    .product__carousel-img {
+      height: 100%;
+      object-fit: cover;
     }
 
     .product__thumbs {
@@ -1002,18 +1215,6 @@
       font-size: 2.25rem;
     }
 
-    .product__option--onetime .product__option-header {
-      flex-direction: column;
-      align-items: stretch;
-    }
-
-    .product__option-actions {
-      flex-wrap: wrap;
-    }
-
-    .product__add-btn {
-      min-width: 0;
-    }
   }
 
 {% endstylesheet %}
@@ -1049,6 +1250,93 @@
       thumbBtns.forEach(function (btn) {
         btn.addEventListener('click', function () { goTo(parseInt(btn.dataset.thumb)); });
       });
+
+      // Slide offsets are pixel-based, so a resize/orientation change desyncs them
+      window.addEventListener('resize', function () {
+        track.style.transition = 'none';
+        goTo(current);
+        void track.offsetHeight;
+        track.style.transition = '';
+      });
+
+      // ── Drag / swipe ────────────────────────────────
+      if (slides.length > 1) {
+        carousel.classList.add('product__carousel--draggable');
+
+        let pointerId = null;
+        let startX = 0;
+        let startY = 0;
+        let deltaX = 0;
+        let locked = false;       // committed to a horizontal drag
+        let suppressClick = false;
+
+        function endDrag(dx) {
+          if (pointerId === null) return;
+          if (carousel.hasPointerCapture(pointerId)) carousel.releasePointerCapture(pointerId);
+          pointerId = null;
+          carousel.classList.remove('product__carousel--dragging');
+
+          const threshold = Math.min(80, carousel.offsetWidth * 0.15);
+          if (locked && Math.abs(dx) > threshold) {
+            goTo(dx < 0 ? current + 1 : current - 1);
+          } else {
+            goTo(current);
+          }
+
+          suppressClick = locked;
+          locked = false;
+        }
+
+        carousel.addEventListener('pointerdown', function (e) {
+          if (pointerId !== null) return;                       // ignore a second finger
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (e.target.closest('[data-carousel-prev], [data-carousel-next]')) return;
+
+          pointerId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          deltaX = 0;
+          locked = false;
+          suppressClick = false;
+          carousel.classList.add('product__carousel--dragging');
+        });
+
+        carousel.addEventListener('pointermove', function (e) {
+          if (e.pointerId !== pointerId) return;
+
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+
+          if (!locked) {
+            if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;   // below the slop threshold
+            if (Math.abs(dy) > Math.abs(dx)) { endDrag(0); return; }  // it's a vertical scroll
+            locked = true;
+            carousel.setPointerCapture(pointerId);
+          }
+
+          // Rubber-band when dragging past the first or last slide
+          const atEdge = (current === 0 && dx > 0) || (current === slides.length - 1 && dx < 0);
+          deltaX = atEdge ? dx * 0.3 : dx;
+          track.style.transform = 'translateX(' + (deltaX - current * carousel.offsetWidth) + 'px)';
+        });
+
+        window.addEventListener('pointerup', function (e) {
+          if (e.pointerId === pointerId) endDrag(deltaX);
+        });
+
+        window.addEventListener('pointercancel', function (e) {
+          if (e.pointerId === pointerId) endDrag(0);
+        });
+
+        // Stop the native image ghost-drag, and swallow the click that ends a drag
+        carousel.addEventListener('dragstart', function (e) { e.preventDefault(); });
+        carousel.addEventListener('click', function (e) {
+          if (!suppressClick) return;
+          suppressClick = false;
+          e.preventDefault();
+          e.stopPropagation();
+        }, true);
+      }
     }
 
     // ── Variant picker ────────────────────────────────
@@ -1056,9 +1344,10 @@
     const sellingPlanInput = root.querySelector('[data-selling-plan]');
     const addBtn = root.querySelector('[data-add-btn]');
     const subscribeBtn = root.querySelector('[data-subscribe-btn]');
-    const subscribeLabelPrefix = (subscribeBtn && subscribeBtn.dataset.labelPrefix) || 'Join the club –';
+    const subscribeLabelPrefix = (subscribeBtn && subscribeBtn.dataset.labelPrefix) || 'Join the club for';
     const onetimePriceEl = root.querySelector('[data-onetime-price]');
     const subPriceEl = root.querySelector('[data-sub-price]');
+    const subCompareEl = root.querySelector('[data-sub-compare]');
 
     const variantBtns = root.querySelectorAll('[data-variant-id][data-variant-price]');
     variantBtns.forEach(function (btn) {
@@ -1108,7 +1397,7 @@
           const pct = parseInt(subOption.dataset.discountPct) || 0;
           const discountAmount = Math.round(price * pct / 100);
           const subPrice = price - discountAmount;
-          subscribeBtn.textContent = subscribeLabelPrefix + ' ' + formatMoney(subPrice) + ' ' + currentIntervalSuffix();
+          subscribeBtn.textContent = subscribeLabelPrefix + ' ' + formatMoney(subPrice);
         }
 
         if (subPriceEl) {
@@ -1119,65 +1408,50 @@
             const subPrice = price - discountAmount;
             const subPerServing = Math.round(subPrice / servings);
             subPriceEl.textContent = formatMoney(subPerServing) + ' per serving';
-          } else if (subPriceEl) {
+
+            if (subCompareEl) {
+              const onetimePerServing = Math.round(price / servings);
+              if (onetimePerServing > subPerServing) {
+                subCompareEl.innerHTML = '(<s>' + formatMoney(onetimePerServing) + '</s>)';
+                subCompareEl.hidden = false;
+              } else {
+                subCompareEl.hidden = true;
+              }
+            }
+          } else {
             subPriceEl.textContent = '';
+            if (subCompareEl) subCompareEl.hidden = true;
           }
         }
       });
     });
 
     // ── Purchase option toggle ────────────────────────
+    // Driven by each card's own submit button, not the card itself, so the copy
+    // inside the cards stays selectable.
     const options = root.querySelectorAll('[data-purchase-option]');
-    options.forEach(function (opt) {
-      opt.addEventListener('click', function () {
-        options.forEach(function (o) { o.classList.remove('product__option--active'); });
-        opt.classList.add('product__option--active');
-
-        const type = opt.dataset.purchaseOption;
-        if (type === 'subscribe') {
-          const planSelectEl = root.querySelector('[data-plan-select]');
-          const planId = planSelectEl ? planSelectEl.value : (opt.dataset.sellingPlanId || '');
-          if (sellingPlanInput) sellingPlanInput.value = planId;
-        } else {
-          if (sellingPlanInput) sellingPlanInput.value = '';
-        }
+    function activateOption(type, planId) {
+      options.forEach(function (o) {
+        o.classList.toggle('product__option--active', o.dataset.purchaseOption === type);
       });
+      if (sellingPlanInput) sellingPlanInput.value = planId || '';
+    }
 
-      opt.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); opt.click(); }
+    // ── Delivery frequency (multiple intervals) ──────
+    const planRadios = root.querySelectorAll('[data-plan-radio]');
+
+    function selectedPlanId() {
+      const checked = root.querySelector('[data-plan-radio]:checked');
+      if (checked) return checked.value;
+      const subOpt = root.querySelector('[data-purchase-option="subscribe"]');
+      return subOpt ? subOpt.dataset.sellingPlanId || '' : '';
+    }
+
+    planRadios.forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        if (sellingPlanInput) sellingPlanInput.value = radio.value;
       });
     });
-
-    // ── Interval suffix helper ────────────────────────
-    function currentIntervalSuffix() {
-      var count, unit;
-      if (planSelect) {
-        var opt = planSelect.options[planSelect.selectedIndex];
-        count = parseInt(opt && opt.dataset.intervalCount) || 1;
-        unit = (opt && opt.dataset.intervalUnit) || 'month';
-      } else {
-        var subOpt = root.querySelector('[data-purchase-option="subscribe"]');
-        count = parseInt(subOpt && subOpt.dataset.intervalCount) || 1;
-        unit = (subOpt && subOpt.dataset.intervalUnit) || 'month';
-      }
-      if (count === 1) return 'per ' + unit;
-      return 'every ' + count + ' ' + unit + 's';
-    }
-
-    // ── Plan select (multiple intervals) ─────────────
-    const planSelect = root.querySelector('[data-plan-select]');
-    if (planSelect && sellingPlanInput) {
-      planSelect.addEventListener('change', function () {
-        sellingPlanInput.value = planSelect.value;
-        if (subscribeBtn && !subscribeBtn.disabled) {
-          var text = subscribeBtn.textContent;
-          var priceMatch = text.match(/[\u00a3$\u20ac][\d,.]+/);
-          if (priceMatch) {
-            subscribeBtn.textContent = subscribeLabelPrefix + ' ' + priceMatch[0] + ' ' + currentIntervalSuffix();
-          }
-        }
-      });
-    }
 
     // ── Quantity widget ───────────────────────────────
     const qtyInput = root.querySelector('[data-qty-input]');
@@ -1195,6 +1469,229 @@
     if (decBtn) decBtn.addEventListener('click', function () { updateQty(-1); });
     if (incBtn) incBtn.addEventListener('click', function () { updateQty(1); });
 
+    // ── Buy-box review quote ──────────────────────────
+    // Latest short 5-star reviews for this product, read from the same public
+    // Reviews.io timeline the carousel widget uses (no API key).
+    const reviewBox = root.querySelector('[data-buybox-review]');
+    // Without a SKU list the API answers store-wide, which would show another
+    // product's review here, so skip entirely rather than fall back to that.
+    const reviewSku = reviewBox ? (reviewBox.dataset.reviewSku || '') : '';
+    if (reviewBox && window.fetch && reviewSku) {
+      // Length is scored against this band; nothing is excluded for being outside it
+      const idealMax = parseInt(reviewBox.dataset.reviewIdealLength) || 180;
+      const idealMin = Math.round(idealMax * 0.45);
+      const ceilingLen = Math.round(idealMax * 1.6);
+      const maxReviews = parseInt(reviewBox.dataset.reviewCount) || 1;
+      const verifiedLabel = reviewBox.dataset.reviewVerified || 'Verified customer';
+      const dotLabel = reviewBox.dataset.reviewDotLabel || 'Show review [n]';
+      // Keyed on everything that decides the result, so a changed query can never
+      // be answered from a stale entry. Bump the version to discard old caches.
+      const cacheKey = 'hm:buybox-reviews:v3:' + reviewSku + ':' + idealMax + ':' + maxReviews;
+      const cacheTtl = 30 * 60 * 1000;
+
+      // Words suggesting the review is about the honey itself…
+      const SPECIFIC = /(flavou?r|tast(e|y|ed|ing)|textur|creamy|smooth|thick|rich|delicious|m[āa]nuka|mgo|spoon|tea|toast|yog?h?urt|quality|immune|energy|throat)/gi;
+      // …and words suggesting it's about the parcel instead
+      const LOGISTICS = /(deliver|packag|postage|shipping|arrived|dispatch)/i;
+
+      // Long reviews lose on score rather than being excluded, so this only bites
+      // when a product has nothing shorter. Cut on a word boundary.
+      function truncate(text) {
+        if (text.length <= ceilingLen) return text;
+        const cut = text.slice(0, ceilingLen);
+        const space = cut.lastIndexOf(' ');
+        return cut.slice(0, space > 0 ? space : ceilingLen).replace(/[\s,;:.!?-]+$/, '') + '…';
+      }
+
+      // Ranks how quotable a review is beside the button. Every term is bounded so
+      // no single signal decides it, and length is a preference, not a filter —
+      // a product whose only reviews are long or terse still gets one.
+      function score(review, recency) {
+        const text = review.text;
+        const len = text.length;
+        let s = 0;
+
+        if (len < idealMin) s += 3 * (len / idealMin);
+        else if (len <= idealMax) s += 3;
+        else s += 3 * Math.max(0, 1 - (len - idealMax) / idealMax);
+
+        // Reads as a finished thought
+        if (/[.!?]$/.test(text)) s += 1;
+        if (/^[A-Z]/.test(text)) s += 0.5;
+
+        // Says something specific rather than just "great product"
+        const specifics = (text.match(SPECIFIC) || []).length;
+        s += Math.min(specifics, 4) * 0.5;
+
+        // A review about the parcel isn't much use next to Add to cart
+        if (!specifics && LOGISTICS.test(text)) s -= 2;
+
+        if (review.named) s += 1;
+        if (review.helpful > 0) s += 0.5;
+
+        // Shouting and mashed punctuation read badly as a pull quote
+        const letters = text.replace(/[^A-Za-z]/g, '');
+        if (letters.length > 8 && letters === letters.toUpperCase()) s -= 2;
+        if (/(!{2,}|\?{2,})/.test(text)) s -= 0.5;
+
+        // Recency breaks ties without overriding quality
+        return s + recency * 0.4;
+      }
+
+      function pickReviews(entries) {
+        const seen = {};
+        const candidates = (entries || [])
+          .map(function (entry) { return entry && entry._source; })
+          .filter(function (src) {
+            if (!src || src.rating !== 5) return false;
+            const body = (src.comments || '').trim();
+            if (!body) return false;
+            const key = body.toLowerCase();
+            if (seen[key]) return false;
+            seen[key] = true;
+            return true;
+          })
+          .map(function (src) {
+            const name = (src.author || '').trim();
+            const named = !!name && !/^anonymous$/i.test(name);
+            return {
+              // Some reviewers wrap their own text in quotes; we add our own.
+              text: (src.comments || '')
+                .replace(/^[\s"“”]+/, '')
+                .replace(/[\s"“”]+$/, ''),
+              named: named,
+              author: named ? name + ', ' + verifiedLabel : verifiedLabel,
+              helpful: parseInt(src.helpful) || 0,
+              date: src.date_created || ''
+            };
+          });
+
+        // Newest scores 1, oldest 0
+        const ordered = candidates.map(function (r) { return r.date; }).sort();
+        candidates.forEach(function (r) {
+          const recency = ordered.length > 1 ? ordered.indexOf(r.date) / (ordered.length - 1) : 1;
+          r.score = score(r, recency);
+        });
+
+        return candidates
+          .sort(function (a, b) { return b.score - a.score || b.date.localeCompare(a.date); })
+          .slice(0, maxReviews)
+          .map(function (r) { return { text: truncate(r.text), author: r.author }; });
+      }
+
+      function render(reviews) {
+        if (!reviews.length) return;
+
+        const slides = document.createElement('div');
+        slides.className = 'product__review-slides';
+        const authors = document.createElement('div');
+        authors.className = 'product__review-authors';
+
+        reviews.forEach(function (review, i) {
+          const slide = document.createElement('blockquote');
+          slide.className = 'product__review-slide' + (i === 0 ? ' product__review-slide--active' : '');
+          if (i !== 0) slide.setAttribute('aria-hidden', 'true');
+          const text = document.createElement('p');
+          text.className = 'product__review-text';
+          text.textContent = '“' + review.text + '”';
+          slide.appendChild(text);
+          slides.appendChild(slide);
+
+          // Attribution sits outside the quote so it stays level with the dots
+          const author = document.createElement('cite');
+          author.className = 'product__review-author' + (i === 0 ? ' product__review-author--active' : '');
+          author.textContent = '— ' + review.author;
+          if (i !== 0) author.setAttribute('aria-hidden', 'true');
+          authors.appendChild(author);
+        });
+
+        const meta = document.createElement('div');
+        meta.className = 'product__review-meta';
+        meta.appendChild(authors);
+        reviewBox.appendChild(slides);
+        reviewBox.appendChild(meta);
+
+        const slideEls = slides.children;
+        const authorEls = authors.children;
+        const dotEls = [];
+        let index = 0;
+        let timer = null;
+
+        function stop() {
+          if (timer) { clearInterval(timer); timer = null; }
+        }
+
+        function show(next) {
+          index = (next + slideEls.length) % slideEls.length;
+          for (let i = 0; i < slideEls.length; i++) {
+            const active = i === index;
+            slideEls[i].classList.toggle('product__review-slide--active', active);
+            authorEls[i].classList.toggle('product__review-author--active', active);
+            [slideEls[i], authorEls[i]].forEach(function (el) {
+              if (active) el.removeAttribute('aria-hidden');
+              else el.setAttribute('aria-hidden', 'true');
+            });
+            if (dotEls[i]) {
+              dotEls[i].classList.toggle('product__review-dot--active', active);
+              dotEls[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+            }
+          }
+        }
+
+        if (reviews.length > 1) {
+          const dots = document.createElement('div');
+          dots.className = 'product__review-dots';
+          reviews.forEach(function (review, i) {
+            const dot = document.createElement('button');
+            // Inside the product form, so it must never act as a submit button
+            dot.type = 'button';
+            dot.className = 'product__review-dot' + (i === 0 ? ' product__review-dot--active' : '');
+            dot.setAttribute('aria-label', dotLabel.replace('[n]', i + 1));
+            dot.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+            dot.addEventListener('click', function () { stop(); show(i); });
+            dots.appendChild(dot);
+            dotEls.push(dot);
+          });
+          meta.appendChild(dots);
+
+          const reduceMotion = window.matchMedia
+            && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (!reduceMotion) {
+            timer = setInterval(function () { show(index + 1); }, 6000);
+            reviewBox.addEventListener('mouseenter', stop);
+            reviewBox.addEventListener('focusin', stop);
+          }
+        }
+
+        reviewBox.hidden = false;
+      }
+
+      // Cached per session so browsing between products doesn't refetch
+      let cached = null;
+      try {
+        const raw = sessionStorage.getItem(cacheKey);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && Date.now() - parsed.t < cacheTtl) cached = parsed.r;
+      } catch (e) {}
+
+      if (cached) {
+        render(cached);
+      } else {
+        const store = reviewBox.dataset.reviewStore;
+        fetch('https://api.reviews.co.uk/timeline/data?store=' + encodeURIComponent(store)
+          + '&sku=' + encodeURIComponent(reviewSku) + '&per_page=50')
+          .then(function (res) { return res.ok ? res.json() : Promise.reject(res.status); })
+          .then(function (data) {
+            const reviews = pickReviews(data && data.timeline);
+            try {
+              sessionStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), r: reviews }));
+            } catch (e) {}
+            render(reviews);
+          })
+          .catch(function () {});
+      }
+    }
+
     // ── Track which submit button was last clicked ────────────────
     // We resolve the selling_plan at submit time rather than relying on
     // the hidden input, so Seal Subscriptions or other scripts can't
@@ -1204,16 +1701,13 @@
     if (addBtn) {
       addBtn.addEventListener('click', function () {
         pendingSellingPlan = null;
+        activateOption('onetime', '');
       });
     }
     if (subscribeBtn) {
-      subscribeBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var subOpt = root.querySelector('[data-purchase-option="subscribe"]');
-        var planSelectEl = root.querySelector('[data-plan-select]');
-        pendingSellingPlan = planSelectEl
-          ? planSelectEl.value
-          : (subOpt ? subOpt.dataset.sellingPlanId || '' : '');
+      subscribeBtn.addEventListener('click', function () {
+        pendingSellingPlan = selectedPlanId();
+        activateOption('subscribe', pendingSellingPlan);
       });
     }
 
@@ -1245,6 +1739,10 @@
           } else {
             formData.delete('selling_plan');
           }
+          // The frequency radios are a UI control, not a line item property
+          Array.from(formData.keys()).forEach(function (key) {
+            if (key.indexOf('plan-choice-') === 0) formData.delete(key);
+          });
           var res = await fetch('/cart/add.js', {
             method: 'POST',
             headers: { 'X-Requested-With': 'XMLHttpRequest' },
@@ -1285,7 +1783,46 @@
     },
     {
       "type": "header",
+      "content": "Review above Add to cart"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_buybox_review",
+      "label": "Show a customer review",
+      "info": "Picks the most quotable 5-star review of this product from Reviews.io, scoring length, specificity and recency. Hidden only if the product has no 5-star reviews at all.",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "buybox_review_ideal_length",
+      "label": "Preferred review length",
+      "info": "Reviews near this length score best. Shorter or longer ones can still win if nothing better fits, so every product still gets a review.",
+      "unit": "ch",
+      "min": 60,
+      "max": 300,
+      "step": 10,
+      "default": 200
+    },
+    {
+      "type": "range",
+      "id": "buybox_review_count",
+      "label": "Reviews to show",
+      "info": "More than one rotates through them with dots.",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "header",
       "content": "The Honestly Club"
+    },
+    {
+      "type": "text",
+      "id": "default_plan_interval",
+      "label": "Default delivery frequency",
+      "info": "Preselects the matching frequency, e.g. \"6 weeks\". Matched against the plan's delivery interval or its name; falls back to the first plan if nothing matches.",
+      "default": "6 weeks"
     },
     {
       "type": "paragraph",
@@ -1307,7 +1844,7 @@
       "type": "text",
       "id": "club_perk_3",
       "label": "Perk 3",
-      "default": "Free gifts at least once a year"
+      "default": "A free gift once a year"
     },
     {
       "type": "text",
