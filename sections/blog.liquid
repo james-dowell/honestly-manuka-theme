@@ -150,11 +150,7 @@
         {%- endfor -%}
       </ul>
 
-      {%- if paginate.pages > 1 -%}
-        <div class="blog-page__pagination">
-          {{ paginate | default_pagination }}
-        </div>
-      {%- endif -%}
+      {% render 'pagination', paginate: paginate %}
     {% endpaginate %}
 
   </div>
@@ -426,13 +422,7 @@
 
   .blog-page__card-title-link:hover { text-decoration: underline; }
 
-  /* ── Pagination ────────────────────────────────── */
-
-  .blog-page__pagination {
-    margin-top: 3rem;
-    display: flex;
-    justify-content: center;
-  }
+  /* Pagination is styled by snippets/pagination.liquid */
 {% endstylesheet %}
 
 {% javascript %}

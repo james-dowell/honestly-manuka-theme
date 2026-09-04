@@ -170,7 +170,7 @@
             <p class="article-comment__body">{{ comment.content }}</p>
           </div>
         {% endfor %}
-        {{ paginate | default_pagination: anchor: 'comments' }}
+        {% render 'pagination', paginate: paginate, anchor: '#comments' %}
       {% endpaginate %}
     </div>
 
@@ -234,6 +234,7 @@
   }
 
   .article-meta__tag {
+    font-family: var(--font-heading--family);
     font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -332,13 +333,6 @@
     color: var(--color-foreground);
   }
 
-  /* Reinforce link color — inline styles from pasted content can override inheritance */
-  .article-body a,
-  .article-body a:link,
-  .article-body a:visited {
-    color: var(--color-accent);
-  }
-
   .article-body > * + * {
     margin-block-start: 1.25em;
   }
@@ -376,15 +370,6 @@
   }
 
   .article-body p { margin: 0.75em 0; }
-
-  .article-body a {
-    color: var(--color-accent);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 2px;
-  }
-
-  .article-body a:hover { color: var(--color-foreground); }
 
   .article-body strong,
   .article-body b { font-weight: 700; }

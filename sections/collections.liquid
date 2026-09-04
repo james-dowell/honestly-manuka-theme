@@ -89,23 +89,7 @@
         {%- endfor -%}
       </ul>
 
-      {%- if paginate.pages > 1 -%}
-        <nav class="collections-page__pagination" aria-label="Pagination">
-          {%- if paginate.previous -%}
-            <a href="{{ paginate.previous.url }}" class="collections-page__page-link">
-              &larr; {{ 'general.pagination.previous' | t }}
-            </a>
-          {%- endif -%}
-          <span class="collections-page__page-count">
-            {{ paginate.current_page }} / {{ paginate.pages }}
-          </span>
-          {%- if paginate.next -%}
-            <a href="{{ paginate.next.url }}" class="collections-page__page-link">
-              {{ 'general.pagination.next' | t }} &rarr;
-            </a>
-          {%- endif -%}
-        </nav>
-      {%- endif -%}
+      {% render 'pagination', paginate: paginate %}
     {%- endpaginate -%}
 
   </div>
@@ -158,31 +142,7 @@
     font-weight: 400;
   }
 
-  .collections-page__pagination {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 2rem;
-    margin-top: 2.5rem;
-  }
-
-  .collections-page__page-link {
-    font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    color: var(--cg-color);
-    text-decoration: none;
-  }
-
-  .collections-page__page-link:hover {
-    text-decoration: underline;
-  }
-
-  .collections-page__page-count {
-    font-size: 0.875rem;
-    color: var(--cg-color);
-    opacity: 0.6;
-  }
+  /* Pagination is styled by snippets/pagination.liquid */
 {% endstylesheet %}
 
 {% schema %}

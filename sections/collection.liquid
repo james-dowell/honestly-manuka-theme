@@ -61,7 +61,11 @@
                       {% unless variant.available %}disabled{% endunless %}
                     >
                       {%- if variant.available -%}
-                        Buy {{ variant.title }} &ndash; {{ variant_price -}}
+                        {%- if variant.title == 'Default Title' -%}
+                          Buy &ndash; {{ variant_price -}}
+                        {%- else -%}
+                          Buy {{ variant.title }} &ndash; {{ variant_price -}}
+                        {%- endif -%}
                         {%- if has_discount -%}<s class="collection-grid__btn-compare">{{ compare_price_money }}</s>{%- endif -%}
                       {%- else -%}
                         Sold out &ndash; {{ variant_price -}}
@@ -75,9 +79,7 @@
         {% endfor %}
       </ul>
 
-      <div class="collection-page__pagination">
-        {{ paginate | default_pagination }}
-      </div>
+      {% render 'pagination', paginate: paginate %}
     {% endpaginate %}
   </div>
 </div>
@@ -99,6 +101,10 @@
     }
   }
 
+  .collection-page {
+    padding-bottom: 3rem;
+  }
+
   .collection-page__inner {
     max-width: var(--page-width);
     margin: 0 auto;
@@ -112,10 +118,6 @@
     list-style: none;
     margin: 0;
     padding: 0;
-  }
-
-  .collection-page__pagination {
-    margin-top: 2rem;
   }
 
   .collection-grid__image-link {
@@ -224,10 +226,6 @@
     .collection-page__grid {
       grid-template-columns: 1fr;
       gap: 2.4rem;
-    }
-
-    .collection-page__pagination {
-      margin-top: 2rem;
     }
   }
 {% endstylesheet %}
