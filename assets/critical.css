@@ -79,6 +79,49 @@ body {
     line-height: 1.3;
 }
 
+/**
+ * Prose links — a highlighted phrase rather than a coloured underline.
+ *
+ * Scoped to body copy containers (rich text fields, article and page content)
+ * so navigation, buttons and card links keep their own treatment. Sections can
+ * override --color-link-highlight to use their own accent.
+ */
+.rte a,
+.rte a:link,
+.rte a:visited,
+.article-body a,
+.article-body a:link,
+.article-body a:visited,
+.page-body a,
+.page-body a:link,
+.page-body a:visited {
+    color: inherit;
+    text-decoration: none;
+    background-image: linear-gradient(
+        var(--color-link-highlight, var(--color-accent)),
+        var(--color-link-highlight, var(--color-accent))
+    );
+    background-repeat: no-repeat;
+    background-size: 100% 0.15em;
+    background-position: 0 100%;
+    padding-bottom: 0.05em;
+    transition: background-size 0.2s ease;
+}
+
+.rte a:hover,
+.article-body a:hover,
+.page-body a:hover {
+    background-size: 100% 100%;
+}
+
+/* Keep the focus ring legible against the highlight */
+.rte a:focus-visible,
+.article-body a:focus-visible,
+.page-body a:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+}
+
 /** Section layout utilities */
 
 /**

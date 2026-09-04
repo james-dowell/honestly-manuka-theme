@@ -192,6 +192,7 @@
 
   .newsletter-popup__badge {
     display: inline-block;
+    font-family: var(--font-heading--family);
     background-color: var(--color-accent);
     color: #0E0300;
     font-size: 0.6875rem;
@@ -286,7 +287,7 @@
   }
 
   .newsletter-popup__code-value {
-    font-family: monospace;
+    font-family: var(--font-heading--family);
     font-size: 1.125rem;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -336,24 +337,76 @@
 
   .newsletter-popup__continue:hover { opacity: 0.6; }
 
-  @media (max-width: 699px) {
-    .newsletter-popup__panel {
-      grid-template-columns: 1fr;
+  /* ── Mobile: a dismissible toast, not a modal ──────────────────
+     No overlay, no scroll lock, and the page behind stays usable. The
+     JS drops aria-modal, the focus trap and the autofocus to match. */
+  @media (max-width: 749px) {
+    .newsletter-popup {
+      align-items: flex-end;
+      padding: 0;
     }
 
+    /* Only the panel takes pointer events, so the page stays interactive */
+    .newsletter-popup--open {
+      pointer-events: none;
+    }
+
+    .newsletter-popup__overlay {
+      display: none;
+    }
+
+    .newsletter-popup__panel {
+      pointer-events: auto;
+      grid-template-columns: 1fr;
+      max-width: none;
+      max-height: 80vh;
+      border-radius: 12px 12px 0 0;
+      box-shadow: 0 -2px 24px rgba(14, 3, 0, 0.18);
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    /* The image makes the toast too tall to be unobtrusive */
     .newsletter-popup__image {
-      max-height: 220px;
-      min-height: 0;
-      border-radius: 4px 4px 0 0;
+      display: none;
     }
 
     .newsletter-popup__content,
     .newsletter-popup__panel--no-image .newsletter-popup__content {
-      padding: 2rem 1.5rem;
+      padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+      gap: 0.625rem;
     }
 
     .newsletter-popup__heading {
-      font-size: 1.375rem;
+      font-size: 1.125rem;
+      padding-right: 2rem;
+    }
+
+    .newsletter-popup__body {
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+
+    .newsletter-popup__badge {
+      font-size: 0.625rem;
+      padding: 0.25rem 0.5rem;
+    }
+
+    .newsletter-popup__close {
+      top: 0.5rem;
+      right: 0.5rem;
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    .newsletter-popup__submit {
+      padding: 0.75rem 1.5rem;
+    }
+  }
+
+  @media (max-width: 749px) and (prefers-reduced-motion: reduce) {
+    .newsletter-popup__panel {
+      transition: none;
     }
   }
 {% endstylesheet %}
@@ -371,6 +424,11 @@
       var cookieName = 'nm_popup_dismissed';
       var cookieDays = 30;
 
+      // Below this width the popup is a non-blocking bottom toast, so it must
+      // not behave as a modal: no scroll lock, no focus trap, no stolen focus.
+      var toastQuery = window.matchMedia('(max-width: 749px)');
+      function isToast() { return toastQuery.matches; }
+
       function getCookie(name) {
         var match = document.cookie.match(
           new RegExp('(?:^|; )' + name.replace(/([.*+?^=!:${}()|[\]/\\])/g, '\\$1') + '=([^;]*)')
@@ -384,19 +442,41 @@
         document.cookie = name + '=' + value + '; expires=' + expires.toUTCString() + '; path=/; SameSite=Lax';
       }
 
+      function applyMode() {
+        var toast = isToast();
+        popup.setAttribute('aria-modal', toast ? 'false' : 'true');
+        document.body.style.overflow = toast ? '' : 'hidden';
+      }
+
       function openModal() {
         popup.classList.add('newsletter-popup--open');
         popup.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-        var emailInput = popup.querySelector('[data-popup-email]');
-        if (emailInput) setTimeout(function () { emailInput.focus(); }, 50);
+        applyMode();
+        // A toast is non-modal — pulling focus into it would yank the keyboard
+        // open mid-scroll, which is the behaviour we're trying to avoid.
+        if (!isToast()) {
+          var emailInput = popup.querySelector('[data-popup-email]');
+          if (emailInput) setTimeout(function () { emailInput.focus(); }, 50);
+        }
       }
 
       function closeModal() {
         popup.classList.remove('newsletter-popup--open');
         popup.setAttribute('aria-hidden', 'true');
+        popup.setAttribute('aria-modal', 'true');
         document.body.style.overflow = '';
         setCookie(cookieName, '1', cookieDays);
+      }
+
+      // Rotating the device shouldn't leave the page scroll-locked, or leave a
+      // desktop-sized modal without its lock.
+      var onModeChange = function () {
+        if (popup.classList.contains('newsletter-popup--open')) applyMode();
+      };
+      if (toastQuery.addEventListener) {
+        toastQuery.addEventListener('change', onModeChange);
+      } else if (toastQuery.addListener) {
+        toastQuery.addListener(onModeChange);
       }
 
       function showSuccess() {
@@ -439,6 +519,8 @@
       });
 
       document.addEventListener('keydown', function (e) {
+        // No focus trap in toast mode — the rest of the page is still usable
+        if (isToast()) return;
         if (!popup.classList.contains('newsletter-popup--open') || e.key !== 'Tab') return;
         var panel = popup.querySelector('.newsletter-popup__panel');
         var focusable = Array.from(panel.querySelectorAll(

@@ -177,10 +177,6 @@
             "all_products_text": "All products link text",
             "all_products_url": "All products URL",
             "card_background_color": "Card background color",
-            "carousel_nav": "Product carousel navigation",
-            "prev": "Previous product",
-            "next": "Next product",
-            "go_to_slide": "Go to product {{ index }}",
             "servings": "Servings per pack",
             "name_part_1": "Product name (bold part, e.g. 350+ MGO)",
             "name_part_2": "Product name (light part, e.g. Defensive)"
@@ -295,6 +291,32 @@
             "name": "Now stocked in",
             "block_name": "Logo",
             "logo_height": "Logo height"
+        },
+        "brand_story": {
+            "name": "Brand story",
+            "eyebrow": "Eyebrow",
+            "image": "Image",
+            "image_ratio": "Image shape",
+            "ratio_portrait": "Portrait",
+            "ratio_square": "Square",
+            "ratio_landscape": "Landscape",
+            "footer_link_text": "Closing link text",
+            "footer_link_url": "Closing link",
+            "number": "Number",
+            "number_info": "Leave blank to number rows automatically (#01, #02…)",
+            "use_theme_width": "Match theme page width",
+            "use_theme_width_info": "Keeps this section aligned with the rest of the page",
+            "max_width_info": "Only used when \"Match theme page width\" is off",
+            "highlight_color": "Highlight color",
+            "rule_color": "Top rule color",
+            "row_rule_color": "Row divider color",
+            "padding_top": "Top padding",
+            "padding_bottom": "Bottom padding",
+            "blocks": {
+                "row": {
+                    "name": "Row"
+                }
+            }
         },
         "split_content": {
             "name": "Image + text (light)",

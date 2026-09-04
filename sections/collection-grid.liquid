@@ -9,7 +9,7 @@
     --cg-accent: {{ section.settings.accent_color }};
   "
 >
-  <div class="collection-grid__inner" data-collection-grid="{{ section.id }}">
+  <div class="collection-grid__inner">
     <div class="collection-grid__header">
       {%- if section.settings.section_label != blank -%}
         <span class="collection-grid__label">{{ section.settings.section_label }}</span>
@@ -25,122 +25,98 @@
     </div>
 
     {%- if section.blocks.size > 0 -%}
-      <div class="collection-grid__carousel">
-        <ul class="collection-grid__track" role="list">
-          {%- for block in section.blocks -%}
-            {%- assign product = block.settings.product -%}
-            {%- assign variant = product.selected_or_first_available_variant -%}
-            {%- assign variant_price = variant.price | money -%}
-            {%- assign servings = variant.metafields.custom.servings | default: block.settings.servings -%}
-            {%- if servings > 0 -%}
-              {%- assign per_day_price = variant.price | divided_by: servings | money -%}
-            {%- endif -%}
-            {%- assign has_discount = false -%}
-            {%- if variant.compare_at_price > variant.price -%}
-              {%- assign has_discount = true -%}
-              {%- assign compare_price_money = variant.compare_at_price | money -%}
-              {%- assign savings_pct = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round -%}
-            {%- endif -%}
-            <li class="collection-grid__item" {{ block.shopify_attributes }}>
-              <div class="collection-grid__card">
-                {%- assign has_hover_image = false -%}
-                {%- if product.variants.size > 1 and product.images[1] != blank -%}
-                  {%- assign has_hover_image = true -%}
-                {%- endif -%}
-                <a href="{{ product.url | default: '#' }}" class="collection-grid__image-link{% if has_hover_image %} collection-grid__image-link--has-hover{% endif %}">
-                  {%- if product.featured_image != blank -%}
-                    {{- product.featured_image
+      <ul class="collection-grid__track" role="list">
+        {%- for block in section.blocks -%}
+          {%- assign product = block.settings.product -%}
+          {%- assign variant = product.selected_or_first_available_variant -%}
+          {%- assign variant_price = variant.price | money -%}
+          {%- assign servings = variant.metafields.custom.servings | default: block.settings.servings -%}
+          {%- if servings > 0 -%}
+            {%- assign per_day_price = variant.price | divided_by: servings | money -%}
+          {%- endif -%}
+          {%- assign has_discount = false -%}
+          {%- if variant.compare_at_price > variant.price -%}
+            {%- assign has_discount = true -%}
+            {%- assign compare_price_money = variant.compare_at_price | money -%}
+            {%- assign savings_pct = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round -%}
+          {%- endif -%}
+          <li class="collection-grid__item" {{ block.shopify_attributes }}>
+            <div class="collection-grid__card">
+              {%- assign has_hover_image = false -%}
+              {%- if product.variants.size > 1 and product.images[1] != blank -%}
+                {%- assign has_hover_image = true -%}
+              {%- endif -%}
+              <a href="{{ product.url | default: '#' }}" class="collection-grid__image-link{% if has_hover_image %} collection-grid__image-link--has-hover{% endif %}">
+                {%- if product.featured_image != blank -%}
+                  {{- product.featured_image
+                    | image_url: width: 800
+                    | image_tag:
+                      class: 'collection-grid__image collection-grid__image--primary',
+                      loading: 'lazy',
+                      alt: product.featured_image.alt | default: product.title | escape
+                  -}}
+                  {%- if has_hover_image -%}
+                    {{- product.images[1]
                       | image_url: width: 800
                       | image_tag:
-                        class: 'collection-grid__image collection-grid__image--primary',
+                        class: 'collection-grid__image collection-grid__image--hover',
                         loading: 'lazy',
-                        alt: product.featured_image.alt | default: product.title | escape
+                        alt: product.images[1].alt | default: product.title | escape
                     -}}
-                    {%- if has_hover_image -%}
-                      {{- product.images[1]
-                        | image_url: width: 800
-                        | image_tag:
-                          class: 'collection-grid__image collection-grid__image--hover',
-                          loading: 'lazy',
-                          alt: product.images[1].alt | default: product.title | escape
-                      -}}
-                    {%- endif -%}
-                  {%- else -%}
-                    {{ 'product-1' | placeholder_svg_tag: 'collection-grid__image collection-grid__image--placeholder' }}
                   {%- endif -%}
-                  {%- if has_discount -%}
-                    <span class="collection-grid__badge">Save {{ savings_pct }}%</span>
-                  {%- endif -%}
-                </a>
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'collection-grid__image collection-grid__image--placeholder' }}
+                {%- endif -%}
+                {%- if has_discount -%}
+                  <span class="collection-grid__badge">Save {{ savings_pct }}%</span>
+                {%- endif -%}
+              </a>
 
-                <div class="collection-grid__card-body">
-                  <div class="collection-grid__name-row">
-                    <a href="{{ product.url | default: '#' }}" class="collection-grid__name">
-                      {%- if block.settings.name_part_1 != blank -%}
-                        <span class="collection-grid__name-main">{{- block.settings.name_part_1 | escape -}}</span>
-                        {%- if block.settings.name_part_2 != blank -%}
-                          <span class="collection-grid__name-sub">{{ block.settings.name_part_2 | escape }}</span>
-                        {%- endif -%}
-                      {%- else -%}
-                        {{- product.title | escape -}}
+              <div class="collection-grid__card-body">
+                <div class="collection-grid__name-row">
+                  <a href="{{ product.url | default: '#' }}" class="collection-grid__name">
+                    {%- if block.settings.name_part_1 != blank -%}
+                      <span class="collection-grid__name-main">{{- block.settings.name_part_1 | escape -}}</span>
+                      {%- if block.settings.name_part_2 != blank -%}
+                        <span class="collection-grid__name-sub">{{ block.settings.name_part_2 | escape }}</span>
                       {%- endif -%}
-                    </a>
-                    {%- if servings > 0 -%}
-                      <span class="collection-grid__per-day">{{- 'sections.collection_grid.per_day' | t: price: per_day_price -}}</span>
+                    {%- else -%}
+                      {{- product.title | escape -}}
                     {%- endif -%}
-                  </div>
+                  </a>
+                  {%- if servings > 0 -%}
+                    <span class="collection-grid__per-day">{{- 'sections.collection_grid.per_day' | t: price: per_day_price -}}</span>
+                  {%- endif -%}
+                </div>
 
-                  <div class="collection-grid__actions">
-                    <a href="{{ product.url | default: '#' }}" class="collection-grid__view-btn">View options</a>
-                    {%- form 'product', product, class: 'collection-grid__form', data-no-subscription: '' -%}
-                      <input type="hidden" name="id" value="{{ variant.id }}">
-                      <input type="hidden" name="selling_plan" value="">
-                      <button
-                        type="submit"
-                        class="collection-grid__btn"
-                        {% unless variant.available %}disabled{% endunless %}
-                      >
-                        {%- if variant.available -%}
-                          Buy {{ variant.title }} &ndash; {{ variant_price -}}
-                          {%- if has_discount -%}<s class="collection-grid__btn-compare">{{ compare_price_money }}</s>{%- endif -%}
+                <div class="collection-grid__actions">
+                  <a href="{{ product.url | default: '#' }}" class="collection-grid__view-btn">View options</a>
+                  {%- form 'product', product, class: 'collection-grid__form', data-no-subscription: '' -%}
+                    <input type="hidden" name="id" value="{{ variant.id }}">
+                    <input type="hidden" name="selling_plan" value="">
+                    <button
+                      type="submit"
+                      class="collection-grid__btn"
+                      {% unless variant.available %}disabled{% endunless %}
+                    >
+                      {%- if variant.available -%}
+                        {%- if variant.title == 'Default Title' -%}
+                          Buy &ndash; {{ variant_price -}}
                         {%- else -%}
-                          Sold out &ndash; {{ variant_price -}}
+                          Buy {{ variant.title }} &ndash; {{ variant_price -}}
                         {%- endif -%}
-                      </button>
-                    {%- endform -%}
-                  </div>
+                        {%- if has_discount -%}<s class="collection-grid__btn-compare">{{ compare_price_money }}</s>{%- endif -%}
+                      {%- else -%}
+                        Sold out &ndash; {{ variant_price -}}
+                      {%- endif -%}
+                    </button>
+                  {%- endform -%}
                 </div>
               </div>
-            </li>
-          {%- endfor -%}
-        </ul>
-      </div>
-
-      {%- if section.blocks.size > 1 -%}
-        <div class="collection-grid__nav" aria-label="{{ 'sections.collection_grid.carousel_nav' | t }}">
-          <button class="collection-grid__nav-btn collection-grid__nav-btn--prev" data-prev aria-label="{{ 'sections.collection_grid.prev' | t }}">
-            <svg width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden="true" focusable="false">
-              <path d="M17 7H1M6.5 1L1 7l5.5 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
-          <div class="collection-grid__dots" role="tablist">
-            {%- for block in section.blocks -%}
-              <button
-                class="collection-grid__dot{% if forloop.first %} is-active{% endif %}"
-                data-dot="{{ forloop.index0 }}"
-                role="tab"
-                aria-label="{{ 'sections.collection_grid.go_to_slide' | t: index: forloop.index }}"
-                aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
-              ></button>
-            {%- endfor -%}
-          </div>
-          <button class="collection-grid__nav-btn collection-grid__nav-btn--next" data-next aria-label="{{ 'sections.collection_grid.next' | t }}">
-            <svg width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden="true" focusable="false">
-              <path d="M1 7h16M11.5 1L17 7l-5.5 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
-        </div>
-      {%- endif -%}
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
     {%- endif -%}
   </div>
 </div>
@@ -166,6 +142,7 @@
   }
 
   .collection-grid__label {
+    font-family: var(--font-heading--family);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.1em;
@@ -177,6 +154,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+    font-family: var(--font-heading--family);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.1em;
@@ -190,7 +168,7 @@
     gap: 0.65rem;
   }
 
-  /* Track — grid on desktop */
+  /* Track — three across on desktop, stacked on mobile */
   .collection-grid__track {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -372,130 +350,33 @@
     display: none !important;
   }
 
-  /* Nav — hidden on desktop */
-  .collection-grid__nav {
-    display: none;
+  /* Stack the buttons before the labels start wrapping */
+  @media (max-width: 1074px) {
+    .collection-grid__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .collection-grid__view-btn,
+    .collection-grid__form {
+      width: 100%;
+    }
+
+    .collection-grid__view-btn {
+      text-align: center;
+    }
   }
 
   @media (max-width: 749px) {
-    .collection-grid__inner {
-      padding-left: 0;
-      padding-right: 0;
-    }
-
-    .collection-grid__header {
-      padding: 0 var(--page-margin);
-    }
-
-    /* Carousel track */
     .collection-grid__track {
-      display: flex;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      gap: 0;
-    }
-
-    .collection-grid__track::-webkit-scrollbar {
-      display: none;
-    }
-
-    .collection-grid__item {
-      flex: 0 0 100%;
-      scroll-snap-align: start;
-      padding: 0 var(--page-margin);
-    }
-
-    /* Nav dots + arrows */
-    .collection-grid__nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 1.25rem var(--page-margin) 0;
-    }
-
-    .collection-grid__nav-btn {
-      background: none;
-      border: none;
-      padding: 0.25rem;
-      cursor: pointer;
-      color: var(--cg-accent);
-      display: flex;
-      align-items: center;
-    }
-
-    .collection-grid__dots {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .collection-grid__dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      border: none;
-      background-color: var(--cg-color);
-      opacity: 0.25;
-      cursor: pointer;
-      padding: 0;
-      transition: opacity 0.2s ease;
-    }
-
-    .collection-grid__dot.is-active {
-      opacity: 1;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
     }
   }
 {% endstylesheet %}
 
 {% javascript %}
   (function () {
-    function initCarousel(el) {
-      var track = el.querySelector('.collection-grid__track');
-      var dots = el.querySelectorAll('.collection-grid__dot');
-      var prevBtn = el.querySelector('[data-prev]');
-      var nextBtn = el.querySelector('[data-next]');
-      if (!track || !dots.length) return;
-
-      var current = 0;
-      var total = dots.length;
-
-      function goTo(index) {
-        current = Math.max(0, Math.min(index, total - 1));
-        var item = track.children[current];
-        if (item) {
-          track.scrollTo({ left: item.offsetLeft - parseInt(getComputedStyle(track).paddingLeft || 0, 10), behavior: 'smooth' });
-        }
-        dots.forEach(function (d, i) {
-          d.classList.toggle('is-active', i === current);
-          d.setAttribute('aria-selected', i === current ? 'true' : 'false');
-        });
-      }
-
-      if (prevBtn) prevBtn.addEventListener('click', function () { goTo(current - 1); });
-      if (nextBtn) nextBtn.addEventListener('click', function () { goTo(current + 1); });
-
-      dots.forEach(function (dot, i) {
-        dot.addEventListener('click', function () { goTo(i); });
-      });
-
-      // Sync dots on scroll
-      var scrollTimer;
-      track.addEventListener('scroll', function () {
-        clearTimeout(scrollTimer);
-        scrollTimer = setTimeout(function () {
-          var itemWidth = track.children[0] ? track.children[0].offsetWidth : 1;
-          var idx = Math.round(track.scrollLeft / itemWidth);
-          current = Math.max(0, Math.min(idx, total - 1));
-          dots.forEach(function (d, i) {
-            d.classList.toggle('is-active', i === current);
-            d.setAttribute('aria-selected', i === current ? 'true' : 'false');
-          });
-        }, 100);
-      });
-    }
-
     function initForms() {
       document.querySelectorAll('.collection-grid__form').forEach(function (form) {
         if (form._cartBound) return;
@@ -540,7 +421,6 @@
     }
 
     function init() {
-      document.querySelectorAll('[data-collection-grid]').forEach(initCarousel);
       initForms();
     }
 
