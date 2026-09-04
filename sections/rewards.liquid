@@ -1,0 +1,403 @@
+{%- comment -%}
+  Rewards page — the public explainer for the Smile loyalty programme.
+
+  Every number here is rendered server-side from the Loyalty theme settings, so
+  the page is complete and indexable on first paint. smile-points.js then
+  corrects the rates against Smile, so an edit in Smile admin can't leave this
+  page quietly lying. Keep the theme settings in step with Smile anyway — the
+  live fetch is the safety net, not the source of truth.
+
+  The balance card only renders for signed-in customers and starts hidden. It
+  fills from the customer data Smile's own app embed already fetches, and stays
+  hidden if that isn't available, so it fails to nothing rather than to zero.
+{%- endcomment -%}
+
+{%- liquid
+  assign earn = settings.loyalty_points_per_unit | default: 5
+  assign redeem = settings.loyalty_points_to_redeem_per_pound | default: 100
+  comment
+    Float division so an awkward pair (say 5 per £1 against 150) still reads
+    3.3% rather than truncating to 3. The replace drops the trailing zero on
+    the common whole-number case, matching what the script writes back.
+  endcomment
+  assign back_pct = earn | times: 100.0 | divided_by: redeem | round: 1 | replace: '.0', ''
+-%}
+
+<div class="rewards full-width" style="--rewards-bg: {{ section.settings.background_color }}; --rewards-fg: {{ section.settings.text_color }}; --rewards-accent: {{ section.settings.accent_color }}; --rewards-card: {{ section.settings.card_background_color }}">
+  <div class="rewards__inner">
+
+    <header class="rewards__head">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="rewards__eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h1 class="rewards__heading">{{ section.settings.heading }}</h1>
+      {%- endif -%}
+      {%- if section.settings.intro != blank -%}
+        <div class="rewards__intro">{{ section.settings.intro }}</div>
+      {%- endif -%}
+    </header>
+
+    {%- if customer -%}
+      <div class="rewards__balance" data-smile-balance-block hidden>
+        <p class="rewards__balance-label">{{ 'rewards.balance_label' | t }}</p>
+        <p class="rewards__balance-figure">
+          <span data-smile-balance>—</span>
+          <span class="rewards__balance-unit">{{ 'rewards.points' | t }}</span>
+        </p>
+        <p class="rewards__balance-value">
+          {{ 'rewards.balance_worth' | t }}
+          <strong
+            data-smile-balance-value
+            data-redeem-rate="{{ redeem }}"
+            data-money-format="{{ shop.money_format | escape }}"
+          >—</strong>
+        </p>
+      </div>
+    {%- endif -%}
+
+    <div class="rewards__rates">
+      <div class="rewards__rate">
+        <p class="rewards__rate-figure"><span data-smile-earn-rate>{{ earn }}</span></p>
+        <p class="rewards__rate-label">{{ 'rewards.rate_earn' | t }}</p>
+      </div>
+      <div class="rewards__rate">
+        <p class="rewards__rate-figure"><span data-smile-redeem-rate>{{ redeem }}</span></p>
+        <p class="rewards__rate-label">{{ 'rewards.rate_redeem' | t }}</p>
+      </div>
+      <div class="rewards__rate rewards__rate--accent">
+        <p class="rewards__rate-figure"><span data-smile-back-pct>{{ back_pct }}</span>%</p>
+        <p class="rewards__rate-label">{{ 'rewards.rate_back' | t }}</p>
+      </div>
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="rewards__steps">
+        {%- for block in section.blocks -%}
+          <div class="rewards__step" {{ block.shopify_attributes }}>
+            <p class="rewards__step-num">{{ forloop.index }}</p>
+            {%- if block.settings.heading != blank -%}
+              <h2 class="rewards__step-heading">{{ block.settings.heading }}</h2>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <div class="rewards__step-text">{{ block.settings.text }}</div>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.smallprint != blank -%}
+      <div class="rewards__smallprint">{{ section.settings.smallprint }}</div>
+    {%- endif -%}
+
+    {%- if section.settings.cta_text != blank and section.settings.cta_url != blank -%}
+      <div class="rewards__cta-row">
+        <a href="{{ section.settings.cta_url }}" class="rewards__cta">{{ section.settings.cta_text }}</a>
+        {%- unless customer -%}
+          <a href="{{ routes.account_login_url }}" class="rewards__cta rewards__cta--quiet">
+            {{ 'rewards.sign_in' | t }}
+          </a>
+        {%- endunless -%}
+      </div>
+    {%- endif -%}
+
+  </div>
+</div>
+
+{% stylesheet %}
+  .rewards {
+    background: var(--rewards-bg, #fffdf8);
+    color: var(--rewards-fg, #0e0300);
+  }
+
+  .rewards__inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 4rem var(--page-margin) 5rem;
+  }
+
+  .rewards__head {
+    max-width: 34rem;
+  }
+
+  .rewards__eyebrow {
+    font-family: var(--font-heading--family);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--rewards-accent, #e8b313);
+    margin: 0 0 1rem;
+  }
+
+  .rewards__heading {
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.1;
+    margin: 0;
+  }
+
+  .rewards__intro {
+    margin-top: 1.25rem;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  /* ── Balance ─────────────────────────────────── */
+
+  .rewards__balance {
+    margin-top: 2.5rem;
+    padding: 1.75rem 2rem;
+    background: var(--rewards-card, #f5f0e8);
+    border-radius: 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--rewards-accent, #e8b313) 35%, transparent);
+  }
+
+  .rewards__balance[hidden] { display: none; }
+
+  .rewards__balance-label {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  .rewards__balance-figure {
+    margin: 0.5rem 0 0;
+    font-family: var(--font-accent--family);
+    font-size: clamp(2.25rem, 5vw, 3.25rem);
+    line-height: 1;
+  }
+
+  .rewards__balance-unit {
+    font-family: var(--font-primary--family);
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+    opacity: 0.7;
+  }
+
+  .rewards__balance-value {
+    margin: 0.625rem 0 0;
+    font-size: 0.9375rem;
+  }
+
+  /* ── Rates ───────────────────────────────────── */
+
+  .rewards__rates {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+
+  .rewards__rate {
+    padding: 1.5rem;
+    background: var(--rewards-card, #f5f0e8);
+    border-radius: 0.75rem;
+  }
+
+  .rewards__rate--accent {
+    background: var(--rewards-accent, #e8b313);
+  }
+
+  .rewards__rate-figure {
+    margin: 0;
+    font-family: var(--font-accent--family);
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    line-height: 1;
+  }
+
+  .rewards__rate-label {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    opacity: 0.75;
+  }
+
+  /* ── Steps ───────────────────────────────────── */
+
+  .rewards__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 2rem;
+    margin-top: 3.5rem;
+    padding-top: 3rem;
+    border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  }
+
+  .rewards__step-num {
+    margin: 0;
+    font-family: var(--font-accent--family);
+    font-size: 1.25rem;
+    color: var(--rewards-accent, #e8b313);
+  }
+
+  .rewards__step-heading {
+    margin: 0.5rem 0 0;
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: 1.375rem;
+    line-height: 1.2;
+  }
+
+  .rewards__step-text {
+    margin-top: 0.625rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    opacity: 0.85;
+  }
+
+  .rewards__smallprint {
+    margin-top: 3rem;
+    font-size: 0.8125rem;
+    line-height: 1.65;
+    opacity: 0.65;
+    max-width: 40rem;
+  }
+
+  /* ── CTA ─────────────────────────────────────── */
+
+  .rewards__cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .rewards__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.875rem 2rem;
+    background: var(--rewards-accent, #e8b313);
+    color: #0e0300;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    transition: filter 0.15s;
+  }
+
+  .rewards__cta:hover { filter: brightness(0.93); }
+
+  .rewards__cta--quiet {
+    background: none;
+    color: inherit;
+    padding: 0;
+    text-decoration: underline;
+    font-weight: 400;
+  }
+
+  .rewards__cta--quiet:hover { filter: none; opacity: 0.7; }
+
+  @media (max-width: 749px) {
+    .rewards__rates { grid-template-columns: 1fr; }
+    .rewards__inner { padding-top: 2.5rem; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Rewards",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Honestly Rewarded"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Points for buying honey you were buying anyway."
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "Intro",
+      "default": "<p>No cards, no tiers, no expiry games. Order, collect points, take money off the next jar.</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "smallprint",
+      "label": "Small print"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "Button text",
+      "default": "Shop Mānuka"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#FFFDF8"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#0E0300"
+    },
+    {
+      "type": "color",
+      "id": "card_background_color",
+      "label": "Card background",
+      "default": "#F5F0E8"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent",
+      "default": "#E8B313"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Rewards",
+      "blocks": [
+        { "type": "step" },
+        { "type": "step" },
+        { "type": "step" }
+      ]
+    }
+  ]
+}
+{% endschema %}

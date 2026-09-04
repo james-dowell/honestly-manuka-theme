@@ -19,6 +19,31 @@
         ]
     },
     {
+        "name": "Loyalty",
+        "settings": [
+            {
+                "type": "checkbox",
+                "id": "loyalty_points_enabled",
+                "label": "Show points earned in the cart",
+                "default": true
+            },
+            {
+                "type": "number",
+                "id": "loyalty_points_per_unit",
+                "label": "Points per £1 spent",
+                "default": 5,
+                "info": "Mirror of Smile → Ways to earn → Place an order. Used for the first paint; the live rate from Smile corrects it a moment later, so keep the two in step to avoid a visible jump."
+            },
+            {
+                "type": "number",
+                "id": "loyalty_points_to_redeem_per_pound",
+                "label": "Points needed for £1 off",
+                "default": 100,
+                "info": "Mirror of Smile → Ways to redeem → Order discount. Same arrangement as above: rendered first, corrected from Smile."
+            }
+        ]
+    },
+    {
         "name": "t:general.typography",
         "settings": [
             {

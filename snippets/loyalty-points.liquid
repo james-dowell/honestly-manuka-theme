@@ -1,0 +1,53 @@
+{% doc %}
+  Renders the "earn N points" row shown under the cart items.
+
+  The rate comes from Smile (Ways to earn → Place an order). It is rendered
+  here from `settings.loyalty_points_per_unit` so the row paints with the rest
+  of the cart and never shifts, then `smile-points.js` corrects the number
+  against the live rule fetched from Smile. Keep the theme setting in step with
+  Smile so the first paint is already right; the live fetch is the safety net,
+  not the source of truth for layout.
+
+  Points are calculated on the cart total, which excludes shipping and tax and
+  already has line discounts applied — the same base Smile uses for an order.
+  Codes entered at checkout will lower it, so the number is a floor, not a
+  promise.
+
+  @param {number} total - Amount to earn points on, in cents.
+  @param {string} [variant] - 'page' or 'drawer'. Picks the wrapper modifier.
+
+  @example
+  {% render 'loyalty-points', total: cart.total_price, variant: 'drawer' %}
+{% enddoc %}
+
+{%- liquid
+  assign rate = settings.loyalty_points_per_unit | default: 0
+  assign points = total | times: rate | divided_by: 100 | floor
+  assign points_template = 'cart.loyalty.earn' | t: points: '__POINTS__'
+  assign text = points_template | replace: '__POINTS__', points
+  assign wrapper_class = 'loyalty-points'
+  if variant != blank
+    assign wrapper_class = wrapper_class | append: ' loyalty-points--' | append: variant
+  endif
+-%}
+
+{%- if settings.loyalty_points_enabled and rate > 0 and total > 0 -%}
+  <div
+    class="{{ wrapper_class }}"
+    data-smile-points
+    data-total="{{ total }}"
+    data-rate="{{ rate }}"
+    data-template="{{ points_template | escape }}"
+    {% if points <= 0 %}hidden{% endif %}
+  >
+    <svg class="loyalty-points__icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M8 1.5l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.3 4.2 13.3l.7-4.3-3.1-3 4.3-.6L8 1.5z" fill="currentColor"/>
+    </svg>
+    {%- comment -%}
+      No sign-in prompt: Smile's program participation is set to "All
+      customers", so a guest checkout earns on the order regardless. The
+      account only gates seeing and spending the points, not collecting them.
+    {%- endcomment -%}
+    <p class="loyalty-points__text" data-smile-points-text>{{ text }}</p>
+  </div>
+{%- endif -%}
