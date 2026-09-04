@@ -523,7 +523,11 @@
 
   .product__inner {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    /* minmax(0, …) rather than 1fr: a bare 1fr floors each column at its
+       min-content, and the media column's thumbnail strip is wide enough to
+       claim well over half below 1280px, squeezing the buy box. Both tracks
+       shrink cleanly — the carousel clips and the thumbs scroll. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--product-gap);
     max-width: var(--page-width);
     margin: 0 auto;
