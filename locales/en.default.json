@@ -13,6 +13,14 @@
         "comment_form_submit": "Post",
         "comment_form_title": "Add a comment"
     },
+    "general": {
+        "pagination": {
+            "label": "Pagination",
+            "previous": "Previous",
+            "next": "Next",
+            "page": "Page {{ number }}"
+        }
+    },
     "cart": {
         "checkout": "Checkout",
         "title": "Cart",
@@ -34,7 +42,19 @@
         "threshold": {
             "remaining": "Spend {{ amount }} more to qualify for free delivery",
             "reached": "You qualify for free delivery!"
+        },
+        "loyalty": {
+            "earn": "Earn {{ points }} points with this order"
         }
+    },
+    "rewards": {
+        "points": "points",
+        "balance_label": "Your balance",
+        "balance_worth": "Worth",
+        "rate_earn": "points for every £1 you spend",
+        "rate_redeem": "points takes £1 off an order",
+        "rate_back": "back on everything you buy",
+        "sign_in": "Sign in to see your balance"
     },
     "customers": {
         "login": {
@@ -80,7 +100,10 @@
             "delivered_every": "Delivered every",
             "delivery_interval": "Delivered every {{ interval }}",
             "cancel_note": "Cancel any time",
-            "join_club_price": "Join the club – {{ price }} {{ interval }}",
+            "delivery_note": "Not sure? Most people start with 6 weeks - you can change it any time.",
+            "club_note": "Skip, pause or cancel any time. No questions asked.",
+            "join_club_price": "Join the club for {{ price }}",
+            "how_often": "How often?",
             "interval_per": "per {{ unit }}",
             "interval_every": "every {{ count }} {{ unit }}s",
             "add_to_cart_price": "Add to cart – {{ price }}",
@@ -90,7 +113,9 @@
             "reviews_count_plural": "({{ count }} reviews)",
             "qty_decrease": "Decrease quantity",
             "qty_increase": "Increase quantity",
-            "qty_label": "Quantity"
+            "qty_label": "Quantity",
+            "review_verified": "Verified customer",
+            "review_show": "Show review {{ n }}"
         },
         "collection_grid": {
             "add_to_cart_price": "Add to cart - {{ price }}",
