@@ -1,0 +1,22 @@
+YOUR JAR IS STILL SITTING THERE
+
+Honey never spoils. Carts aren't so lucky.
+
+Sealed in the hive, Manuka keeps more or less forever. Your cart, we're told, keeps about a week. Here's what's still sitting in yours.
+
+STILL IN YOUR CART
+{% for line in line_items %}{% assign notes = line.product.metafields.custom.tasting_notes %}{% if notes == blank %}{% if line.title contains 'Defensive' %}{% assign notes = 'Gentle / Mellow / Caramel' %}{% elsif line.title contains 'Restorative' %}{% assign notes = 'Warm / Smooth / Woody' %}{% elsif line.title contains 'Intensive' %}{% assign notes = 'Rich / Earthy / Deep' %}{% endif %}{% endif %}
+{{ line.product.title | default: line.title }}{% if notes != blank %} ({{ notes }}){% endif %}{% if line.variant.title != 'Default Title' %} - {{ line.variant.title }} jar{% endif %} - Qty {{ line.quantity }} - {{ line.line_price | money }}
+{% endfor %}Subtotal: {{ subtotal_price | money }}
+
+Finish checkout: {{ url }}
+Free tracked delivery, as always.
+
+ON THE FENCE?
+Every jar is batch-tested, traceable to the hive, and rated 350+ MGO or higher. Most supermarket Manuka barely reaches 30. If it's not what you hoped, reply and we'll sort it.
+
+Changed your mind? That's fine. The bees aren't offended.
+honestlymanuka.com | @honestlymanuka
+Honestly Ltd, London, United Kingdom. Independently tested. Traceable to the hive.
+You're getting this because you started a checkout at honestlymanuka.com.
+Would you rather we didn't? {{ unsubscribe_link }}

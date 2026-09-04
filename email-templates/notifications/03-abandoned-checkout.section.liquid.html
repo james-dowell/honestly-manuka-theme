@@ -1,0 +1,123 @@
+<!-- ============================================================================
+     03 · Abandoned checkout — Shopify Messaging CUSTOM LIQUID SECTION
+     Paste the whole of this file into the Custom Liquid section's Code box.
+
+     This is NOT a standalone email. Shopify wraps it in its own shell, so
+     there is no <head> and no <style> — every rule here is inline. Four
+     things changed from 03-abandoned-checkout.messaging.liquid.html:
+
+       1. Side padding 56px -> 32px. The .px media query that shrank it on
+          mobile is gone, so the desktop value had to come down.
+       2. H1 38px -> 32px, for the same reason (.h1 had a mobile override).
+       3. "Free tracked delivery" moved below the button. It used .stack to
+          drop under on mobile; without it, it would squash beside the CTA.
+       4. Preheader div removed — use the editor's "Preview text" field.
+
+     Web fonts do not load: @font-face and the Barlow @import lived in the
+     stripped <style>. Silka/Plantin/Barlow are kept first in each stack so
+     it still works if that ever changes; everything falls back today.
+
+     Unsubscribe and open tracking are NOT in here. Those are required for
+     "Code your own" emails only. In the section editor Shopify's own footer
+     section supplies them — keep that section in place at the bottom.
+
+     PRICES — settled by test send, 2026-08-20. Shopify's docs have this
+     backwards on both counts:
+
+       - line_items DOES carry prices, despite the documented sub-field list
+         omitting them. line_price, final_line_price and price all populate,
+         as pence integers (1299), so they need the money filter.
+       - The checkout-level totals do NOT populate, despite being documented.
+         subtotal_price, total_price, line_items_subtotal_price, currency and
+         item_count all came back empty, as did customer.first_name.
+
+     So the subtotal row is summed from the line prices instead, and only
+     shown when remaining_products_count is 0 — past five items the sum would
+     be short and would read as a wrong total rather than a partial one.
+
+     UNVERIFIED: the test cart was two qty-1 lines, where line_price, price
+     and final_line_price are indistinguishable. This uses line_price on the
+     standard Shopify meaning of line total. If a qty-2 test shows the row
+     and subtotal reading half, switch to: line.price | times: line.quantity
+
+     Do not write Liquid tag syntax in these comments. HTML comments do not
+     hide Liquid from the parser — an unclosed tag in here breaks the save.
+============================================================================ -->
+
+{% assign cart_subtotal = 0 %}{% for line in abandoned_checkout.line_items %}{% assign cart_subtotal = cart_subtotal | plus: line.line_price %}{% endfor %}
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#E9E4DA;">
+<tr><td align="center" style="padding:0;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#FFFDF8;font-family:'Silka',Helvetica,Arial,sans-serif;">
+
+  <tr><td style="background:#FFFFFF;padding:20px 32px;border-bottom:1px solid rgba(9,87,195,0.16);">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td width="46" style="width:46px;"><img src="https://cdn.shopify.com/s/files/1/0942/8153/1730/files/logo-hex-blue.png?width=92" width="46" alt="Honestly M&#257;nuka Honey" style="display:block;width:46px;height:auto;"></td>
+      <td style="padding-left:14px;font-size:9.5px;font-weight:600;letter-spacing:0.22em;line-height:1.65;color:#0957C3;text-transform:uppercase;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;">Raw New Zealand<br>Monofloral M&#257;nuka Honey</td>
+    </tr></table>
+  </td></tr>
+
+  <tr><td style="padding:44px 32px 32px;">
+    <div style="font-size:10px;font-weight:600;letter-spacing:0.26em;color:#0957C3;text-transform:uppercase;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;padding-bottom:16px;">Still in your cart</div>
+    <div style="font-family:'Plantin MT Pro',Georgia,'Times New Roman',serif;font-size:32px;line-height:1.12;letter-spacing:-0.015em;color:#14213D;">Honey never spoils.<br>Carts aren&rsquo;t so lucky.</div>
+    <div style="font-family:'Silka',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#4A5162;padding-top:20px;">Sealed in the hive, M&#257;nuka keeps more or less forever. Your cart, we&rsquo;re told, keeps about a week. Here&rsquo;s what&rsquo;s still sitting in yours.</div>
+  </td></tr>
+
+  <tr><td style="padding:0 32px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid rgba(9,87,195,0.18);">
+      {% for line in abandoned_checkout.line_items %}{% assign notes = '' %}{% if line.product_title contains 'Defensive' %}{% assign notes = 'Gentle &bull; Mellow &bull; Caramel' %}{% elsif line.product_title contains 'Restorative' %}{% assign notes = 'Warm &bull; Smooth &bull; Woody' %}{% elsif line.product_title contains 'Intensive' %}{% assign notes = 'Rich &bull; Earthy &bull; Deep' %}{% endif %}
+      <tr>
+        <td width="104" style="width:104px;padding:20px 0;{% unless forloop.first %}border-top:1px solid rgba(9,87,195,0.18);{% endunless %}"><img src="{{ line.image_url }}" width="96" alt="{{ line.product_title }}" style="display:block;width:96px;height:auto;"></td>
+        <td style="padding:20px 0 20px 14px;vertical-align:middle;{% unless forloop.first %}border-top:1px solid rgba(9,87,195,0.18);{% endunless %}">
+          <div style="font-family:'Plantin MT Pro',Georgia,'Times New Roman',serif;font-size:18px;color:#14213D;line-height:1.2;">{{ line.product_title }}</div>
+          {% if notes != blank %}<div style="font-size:9.5px;font-weight:600;letter-spacing:0.2em;color:#7A6A4F;text-transform:uppercase;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;padding-top:8px;">{{ notes }}</div>{% endif %}
+          <div style="font-size:13px;color:#5D6474;padding-top:8px;">{% if line.variant_title != blank and line.variant_title != 'Default Title' %}{{ line.variant_title }} jar &middot; {% endif %}Qty {{ line.quantity }} &middot; {{ line.line_price | money }}</div>
+        </td>
+      </tr>
+      {% endfor %}
+      {% if abandoned_checkout.remaining_products_count > 0 %}<tr>
+        <td colspan="2" style="border-top:1px solid rgba(9,87,195,0.18);padding:20px 0 0;font-size:13px;color:#5D6474;">and {{ abandoned_checkout.remaining_products_count }} more waiting in your cart.</td>
+      </tr>{% endif %}
+      {% if cart_subtotal > 0 and abandoned_checkout.remaining_products_count == 0 %}<tr>
+        <td style="border-top:1px solid rgba(9,87,195,0.18);padding:18px 0 0;font-size:9.5px;font-weight:600;letter-spacing:0.2em;color:#7A6A4F;text-transform:uppercase;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;">Subtotal</td>
+        <td align="right" style="border-top:1px solid rgba(9,87,195,0.18);padding:18px 0 0;font-family:'Plantin MT Pro',Georgia,'Times New Roman',serif;font-size:19px;color:#14213D;">{{ cart_subtotal | money }}</td>
+      </tr>{% endif %}
+    </table>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr><td style="padding:26px 0 0;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td align="center" style="background:#FFCD00;border-radius:1000px;">
+            <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ abandoned_checkout.url }}" style="height:48px;v-text-anchor:middle;width:250px;" arcsize="50%" stroke="f" fillcolor="#FFCD00"><w:anchorlock/><center style="color:#073F8F;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:bold;letter-spacing:2px;">Finish checkout &rarr;</center></v:roundrect><![endif]-->
+            <!--[if !mso]><!-- --><a href="{{ abandoned_checkout.url }}" style="display:inline-block;padding:15px 30px;font-size:11.5px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#073F8F;text-decoration:none;">Finish checkout &rarr;</a><!--<![endif]-->
+          </td>
+        </tr></table>
+      </td></tr>
+      <tr><td style="padding:14px 0 6px;font-size:12.5px;color:#5D6474;">Free tracked delivery, as always.</td></tr>
+    </table>
+  </td></tr>
+
+  <tr><td style="padding:32px 32px 36px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0957C3;">
+      <tr>
+        <td style="padding:28px 30px;">
+          <div style="font-size:10px;font-weight:600;letter-spacing:0.26em;color:#FFCD00;text-transform:uppercase;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;padding-bottom:12px;">On the fence?</div>
+          <div style="font-family:'Plantin MT Pro',Georgia,'Times New Roman',serif;font-size:15.5px;line-height:1.6;color:rgba(255,253,248,0.88);">Every jar is batch-tested, traceable to the hive, and rated 350+ MGO or higher. Most supermarket M&#257;nuka barely reaches 30. If it&rsquo;s not what you hoped, reply and we&rsquo;ll sort it.</div>
+        </td>
+      </tr>
+    </table>
+  </td></tr>
+
+  <tr><td style="background:#073F8F;padding:32px;">
+    <div style="font-size:10px;font-weight:600;letter-spacing:0.22em;line-height:1.6;text-transform:uppercase;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;color:#FFCD00;">Natural wellness, one honest dollop at a time.</div>
+    <div style="font-size:12.5px;line-height:1.9;color:rgba(255,253,248,0.72);padding-top:18px;">Changed your mind? That&rsquo;s fine. The bees aren&rsquo;t offended.<br>
+      <a href="https://honestlymanuka.com" style="color:#FFFDF8;text-decoration:none;border-bottom:1px solid rgba(255,253,248,0.4);">honestlymanuka.com</a> &nbsp;&middot;&nbsp; <a href="https://instagram.com/honestlymanuka" style="color:#FFFDF8;text-decoration:none;border-bottom:1px solid rgba(255,253,248,0.4);">@honestlymanuka</a>
+    </div>
+    <div style="font-size:11px;line-height:1.8;color:rgba(255,253,248,0.45);padding-top:20px;border-top:1px solid rgba(255,253,248,0.18);margin-top:22px;">
+      Honestly Ltd, London, United Kingdom. Independently tested. Traceable to the hive.
+    </div>
+  </td></tr>
+
+</table>
+</td></tr>
+</table>

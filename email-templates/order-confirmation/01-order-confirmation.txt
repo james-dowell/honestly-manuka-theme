@@ -1,0 +1,31 @@
+YOUR ORDER IS CONFIRMED
+
+{%- assign is_repeat = false -%}
+{%- if customer.orders_count and customer.orders_count > 1 -%}{%- assign is_repeat = true -%}{%- endif -%}
+{% if is_repeat %}Another honest dollop is on its way.
+
+Thanks, {{ customer.first_name }}. We really appreciate you making another order, it's being packed and will leave us within one working day. As always it comes to us raw and delicious, exactly as the season made it. It goes to you the same way.{% else %}Your first honest dollop is on its way.
+
+Thanks, {{ customer.first_name }}. Your jar is packed and leaving us within one working day. It comes to us raw and unblended, exactly as the season made it. It goes to you the same way.{% endif %}
+
+Track your order: {{ order_status_url }}
+
+IN THE BOX
+{% for line in line_items %}{{ line.product.title | default: line.title }}{% if line.variant.title != 'Default Title' %} ({{ line.variant.title }}){% endif %} - Qty {{ line.quantity }} - {{ line.final_line_price | money }}
+{% endfor %}Delivery{% if shipping_method.title != blank %} ({{ shipping_method.title }}){% endif %}: {% if shipping_price > 0 %}{{ shipping_price | money }}{% else %}Free{% endif %}
+Total paid: {{ total_price | money }}
+
+Shipping to {{ shipping_address.name }}, {{ shipping_address.address1 }}, {{ shipping_address.city }} {{ shipping_address.zip }}.
+
+HOW TO ENJOY IT
+Not sure? Start here.
+01 Straight off the spoon.
+02 Stirred through yoghurt.
+03 Or on toast, while it's still warm.
+
+WHAT COMES NEXT
+Two short notes over the next fortnight: what MGO actually is, and how to turn one jar into a daily habit. Nothing else.
+
+Questions about your order? Reply to this email. A person reads it.
+honestlymanuka.com | @honestlymanuka
+Honestly Ltd, London, United Kingdom. Independently tested. Traceable to the hive.

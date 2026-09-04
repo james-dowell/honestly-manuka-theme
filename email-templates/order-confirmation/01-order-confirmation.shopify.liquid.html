@@ -1,0 +1,155 @@
+{%- comment -%}
+  Repeat-customer wording.
+
+  customer.orders_count counts the customer's orders including the one this email
+  is about, so a first-time buyer is 1 and anyone at 2+ is a repeat. If a test send
+  shows the wrong variant, flip the comparison below to > 0.
+
+  If the variable is ever unavailable the test simply fails and everyone gets the
+  first-order copy, which is the safe default.
+{%- endcomment -%}
+{%- assign is_repeat = false -%}
+{%- if customer.orders_count and customer.orders_count > 1 -%}{%- assign is_repeat = true -%}{%- endif -%}
+<!DOCTYPE html>
+<html lang="en" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>Your order is confirmed</title>
+<!--[if mso]>
+<noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+<![endif]-->
+<style>
+  /* Barlow, for the uppercase labels. Must stay the first rule in this block. */
+  @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&display=swap');
+
+  /* Brand fonts, served from the same theme assets the website uses.
+     Only Apple Mail and a few others honour @font-face — everything else
+     falls back to Helvetica/Arial and Georgia, which is expected. */
+  @font-face{font-family:'Silka';src:url('https://cdn.shopify.com/s/files/1/0942/8153/1730/t/5/assets/silka-regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:'Silka';src:url('https://cdn.shopify.com/s/files/1/0942/8153/1730/t/5/assets/silka-semibold-webfont.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+  @font-face{font-family:'Silka';src:url('https://cdn.shopify.com/s/files/1/0942/8153/1730/t/5/assets/silka-bold-webfont.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+  @font-face{font-family:'Plantin MT Pro';src:url('https://cdn.shopify.com/s/files/1/0942/8153/1730/t/5/assets/plantin-regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+
+  body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
+  table,td{mso-table-lspace:0pt;mso-table-rspace:0pt}
+  img{-ms-interpolation-mode:bicubic;border:0;height:auto;line-height:100%;outline:none;text-decoration:none}
+  body{margin:0!important;padding:0!important;width:100%!important;background:#E9E4DA}
+  a{color:#0957C3}
+  @media screen and (max-width:480px){
+    .wrap{width:100%!important}
+    .px{padding-left:28px!important;padding-right:28px!important}
+    .h1{font-size:30px!important;line-height:1.1!important}
+    .h2{font-size:24px!important;line-height:1.18!important}
+    .stack{display:block!important;width:100%!important;max-width:100%!important;padding:0 0 18px 0!important;box-sizing:border-box;text-align:left!important}
+    .stack-img{display:block!important;width:100%!important;max-width:100%!important;padding:0!important;text-align:center!important}
+    .btn a{display:block!important;text-align:center!important}
+    .img-full{width:100%!important;height:auto!important}
+    .hide-sm{display:none!important}
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#E9E4DA;">
+<div style="display:none;font-size:1px;color:#E9E4DA;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">Packed and leaving us within one working day.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#E9E4DA;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#FFFDF8;font-family:'Silka',Helvetica,Arial,sans-serif;">
+  <tr><td class="px" style="background:#FFFFFF;padding:20px 32px;border-bottom:1px solid rgba(9,87,195,0.16);">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td width="46" style="width:46px;"><img src="https://cdn.shopify.com/s/files/1/0942/8153/1730/files/logo-hex-blue.png?width=92" width="46" alt="Honestly M&#257;nuka Honey" style="display:block;width:46px;height:auto;"></td>
+      <td style="padding-left:14px;font-size:9.5px;font-weight:600;letter-spacing:0.22em;line-height:1.65;color:#0957C3;text-transform:uppercase;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;">Raw New Zealand<br>Monofloral M&#257;nuka Honey</td>
+      <td align="right" class="hide-sm" style="font-size:9.5px;font-weight:600;letter-spacing:0.18em;color:#8A8272;text-transform:uppercase;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;">Order {{ order_name }}</td>
+    </tr></table>
+  </td></tr>
+  <tr><td style="padding:0;"><img src="https://cdn.shopify.com/s/files/1/0942/8153/1730/files/em-hero-jar.png?width=1200" width="600" class="img-full" alt="Holding a jar of Restorative 550+ M&#257;nuka honey" style="display:block;width:600px;max-width:100%;height:auto;"></td></tr>
+  <tr><td class="px" style="background:#0957C3;padding:44px 56px 48px;">
+    <div style="font-size:10px;font-weight:600;letter-spacing:0.26em;color:#FFCD00;text-transform:uppercase;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;padding-bottom:16px;">Order confirmed</div>
+    <div class="h1" style="font-family:'Plantin MT Pro',Georgia,'Times New Roman',serif;font-size:40px;line-height:1.08;letter-spacing:-0.015em;color:#FFFDF8;">{% if is_repeat %}Another honest dollop is on its way.{% else %}Your first honest dollop is on its way.{% endif %}</div>
+    <div style="font-family:'Silka',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#FFFDF8;padding-top:22px;">{% if is_repeat %}Thanks, {{ customer.first_name }}. We really appreciate you making another order, it&rsquo;s being packed and will leave us within one working day. As always it comes to us raw and delicious, exactly as the season made it. It goes to you the same way.{% else %}Thanks, {{ customer.first_name }}. Your jar is packed and leaving us within one working day. It comes to us raw and unblended, exactly as the season made it. It goes to you the same way.{% endif %}</div>
+    <table role="presentation" class="btn" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;"><tr>
+      <td align="center" style="background:#FFCD00;border-radius:1000px;">
+        <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ order_status_url }}" style="height:48px;v-text-anchor:middle;width:250px;" arcsize="50%" stroke="f" fillcolor="#FFCD00"><w:anchorlock/><center style="color:#073F8F;font-family:Helvetica,Arial,sans-serif;font-size:12px;font-weight:bold;letter-spacing:2px;">Track your order &rarr;</center></v:roundrect><![endif]-->
+        <!--[if !mso]><!-- --><a href="{{ order_status_url }}" style="display:inline-block;padding:15px 30px;font-size:11.5px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#073F8F;text-decoration:none;">Track your order &rarr;</a><!--<![endif]-->
+      </td>
+    </tr></table>
+  </td></tr>
+
+  <tr><td class="px" style="padding:40px 56px 8px;">
+    <div style="font-size:10px;font-weight:600;letter-spacing:0.26em;color:#0957C3;text-transform:uppercase;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;padding-bottom:16px;">In the box</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid rgba(9,87,195,0.18);">
+      {% for line in line_items %}
+      <tr>
+        <td width="88" style="width:88px;padding:20px 0;"><img src="{{ line | img_url: '200x' }}" width="80" alt="{{ line.title | escape }}" style="display:block;width:80px;height:auto;"></td>
+        <td style="padding:20px 0;vertical-align:middle;">
+          <div style="font-family:'Plantin MT Pro',Georgia,'Times New Roman',serif;font-size:19px;color:#14213D;line-height:1.2;">{{ line.product.title | default: line.title }}</div>
+          {% if line.variant.title != 'Default Title' %}<div style="font-size:9.5px;font-weight:600;letter-spacing:0.2em;color:#7A6A4F;text-transform:uppercase;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;padding-top:8px;">{{ line.variant.title }}</div>{% endif %}
+          <div style="font-size:13px;color:#5D6474;padding-top:8px;">Qty {{ line.quantity }}</div>
+        </td>
+        <td align="right" style="padding:20px 0;vertical-align:middle;font-family:'Plantin MT Pro',Georgia,'Times New Roman',serif;font-size:19px;color:#14213D;">{{ line.final_line_price | money }}</td>
+      </tr>
+      {% endfor %}
+      <tr><td colspan="3" style="border-top:1px solid rgba(9,87,195,0.18);padding:20px 0 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td style="font-size:13px;line-height:1.4;color:#5D6474;padding-bottom:16px;">Delivery{% if shipping_method.title != blank %} ({{ shipping_method.title }}){% endif %}</td>
+            <td align="right" valign="top" style="font-size:13px;line-height:1.4;color:#5D6474;padding-bottom:16px;">{% if shipping_price > 0 %}{{ shipping_price | money }}{% else %}Free{% endif %}</td>
+          </tr>
+          <tr>
+            <td valign="middle" style="font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;color:#14213D;padding:24px 0 2px;border-top:1px solid rgba(9,87,195,0.18);">Total paid</td>
+            <td align="right" valign="middle" style="font-family:'Plantin MT Pro',Georgia,'Times New Roman',serif;font-size:22px;line-height:1.1;color:#14213D;padding:24px 0 2px;border-top:1px solid rgba(9,87,195,0.18);">{{ total_price | money }}</td>
+          </tr>
+        </table>
+      </td></tr>
+    </table>
+    <div style="font-size:12.5px;line-height:1.6;color:#5D6474;padding-top:22px;">Shipping to {{ shipping_address.name }}, {{ shipping_address.address1 }}, {{ shipping_address.city }} {{ shipping_address.zip }}.</div>
+  </td></tr>
+
+  <tr><td style="padding:36px 0 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F6F1E6;">
+      <tr><td class="px" style="padding:34px 56px 30px;">
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.26em;color:#0957C3;text-transform:uppercase;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;padding-bottom:16px;">How to enjoy it</div>
+        <div class="h2" style="font-family:'Plantin MT Pro',Georgia,'Times New Roman',serif;font-size:22px;line-height:1.25;color:#14213D;">Not sure? Start here.</div>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;"><tr>
+          <td width="33%" class="stack" style="vertical-align:top;padding-right:18px;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.18em;color:#0957C3;">01</div>
+            <div style="font-family:'Silka',Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.55;color:#4A5162;padding-top:8px;">Straight off the spoon.</div>
+          </td>
+          <td width="33%" class="stack" style="vertical-align:top;padding-right:18px;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.18em;color:#0957C3;">02</div>
+            <div style="font-family:'Silka',Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.55;color:#4A5162;padding-top:8px;">Stirred through yoghurt.</div>
+          </td>
+          <td width="33%" class="stack" style="vertical-align:top;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.18em;color:#0957C3;">03</div>
+            <div style="font-family:'Silka',Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.55;color:#4A5162;padding-top:8px;">Or on toast, while it&rsquo;s still warm.</div>
+          </td>
+        </tr></table>
+      </td></tr>
+    </table>
+  </td></tr>
+
+  <tr><td class="px" style="padding:34px 56px 40px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid rgba(9,87,195,0.25);">
+      <tr><td style="padding:24px 26px;">
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.26em;color:#0957C3;text-transform:uppercase;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;padding-bottom:12px;">What comes next</div>
+        <div style="font-family:'Plantin MT Pro',Georgia,'Times New Roman',serif;font-size:15.5px;line-height:1.6;color:#4A5162;">Two short notes over the next fortnight: what MGO actually is, and how to turn one jar into a daily habit. Nothing else.</div>
+      </td></tr>
+    </table>
+  </td></tr>
+  <tr><td class="px" style="background:#073F8F;padding:32px 56px 36px;">
+    <div style="font-size:10px;font-weight:600;letter-spacing:0.22em;line-height:1.6;text-transform:uppercase;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;color:#FFCD00;">Natural wellness, one honest dollop at a time.</div>
+    <div style="font-size:12.5px;line-height:1.9;color:rgba(255,253,248,0.72);padding-top:18px;">Questions about your order? Reply to this email. A person reads it.<br>
+      <a href="https://honestlymanuka.com" style="color:#FFFDF8;text-decoration:none;border-bottom:1px solid rgba(255,253,248,0.4);">honestlymanuka.com</a> &nbsp;&middot;&nbsp; <a href="https://instagram.com/honestlymanuka" style="color:#FFFDF8;text-decoration:none;border-bottom:1px solid rgba(255,253,248,0.4);">@honestlymanuka</a>
+    </div>
+    <div style="font-size:11px;line-height:1.8;color:rgba(255,253,248,0.45);padding-top:20px;border-top:1px solid rgba(255,253,248,0.18);margin-top:22px;">
+      Honestly Ltd, London, United Kingdom. Independently tested. Traceable to the hive.<br>
+      You&rsquo;re getting this because you placed order {{ order_name }}.
+    </div>
+  </td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

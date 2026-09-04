@@ -1,0 +1,28 @@
+{
+  "cart_url": "https://honestlymanuka.com/cart/c/preview-recovery-link",
+  "currency": "GBP",
+  "total": 174.96,
+  "items": [
+    {
+      "name": "350+ MGO Mānuka Honey (Defensive)",
+      "image": "https://cdn.shopify.com/s/files/1/0942/8153/1730/files/250-350_-_isolated.png?v=1776934842",
+      "variant_id_name": "250g",
+      "quantity": 1,
+      "price": 31.99
+    },
+    {
+      "name": "550+ MGO Mānuka Honey (Restorative)",
+      "image": "https://cdn.shopify.com/s/files/1/0942/8153/1730/files/250-550_-_isolated.png?v=1776934849",
+      "variant_id_name": "500g",
+      "quantity": 2,
+      "price": 64.99
+    },
+    {
+      "name": "Get Well Spoon®",
+      "image": "https://cdn.shopify.com/s/files/1/0942/8153/1730/files/GWS-front_-_isolated.png?v=1779811342",
+      "variant_id_name": "Default Title",
+      "quantity": 1,
+      "price": 12.99
+    }
+  ]
+}

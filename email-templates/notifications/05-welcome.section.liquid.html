@@ -1,0 +1,691 @@
+<!-- ============================================================================
+     05 · Welcome — Shopify Messaging CUSTOM LIQUID SECTION
+     Paste the whole of this file into the Custom Liquid section's Code box.
+
+     Adapted from 05-welcome.html, the same way 03 was. Shopify wraps this in
+     its own shell, so there is no <head> and no <style> — every rule inline,
+     no media queries, no web fonts. Silka/Plantin/Barlow stay first in each
+     stack and fall back to Helvetica/Georgia today.
+
+     There is no Liquid in this file at all — it needs no cart or customer
+     data, so nothing can fail to populate and nothing needs a test send to
+     confirm. The .liquid. in the name is where it goes, not what's in it.
+
+     Set the email background to #E9E4DA to match the other sends.
+     Preview text field: Welcome in. £5 towards your first jar. No strings, just honey.
+
+     WHAT CHANGED FROM 05-welcome.html
+
+       1. Side padding 56px -> 32px, H1 38px -> 32px. The .px and .h1 mobile
+          overrides are gone, so the desktop values had to come down.
+       2. "Or use WELCOME5 at checkout" moved below the button. It used
+          .stack to drop under on mobile; without it, it would squash beside.
+       3. Hero and product images made fluid (width:100%;max-width:Npx) since
+          .img-full no longer exists to scale them down.
+       4. The Klaviyo {UNSUBSCRIBE} and {PREFERENCES} links are removed — they
+          are not Shopify variables, and Liquid would have rendered them as
+          empty hrefs. Shopify's own footer section supplies unsubscribe, so
+          keep it in place and style it navy as on email 03.
+       5. Preheader div removed — use the editor's "Preview text" field.
+
+       6. THE THREE-STRENGTH ROW IS NOW STACKED, not 3-across. This is the
+          one real design change and it was forced: .range existed purely to
+          break that row into full-width blocks under 480px, and there is no
+          media query here to do it. Left 3-across, each cell would be ~85px
+          wide on a phone holding a 128px image and a two-sentence caption.
+          The stacked rows match the cart rows in the 03 section, so the pair
+          now read as one system. To go back to 3-across, restore the single
+          <tr> of three width="33%" cells from 05-welcome.html and accept
+          that it will be cramped on mobile.
+
+       7. INTRO COPY REWRITTEN. Was "We're beekeepers first, marketers second
+          [...] and a promise to only write when there's something worth
+          reading." Three problems.
+
+          The identity claim overstated it. The truth, per the founders: one
+          founder keeps bees, everyone else is a Manuka enthusiast. "We're
+          beekeepers" flattens that into something the About page itself
+          contradicts twice over, and a claim a curious reader can catch is
+          the least "real" thing an email can do. The line now says the
+          actual arrangement, which is both truer and funnier.
+
+          The promise duplicated the "What you've signed up for" block below,
+          which makes the same point concretely. Made twice, both land
+          weaker, so the later block keeps it alone.
+
+          And "we'll keep this short" was telling, not showing. The line is
+          now short instead of announcing that it will be.
+
+          HOUSE RULE, set here: no em dashes in body copy. The existing voice
+          never used them ("Honey doesn't rush; neither do we") and they read
+          as machine-written. Full stops and semicolons only. Comments like
+          this one are exempt.
+
+          The About page still needs a decision. It opens by calling Honestly
+          a team of beekeepers, then twice describes buying from them. Now
+          that the real answer is known, neither version is right. The site
+          and the emails should agree.
+
+       8. Hero alt text corrected. The image was swapped to em-hero-jar.png
+          (hands holding a Restorative 550+ jar); the alt still described
+          hands over an open hive. Alt text matters more in email than on the
+          web — blocked images are the default in a lot of clients.
+
+     MAINTENANCE — prices are hardcoded, as in the source. Verified against
+     the live products 2026-08-20: Defensive 250g £31.99, Restorative 250g
+     £44.99, Intensive 250g £64.99. WELCOME5 verified the same day: active,
+     £5.00 off, once per customer, no end date. Re-check if any of those move.
+
+     Do not write Liquid tag syntax in these comments. HTML comments do not
+     hide Liquid from the parser — an unclosed tag in here breaks the save.
+============================================================================ -->
+
+<table
+    role="presentation"
+    width="100%"
+    cellpadding="0"
+    cellspacing="0"
+    border="0"
+    style="background: #e9e4da"
+>
+    <tr>
+        <td align="center" style="padding: 0">
+            <table
+                role="presentation"
+                width="600"
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="
+                    width: 100%;
+                    max-width: 600px;
+                    background: #fffdf8;
+                    font-family:
+                        &quot;Silka&quot;, Helvetica, Arial, sans-serif;
+                "
+            >
+                <tr>
+                    <td
+                        style="
+                            background: #ffffff;
+                            padding: 20px 32px;
+                            border-bottom: 1px solid rgba(9, 87, 195, 0.16);
+                        "
+                    >
+                        <table
+                            role="presentation"
+                            width="100%"
+                            cellpadding="0"
+                            cellspacing="0"
+                            border="0"
+                        >
+                            <tr>
+                                <td width="46" style="width: 46px">
+                                    <img
+                                        src="https://cdn.shopify.com/s/files/1/0942/8153/1730/files/logo-hex-blue.png?width=92"
+                                        width="46"
+                                        alt="Honestly M&#257;nuka Honey"
+                                        style="
+                                            display: block;
+                                            width: 46px;
+                                            height: auto;
+                                        "
+                                    />
+                                </td>
+                                <td
+                                    style="
+                                        padding-left: 14px;
+                                        font-size: 9.5px;
+                                        font-weight: 600;
+                                        letter-spacing: 0.22em;
+                                        line-height: 1.65;
+                                        color: #0957c3;
+                                        text-transform: uppercase;
+                                        font-family:
+                                            &quot;Barlow&quot;,
+                                            &quot;Helvetica Neue&quot;,
+                                            Helvetica, Arial, sans-serif;
+                                    "
+                                >
+                                    Raw New Zealand<br />Monofloral M&#257;nuka
+                                    Honey
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="padding: 0">
+                        <img
+                            src="https://cdn.shopify.com/s/files/1/0942/8153/1730/files/em-hero-jar.png?width=1200"
+                            width="600"
+                            alt="Hands holding a jar of Honestly Restorative 550+ MGO M&#257;nuka honey"
+                            style="
+                                display: block;
+                                width: 100%;
+                                max-width: 600px;
+                                height: auto;
+                            "
+                        />
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="background: #0957c3; padding: 40px 32px 44px">
+                        <div
+                            style="
+                                font-size: 10px;
+                                font-weight: 600;
+                                letter-spacing: 0.26em;
+                                color: #ffcd00;
+                                text-transform: uppercase;
+                                font-family:
+                                    &quot;Barlow&quot;,
+                                    &quot;Helvetica Neue&quot;, Helvetica,
+                                    Arial, sans-serif;
+                                padding-bottom: 16px;
+                            "
+                        >
+                            Welcome in
+                        </div>
+                        <div
+                            style="
+                                font-family:
+                                    &quot;Plantin MT Pro&quot;, Georgia,
+                                    &quot;Times New Roman&quot;, serif;
+                                font-size: 32px;
+                                line-height: 1.12;
+                                letter-spacing: -0.015em;
+                                color: #fffdf8;
+                            "
+                        >
+                            A little Honestly<br />in your inbox.
+                        </div>
+                        <div
+                            style="
+                                font-family:
+                                    &quot;Silka&quot;, Helvetica, Arial,
+                                    sans-serif;
+                                font-size: 16px;
+                                line-height: 1.6;
+                                color: #fffdf8;
+                                padding-top: 22px;
+                            "
+                        >
+                            One of us keeps bees. The rest of us just
+                            won&rsquo;t stop talking about M&#257;nuka.
+                            Here&rsquo;s &pound;5 towards your first jar.
+                        </div>
+                        <table
+                            role="presentation"
+                            width="100%"
+                            cellpadding="0"
+                            cellspacing="0"
+                            border="0"
+                        >
+                            <tr>
+                                <td style="padding: 28px 0 0">
+                                    <table
+                                        role="presentation"
+                                        cellpadding="0"
+                                        cellspacing="0"
+                                        border="0"
+                                    >
+                                        <tr>
+                                            <td
+                                                align="center"
+                                                style="
+                                                    background: #ffcd00;
+                                                    border-radius: 1000px;
+                                                "
+                                            >
+                                                <!--[if mso
+                                                    ]><v:roundrect
+                                                        xmlns:v="urn:schemas-microsoft-com:vml"
+                                                        xmlns:w="urn:schemas-microsoft-com:office:word"
+                                                        href="https://honestlymanuka.com/discount/WELCOME5"
+                                                        style="
+                                                            height: 48px;
+                                                            v-text-anchor: middle;
+                                                            width: 230px;
+                                                        "
+                                                        arcsize="50%"
+                                                        stroke="f"
+                                                        fillcolor="#FFCD00"
+                                                        ><w:anchorlock />
+                                                        <center
+                                                            style="
+                                                                color: #073f8f;
+                                                                font-family:
+                                                                    Helvetica,
+                                                                    Arial,
+                                                                    sans-serif;
+                                                                font-size: 12px;
+                                                                font-weight: bold;
+                                                                letter-spacing: 2px;
+                                                            "
+                                                        >
+                                                            Claim your &pound;5
+                                                            &rarr;
+                                                        </center></v:roundrect
+                                                    ><!
+                                                [endif]-->
+                                                <!--[if !mso]><!-- --><a
+                                                    href="https://honestlymanuka.com/discount/WELCOME5"
+                                                    style="
+                                                        display: inline-block;
+                                                        padding: 15px 30px;
+                                                        font-size: 11.5px;
+                                                        font-weight: 700;
+                                                        letter-spacing: 0.2em;
+                                                        text-transform: uppercase;
+                                                        color: #073f8f;
+                                                        text-decoration: none;
+                                                    "
+                                                    >Claim your &pound;5
+                                                    &rarr;</a
+                                                ><!--<![endif]-->
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td
+                                    style="
+                                        padding: 16px 0 0;
+                                        font-size: 12.5px;
+                                        line-height: 1.6;
+                                        color: rgba(255, 253, 248, 0.72);
+                                    "
+                                >
+                                    Or use
+                                    <span
+                                        style="
+                                            font-weight: 700;
+                                            letter-spacing: 0.12em;
+                                            color: #ffcd00;
+                                        "
+                                        >WELCOME5</span
+                                    >
+                                    at checkout. Valid on any strength, once.
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="padding: 40px 32px 8px">
+                        <div
+                            style="
+                                font-size: 10px;
+                                font-weight: 600;
+                                letter-spacing: 0.26em;
+                                color: #0957c3;
+                                text-transform: uppercase;
+                                font-family:
+                                    &quot;Barlow&quot;,
+                                    &quot;Helvetica Neue&quot;, Helvetica,
+                                    Arial, sans-serif;
+                                padding-bottom: 8px;
+                            "
+                        >
+                            Where to start
+                        </div>
+                        <div
+                            style="
+                                font-family:
+                                    &quot;Plantin MT Pro&quot;, Georgia,
+                                    &quot;Times New Roman&quot;, serif;
+                                font-size: 22px;
+                                line-height: 1.25;
+                                color: #14213d;
+                            "
+                        >
+                            Three strengths. All M&#257;nuka.
+                        </div>
+
+                        <table
+                            role="presentation"
+                            width="100%"
+                            cellpadding="0"
+                            cellspacing="0"
+                            border="0"
+                            style="
+                                margin-top: 22px;
+                                border-top: 1px solid rgba(9, 87, 195, 0.18);
+                            "
+                        >
+                            <tr>
+                                <td
+                                    width="120"
+                                    style="width: 120px; padding: 18px 0"
+                                >
+                                    <img
+                                        src="https://cdn.shopify.com/s/files/1/0942/8153/1730/files/250-350_-_isolated.png?v=1776934842&amp;width=256"
+                                        width="112"
+                                        alt="Defensive 350+ MGO"
+                                        style="
+                                            display: block;
+                                            width: 112px;
+                                            height: auto;
+                                        "
+                                    />
+                                </td>
+                                <td
+                                    style="
+                                        padding: 18px 0 18px 14px;
+                                        vertical-align: middle;
+                                    "
+                                >
+                                    <div
+                                        style="
+                                            font-family:
+                                                &quot;Plantin MT Pro&quot;,
+                                                Georgia,
+                                                &quot;Times New Roman&quot;,
+                                                serif;
+                                            font-size: 18px;
+                                            color: #14213d;
+                                            line-height: 1.2;
+                                        "
+                                    >
+                                        Defensive 350+
+                                    </div>
+                                    <div
+                                        style="
+                                            font-size: 9.5px;
+                                            font-weight: 600;
+                                            letter-spacing: 0.2em;
+                                            color: #7a6a4f;
+                                            text-transform: uppercase;
+                                            font-family:
+                                                &quot;Barlow&quot;,
+                                                &quot;Helvetica Neue&quot;,
+                                                Helvetica, Arial, sans-serif;
+                                            padding-top: 8px;
+                                        "
+                                    >
+                                        Gentle &bull; Mellow &bull; Caramel
+                                    </div>
+                                    <div
+                                        style="
+                                            font-size: 13px;
+                                            line-height: 1.55;
+                                            color: #5d6474;
+                                            padding-top: 8px;
+                                        "
+                                    >
+                                        &pound;31.99
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td
+                                    width="120"
+                                    style="
+                                        width: 120px;
+                                        padding: 18px 0;
+                                        border-top: 1px solid
+                                            rgba(9, 87, 195, 0.18);
+                                    "
+                                >
+                                    <img
+                                        src="https://cdn.shopify.com/s/files/1/0942/8153/1730/files/250-550_-_isolated.png?v=1776934849&amp;width=256"
+                                        width="112"
+                                        alt="Restorative 550+ MGO"
+                                        style="
+                                            display: block;
+                                            width: 112px;
+                                            height: auto;
+                                        "
+                                    />
+                                </td>
+                                <td
+                                    style="
+                                        padding: 18px 0 18px 14px;
+                                        vertical-align: middle;
+                                        border-top: 1px solid
+                                            rgba(9, 87, 195, 0.18);
+                                    "
+                                >
+                                    <div
+                                        style="
+                                            font-family:
+                                                &quot;Plantin MT Pro&quot;,
+                                                Georgia,
+                                                &quot;Times New Roman&quot;,
+                                                serif;
+                                            font-size: 18px;
+                                            color: #14213d;
+                                            line-height: 1.2;
+                                        "
+                                    >
+                                        Restorative 550+
+                                    </div>
+                                    <div
+                                        style="
+                                            font-size: 9.5px;
+                                            font-weight: 600;
+                                            letter-spacing: 0.2em;
+                                            color: #7a6a4f;
+                                            text-transform: uppercase;
+                                            font-family:
+                                                &quot;Barlow&quot;,
+                                                &quot;Helvetica Neue&quot;,
+                                                Helvetica, Arial, sans-serif;
+                                            padding-top: 8px;
+                                        "
+                                    >
+                                        Warm &bull; Smooth &bull; Woody
+                                    </div>
+                                    <div
+                                        style="
+                                            font-size: 13px;
+                                            line-height: 1.55;
+                                            color: #5d6474;
+                                            padding-top: 8px;
+                                        "
+                                    >
+                                        &pound;44.99
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td
+                                    width="120"
+                                    style="
+                                        width: 120px;
+                                        padding: 18px 0;
+                                        border-top: 1px solid
+                                            rgba(9, 87, 195, 0.18);
+                                    "
+                                >
+                                    <img
+                                        src="https://cdn.shopify.com/s/files/1/0942/8153/1730/files/250-850_-_isolated_6e082f13-e7d9-4ed6-bd86-e203ac15809c.png?v=1779811340&amp;width=256"
+                                        width="112"
+                                        alt="Intensive 850+ MGO"
+                                        style="
+                                            display: block;
+                                            width: 112px;
+                                            height: auto;
+                                        "
+                                    />
+                                </td>
+                                <td
+                                    style="
+                                        padding: 18px 0 18px 14px;
+                                        vertical-align: middle;
+                                        border-top: 1px solid
+                                            rgba(9, 87, 195, 0.18);
+                                    "
+                                >
+                                    <div
+                                        style="
+                                            font-family:
+                                                &quot;Plantin MT Pro&quot;,
+                                                Georgia,
+                                                &quot;Times New Roman&quot;,
+                                                serif;
+                                            font-size: 18px;
+                                            color: #14213d;
+                                            line-height: 1.2;
+                                        "
+                                    >
+                                        Intensive 850+
+                                    </div>
+                                    <div
+                                        style="
+                                            font-size: 9.5px;
+                                            font-weight: 600;
+                                            letter-spacing: 0.2em;
+                                            color: #7a6a4f;
+                                            text-transform: uppercase;
+                                            font-family:
+                                                &quot;Barlow&quot;,
+                                                &quot;Helvetica Neue&quot;,
+                                                Helvetica, Arial, sans-serif;
+                                            padding-top: 8px;
+                                        "
+                                    >
+                                        Rich &bull; Earthy &bull; Deep
+                                    </div>
+                                    <div
+                                        style="
+                                            font-size: 13px;
+                                            line-height: 1.55;
+                                            color: #5d6474;
+                                            padding-top: 8px;
+                                        "
+                                    >
+                                        &pound;64.99
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="padding: 28px 32px 40px">
+                        <table
+                            role="presentation"
+                            width="100%"
+                            cellpadding="0"
+                            cellspacing="0"
+                            border="0"
+                            style="background: #f6f1e6"
+                        >
+                            <tr>
+                                <td style="padding: 26px 28px">
+                                    <div
+                                        style="
+                                            font-size: 10px;
+                                            font-weight: 600;
+                                            letter-spacing: 0.26em;
+                                            color: #0957c3;
+                                            text-transform: uppercase;
+                                            font-family:
+                                                &quot;Barlow&quot;,
+                                                &quot;Helvetica Neue&quot;,
+                                                Helvetica, Arial, sans-serif;
+                                            padding-bottom: 12px;
+                                        "
+                                    >
+                                        What you&rsquo;ve signed up for
+                                    </div>
+                                    <div
+                                        style="
+                                            font-family:
+                                                &quot;Plantin MT Pro&quot;,
+                                                Georgia,
+                                                &quot;Times New Roman&quot;,
+                                                serif;
+                                            font-size: 15.5px;
+                                            line-height: 1.6;
+                                            color: #4a5162;
+                                        "
+                                    >
+                                        Batch news when a harvest lands, the odd
+                                        recipe, and honest answers about MGO. No
+                                        daily deals, no countdown timers. Honey
+                                        doesn&rsquo;t rush and neither do we.
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="background: #073f8f; padding: 32px">
+                        <div
+                            style="
+                                font-size: 10px;
+                                font-weight: 600;
+                                letter-spacing: 0.22em;
+                                line-height: 1.6;
+                                text-transform: uppercase;
+                                font-family:
+                                    &quot;Barlow&quot;,
+                                    &quot;Helvetica Neue&quot;, Helvetica,
+                                    Arial, sans-serif;
+                                color: #ffcd00;
+                            "
+                        >
+                            Natural wellness, one honest dollop at a time.
+                        </div>
+                        <div
+                            style="
+                                font-size: 12.5px;
+                                line-height: 1.9;
+                                color: rgba(255, 253, 248, 0.72);
+                                padding-top: 18px;
+                            "
+                        >
+                            Questions before your first jar? Reply, and
+                            we&rsquo;ll come back to you within one working
+                            day.<br />
+                            <a
+                                href="https://honestlymanuka.com"
+                                style="
+                                    color: #fffdf8;
+                                    text-decoration: none;
+                                    border-bottom: 1px solid
+                                        rgba(255, 253, 248, 0.4);
+                                "
+                                >honestlymanuka.com</a
+                            >
+                            &nbsp;&middot;&nbsp;
+                            <a
+                                href="https://instagram.com/honestlymanuka"
+                                style="
+                                    color: #fffdf8;
+                                    text-decoration: none;
+                                    border-bottom: 1px solid
+                                        rgba(255, 253, 248, 0.4);
+                                "
+                                >@honestlymanuka</a
+                            >
+                        </div>
+                        <div
+                            style="
+                                font-size: 11px;
+                                line-height: 1.8;
+                                color: rgba(255, 253, 248, 0.45);
+                                padding-top: 20px;
+                                border-top: 1px solid rgba(255, 253, 248, 0.18);
+                                margin-top: 22px;
+                            "
+                        >
+                            Honestly Ltd, London, United Kingdom. Independently
+                            tested. Traceable to the hive.
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>

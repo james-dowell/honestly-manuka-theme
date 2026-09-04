@@ -1,0 +1,24 @@
+YOUR JAR IS ON THE MOVE
+
+{% assign has_tracking = false %}{% if fulfillment.tracking_numbers.size > 0 %}{% assign has_tracking = true %}{% endif %}{% if has_tracking and fulfillment.tracking_urls.size > 0 %}{% assign track_url = fulfillment.tracking_urls.first %}{% else %}{% assign track_url = order_status_url %}{% endif %}
+The bees did their bit. Now it's the courier's turn.
+
+Your jar has left us, {{ customer.first_name }}. It travelled 11,000 miles from Northland to get this far; the last few should take 1-2 working days.
+
+Follow the jar: {{ track_url }}
+{% if has_tracking %}{% if fulfillment.tracking_company != blank %}{{ fulfillment.tracking_company }}
+{% endif %}{% for number in fulfillment.tracking_numbers %}Tracking: {{ number }}
+{% endfor %}{% endif %}
+IN THIS SHIPMENT
+{% for line in fulfillment.fulfillment_line_items %}{% assign notes = line.line_item.product.metafields.custom.tasting_notes %}{% if notes == blank %}{% if line.line_item.title contains 'Defensive' %}{% assign notes = 'Gentle / Mellow / Caramel' %}{% elsif line.line_item.title contains 'Restorative' %}{% assign notes = 'Warm / Smooth / Woody' %}{% elsif line.line_item.title contains 'Intensive' %}{% assign notes = 'Rich / Earthy / Deep' %}{% endif %}{% endif %}
+{{ line.line_item.product.title | default: line.line_item.title }}{% if notes != blank %} ({{ notes }}){% endif %}{% if line.line_item.variant.title != 'Default Title' %} - {{ line.line_item.variant.title }} jar{% endif %} - Qty {{ line.quantity }}
+{% endfor %}
+Heading to {{ shipping_address.name }}, {{ shipping_address.address1 }}, {{ shipping_address.city }} {{ shipping_address.zip }}.{% if fulfillment.item_count < item_count %} The rest of your order is still being packed, and we'll email again when it leaves us.{% endif %}
+
+WHILE YOU WAIT
+Clear a spot by the kettle. Manuka likes room temperature, hates direct sun, and needs no fridge. It kept for months in the hive without one.
+
+Courier gone quiet? Reply to this email. A person reads it.
+honestlymanuka.com | @honestlymanuka
+Honestly Ltd, London, United Kingdom. Independently tested. Traceable to the hive.
+You're getting this because you placed order {{ order_name }}.
