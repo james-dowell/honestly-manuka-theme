@@ -114,6 +114,7 @@
             "qty_decrease": "Decrease quantity",
             "qty_increase": "Increase quantity",
             "qty_label": "Quantity",
+            "strength_heading": "Strength",
             "review_verified": "Verified customer",
             "review_show": "Show review {{ n }}"
         },
