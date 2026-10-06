@@ -502,6 +502,268 @@
 
       {%- endform -%}
 
+      {%- comment -%}
+        Pairs-with card. One add-on product (the spoon) is offered on every
+        product page; on the add-on's own page the direction flips and a jar
+        is offered instead, with its sibling strengths as options. A
+        custom.pairs_with metafield on the product overrides the companion,
+        then Search & Discovery's complementary products. "Add both" puts
+        both lines in the cart in one request and opens the drawer.
+      {%- endcomment -%}
+      {%- assign pair_on_addon_page = false -%}
+      {%- if section.settings.pairing_product != blank and section.settings.pairing_product.id == product.id -%}
+        {%- assign pair_on_addon_page = true -%}
+      {%- endif -%}
+      {%- assign pair_scope_ok = true -%}
+      {%- if section.settings.pairing_scope == 'addon_only' and pair_on_addon_page == false -%}
+        {%- assign pair_scope_ok = false -%}
+      {%- elsif section.settings.pairing_scope == 'others_only' and pair_on_addon_page -%}
+        {%- assign pair_scope_ok = false -%}
+      {%- endif -%}
+      {%- if section.settings.show_pairing and pair_scope_ok -%}
+        {%- assign pair_product = product.metafields.custom.pairs_with.value -%}
+        {%- assign pair_heading = section.settings.pairing_heading -%}
+        {%- assign pair_text = section.settings.pairing_text -%}
+        {%- if pair_on_addon_page -%}
+          {%- assign pair_heading = section.settings.pairing_heading_reverse -%}
+          {%- assign pair_text = section.settings.pairing_text_reverse -%}
+          {%- if pair_product == blank -%}
+            {%- assign pair_product = section.settings.pairing_product_reverse -%}
+          {%- endif -%}
+        {%- elsif pair_product == blank -%}
+          {%- assign pair_product = section.settings.pairing_product -%}
+        {%- endif -%}
+        {%- if pair_product == blank -%}
+          {%- assign pair_product = product.metafields.shopify--discovery--product_recommendation.complementary_products.value | first -%}
+        {%- endif -%}
+
+        {%- comment -%}
+          A bundle product is never a valid companion: the card sells the bundle
+          *for* the companion, so picking the bundle here would price it twice.
+        {%- endcomment -%}
+        {%- if pair_product != blank and pair_product.type == 'Bundle' -%}
+          {%- assign pair_product = blank -%}
+        {%- endif -%}
+        {%- if pair_product != blank and pair_product.id != product.id and pair_product.available -%}
+          {%- assign pair_variant = pair_product.selected_or_first_available_variant -%}
+
+          {%- comment -%}
+            Sibling strengths: only when the companion sits in a range collection
+            that the current product does not, so the pills never offer the jar
+            the shopper is already looking at.
+          {%- endcomment -%}
+          {%- assign pair_collection = section.settings.strength_collection -%}
+          {%- if pair_collection == blank -%}
+            {%- for candidate in pair_product.collections -%}
+              {%- if candidate.all_products_count > 1 -%}
+                {%- assign pair_collection = candidate -%}
+                {%- break -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+          {%- assign pair_show_pills = false -%}
+          {%- if pair_collection != blank and pair_collection.all_products_count > 1 -%}
+            {%- assign pair_show_pills = true -%}
+            {%- assign pair_has_companion = false -%}
+            {%- for item in pair_collection.products limit: 6 -%}
+              {%- if item.id == product.id -%}
+                {%- assign pair_show_pills = false -%}
+              {%- elsif item.id == pair_product.id -%}
+                {%- assign pair_has_companion = true -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- unless pair_has_companion -%}
+              {%- assign pair_show_pills = false -%}
+            {%- endunless -%}
+          {%- endif -%}
+
+          {%- comment -%}
+            Bundle pricing. Each jar carries a custom.spoon_bundle metafield pointing
+            at its Shopify Bundles product (spoon + jar at the bundle price). When a
+            bundle variant exists for the size in question, "Add both" adds that one
+            line instead of two, so the saving is the bundle's own price against its
+            compare-at and needs no discount to be in step with checkout. Without a
+            bundle the card still works, adding two lines at full price.
+          {%- endcomment -%}
+          {%- if pair_on_addon_page -%}
+            {%- assign pair_bundle_owner = pair_product -%}
+            {%- assign pair_bundle_size = pair_variant.title -%}
+          {%- else -%}
+            {%- assign pair_bundle_owner = product -%}
+            {%- assign pair_bundle_size = current_variant.title -%}
+          {%- endif -%}
+          {%- assign pair_bundle = pair_bundle_owner.metafields.custom.spoon_bundle.value -%}
+          {%- capture pair_bundle_json -%}{% render 'bundle-variant', bundle: pair_bundle, size: pair_bundle_size, field: 'json' %}{%- endcapture -%}
+          {%- capture pair_bundle_price -%}{% render 'bundle-variant', bundle: pair_bundle, size: pair_bundle_size, field: 'price' %}{%- endcapture -%}
+          {%- comment -%}
+            The "was" price is the live sum of the two products, not the bundle's
+            stored compare-at, so a jar price change can never leave the card
+            claiming a saving that isn't there. The bundle's own price is always
+            what's charged.
+          {%- endcomment -%}
+          {%- assign pair_full = current_variant.price | plus: pair_variant.price -%}
+          {%- if pair_bundle_price != blank -%}
+            {%- assign pair_total = pair_bundle_price | plus: 0 -%}
+          {%- else -%}
+            {%- assign pair_total = pair_full -%}
+          {%- endif -%}
+          {%- assign pair_saving = pair_full | minus: pair_total -%}
+          {%- assign pair_pct = 0 -%}
+          {%- if pair_saving > 0 and pair_full > 0 -%}
+            {%- assign pair_pct = pair_saving | times: 100.0 | divided_by: pair_full | round -%}
+          {%- endif -%}
+          {%- assign pair_delivery_min = section.settings.pairing_free_delivery_from | default: 0 | times: 100 -%}
+
+          {%- comment -%}
+            On a jar page the size pills change which bundle variant applies, so
+            hand the script one entry per size.
+          {%- endcomment -%}
+          {%- capture pair_bundle_map -%}
+            {%- unless pair_on_addon_page -%}
+              {%- assign map_has_entry = false -%}
+              {%- for variant in product.variants -%}
+                {%- capture map_entry -%}{% render 'bundle-variant', bundle: pair_bundle, size: variant.title, field: 'json' %}{%- endcapture -%}
+                {%- if map_entry != blank -%}
+                  {%- if map_has_entry -%},{%- endif -%}"{{ variant.id }}":{{ map_entry }}
+                  {%- assign map_has_entry = true -%}
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endunless -%}
+          {%- endcapture -%}
+          {%- comment -%} Braces live in the capture: a literal brace inside an output tag ends the tag early {%- endcomment -%}
+          {%- capture pair_bundle_map -%}{ {{- pair_bundle_map | strip -}} }{%- endcapture -%}
+          <div
+            class="product__pair"
+            data-pair
+            data-main-price="{{ current_variant.price }}"
+            data-pair-variant="{{ pair_variant.id }}"
+            data-pair-price="{{ pair_variant.price }}"
+            data-pair-bundle="{{ pair_bundle_json | strip | escape }}"
+            data-pair-bundle-map="{{ pair_bundle_map | escape }}"
+          >
+            {%- if pair_heading != blank -%}
+              <h2 class="product__pair-heading">{{ pair_heading | escape }}</h2>
+            {%- endif -%}
+            {%- if pair_text != blank -%}
+              <p class="product__pair-text">{{ pair_text | escape }}</p>
+            {%- endif -%}
+
+            <div class="product__pair-card">
+              <span class="product__pair-badge" data-pair-badge data-label="{{ 'sections.product.pair_badge' | t: pct: '[pct]' | escape }}"{% if pair_pct <= 0 %} hidden{% endif %}>
+                {{- 'sections.product.pair_badge' | t: pct: pair_pct -}}
+              </span>
+              <a class="product__pair-media" href="{{ pair_product.url }}" data-pair-link tabindex="-1" aria-hidden="true">
+                {%- if pair_product.featured_image -%}
+                  <img
+                    class="product__pair-img"
+                    src="{{ pair_product.featured_image | image_url: width: 160 }}"
+                    srcset="{{ pair_product.featured_image | image_url: width: 160 }} 1x, {{ pair_product.featured_image | image_url: width: 320 }} 2x"
+                    width="88"
+                    height="88"
+                    alt=""
+                    loading="lazy"
+                    data-pair-img
+                  >
+                {%- endif -%}
+              </a>
+              <div class="product__pair-info">
+                <a class="product__pair-title" href="{{ pair_product.url }}" data-pair-link data-pair-title>{{ pair_product.title | escape }}</a>
+                <span class="product__pair-meta">
+                  <span data-pair-variant-title{% if pair_variant.title == 'Default Title' %} hidden{% endif %}>{{ pair_variant.title | escape }}</span>
+                  <span data-pair-price-label>{{ pair_variant.price | money }}</span>
+                </span>
+              </div>
+
+              {%- if pair_show_pills -%}
+                <div class="product__pair-options" role="group" aria-label="{{ 'sections.product.strength_heading' | t | escape }}">
+                  {%- for item in pair_collection.products limit: 6 -%}
+                    {%- if item.available == false -%}{%- continue -%}{%- endif -%}
+                    {%- comment -%}
+                      Same size across every strength so the pills compare like for
+                      like; a strength that's sold out in that size is shown but
+                      disabled rather than silently switching size.
+                    {%- endcomment -%}
+                    {%- assign item_variant = item.variants.first -%}
+                    {%- for candidate in item.variants -%}
+                      {%- if candidate.title == pair_variant.title -%}
+                        {%- assign item_variant = candidate -%}
+                        {%- break -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                    {%- capture item_bundle_json -%}{% render 'bundle-variant', bundle: item.metafields.custom.spoon_bundle.value, size: item_variant.title, field: 'json' %}{%- endcapture -%}
+                    {%- comment -%} Same label rule as the strength nav: metafield, else the grade from the title {%- endcomment -%}
+                    {%- assign pill_label = item.metafields.custom.strength_label -%}
+                    {%- if pill_label == blank -%}
+                      {%- if item.title contains '(' -%}
+                        {%- assign title_words = item.title | split: ' ' -%}
+                        {%- assign pill_label = title_words[0] | append: ' ' | append: title_words[1] -%}
+                      {%- else -%}
+                        {%- assign pill_label = item.title -%}
+                      {%- endif -%}
+                    {%- endif -%}
+                    <button
+                      type="button"
+                      class="product__pair-pill{% if item.id == pair_product.id %} product__pair-pill--active{% endif %}{% unless item_variant.available %} product__pair-pill--sold-out{% endunless %}"
+                      data-pair-option
+                      {% unless item_variant.available %}disabled title="{{ 'sections.product.sold_out' | t | escape }}"{% endunless %}
+                      data-pair-variant="{{ item_variant.id }}"
+                      data-pair-price="{{ item_variant.price }}"
+                      data-pair-title="{{ item.title | escape }}"
+                      data-pair-variant-title="{% unless item_variant.title == 'Default Title' %}{{ item_variant.title | escape }}{% endunless %}"
+                      data-pair-url="{{ item.url }}"
+                      data-pair-bundle="{{ item_bundle_json | strip | escape }}"
+                      {%- if item.featured_image %}
+                      data-pair-img="{{ item.featured_image | image_url: width: 160 }}"
+                      data-pair-img-large="{{ item.featured_image | image_url: width: 320 }}"
+                      {%- endif %}
+                      aria-pressed="{% if item.id == pair_product.id %}true{% else %}false{% endif %}"
+                    >
+                      {{- pill_label | strip -}}
+                      {%- unless item_variant.available -%}
+                        <span class="product__pair-pill-note">{{ 'sections.product.sold_out' | t }}</span>
+                      {%- endunless -%}
+                    </button>
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+
+              <p
+                class="product__pair-saving"
+                data-pair-saving
+                data-label="{{ 'sections.product.pair_saving' | t: amount: '[amount]' | escape }}"
+                data-label-delivery="{{ 'sections.product.pair_saving_delivery' | t: amount: '[amount]' | escape }}"
+                data-delivery-min="{{ pair_delivery_min }}"
+                {% if pair_saving <= 0 %}hidden{% endif %}
+              >
+                {%- assign pair_saving_money = pair_saving | money -%}
+                <s data-pair-was>{{ pair_full | money }}</s>
+                <span data-pair-saving-text>
+                  {%- if pair_delivery_min > 0 and pair_total >= pair_delivery_min -%}
+                    {{- 'sections.product.pair_saving_delivery' | t: amount: pair_saving_money -}}
+                  {%- else -%}
+                    {{- 'sections.product.pair_saving' | t: amount: pair_saving_money -}}
+                  {%- endif -%}
+                </span>
+              </p>
+              <button
+                type="button"
+                class="product__pair-btn"
+                data-pair-add
+                data-label="{{ 'sections.product.pair_add_both' | t: price: '[price]' | escape }}"
+                data-label-adding="{{ 'sections.product.pair_adding' | t | escape }}"
+                {% unless current_variant.available %}disabled data-main-sold-out{% endunless %}
+              >
+                {%- assign pair_total_money = pair_total | money -%}
+                {{- 'sections.product.pair_add_both' | t: price: pair_total_money -}}
+              </button>
+              {%- if section.settings.pairing_note != blank -%}
+                <p class="product__pair-note">{{ section.settings.pairing_note | escape }}</p>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+
       {%- comment -%} Extended description (rich text metafield) below the buy box {%- endcomment -%}
       {%- if product.metafields.custom.description_details != blank -%}
         <div class="product__description product__description--details rte">
@@ -1215,6 +1477,209 @@
   }
 
   .product__review-dot--active { background: var(--color-accent); }
+
+  /* ── Pairs-with card ────────────────────────────────── */
+  .product__pair {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+  }
+
+  .product__pair-heading {
+    font-family: var(--font-accent--family, serif);
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.2;
+    margin: 0;
+    color: #0E0300;
+  }
+
+  .product__pair-text {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #666;
+    margin: 0;
+  }
+
+  /* White bordered card so it reads as the buy box's sibling, not a third
+     purchase option */
+  .product__pair-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 1rem;
+    row-gap: 0.875rem;
+    margin-top: 0.625rem;
+    padding: 1rem 1.25rem;
+    border: 1.5px solid #e0dbd3;
+    border-radius: 1.25rem;
+    background: #fff;
+  }
+
+  .product__pair-media {
+    display: block;
+    width: 88px;
+    height: 88px;
+    border-radius: 0.75rem;
+    background: #F7F3ED;
+    overflow: hidden;
+  }
+
+  .product__pair-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    padding: 0.25rem;
+    box-sizing: border-box;
+  }
+
+  .product__pair-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .product__pair-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #0E0300;
+    text-decoration: none;
+  }
+
+  .product__pair-title:hover {
+    text-decoration: underline;
+  }
+
+  .product__pair-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.35rem;
+    font-size: 0.8125rem;
+    color: #666;
+  }
+
+  .product__pair-meta [data-pair-variant-title]:not([hidden])::after {
+    content: '\00b7';
+    margin-left: 0.35rem;
+  }
+
+  /* Strength pills: compact stadium buttons, same active treatment as the
+     size pills above */
+  .product__pair-options {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .product__pair-pill {
+    padding: 0.5rem 0.9rem;
+    border: 1.5px solid #e0dbd3;
+    border-radius: 9999px;
+    background: #fff;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-foreground);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .product__pair-pill:hover {
+    border-color: var(--color-accent);
+  }
+
+  .product__pair-pill--active {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  }
+
+  .product__pair-pill--sold-out {
+    color: #999;
+    background: #faf8f5;
+    cursor: not-allowed;
+  }
+
+  .product__pair-pill-note {
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.1;
+    color: #999;
+  }
+
+  .product__pair-pill--sold-out:hover {
+    border-color: #e0dbd3;
+  }
+
+  /* Offer tag, top right, in the brand yellow so it reads as the deal */
+  .product__pair-badge {
+    position: absolute;
+    top: -0.75rem;
+    right: 1rem;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.7rem;
+    background: #E8B313;
+    color: #0E0300;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .product__pair-badge[hidden] { display: none; }
+
+  .product__pair-note {
+    grid-column: 1 / -1;
+    margin: -0.25rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #666;
+    text-align: center;
+  }
+
+  .product__pair-saving {
+    grid-column: 1 / -1;
+    margin: -0.25rem 0 0;
+    font-size: 0.8125rem;
+    color: #666;
+    text-align: center;
+  }
+
+  .product__pair-saving s {
+    opacity: 0.7;
+    margin-right: 0.35rem;
+  }
+
+  .product__pair-saving[hidden] { display: none; }
+
+  /* Dark so it stays secondary to the yellow Add to cart */
+  .product__pair-btn {
+    grid-column: 1 / -1;
+    display: block;
+    width: 100%;
+    padding: 0.85rem 2rem;
+    background: #0E0300;
+    color: #fff;
+    border: none;
+    border-radius: 9999px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.15s, opacity 0.15s;
+    text-align: center;
+  }
+
+  .product__pair-btn:hover { filter: brightness(1.25); }
+  .product__pair-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
   @media (prefers-reduced-motion: reduce) {
     .product__review-slide,
@@ -2015,6 +2480,150 @@
         }
       });
     }
+
+    // ── Pairs-with card ──────────────────────────────────────────
+    var pair = root.querySelector('[data-pair]');
+    if (pair) {
+      var pairAddBtn = pair.querySelector('[data-pair-add]');
+      var pairOptions = pair.querySelectorAll('[data-pair-option]');
+      var pairImg = pair.querySelector('[data-pair-img]');
+      var pairTitle = pair.querySelector('[data-pair-title]');
+      var pairVariantTitle = pair.querySelector('[data-pair-variant-title]');
+      var pairPriceLabel = pair.querySelector('[data-pair-price-label]');
+      var pairLinks = pair.querySelectorAll('[data-pair-link]');
+      var pairVariantId = pair.dataset.pairVariant;
+      var pairPrice = parseInt(pair.dataset.pairPrice, 10) || 0;
+
+      // The main product's price follows the size pills; single-variant
+      // products have none, so fall back to the price rendered server-side.
+      function pairMainPrice() {
+        var active = root.querySelector('.product__variant-btn--active');
+        return active ? parseInt(active.dataset.variantPrice, 10) : parseInt(pair.dataset.mainPrice, 10);
+      }
+
+      function pairMainAvailable() {
+        var active = root.querySelector('.product__variant-btn--active');
+        return active ? active.dataset.variantAvailable !== 'false' : !pairAddBtn.hasAttribute('data-main-sold-out');
+      }
+
+      var pairSaving = pair.querySelector('[data-pair-saving]');
+      var pairBadge = pair.querySelector('[data-pair-badge]');
+
+      function parseJson(str) {
+        try { return str ? JSON.parse(str) : null; } catch (e) { return null; }
+      }
+
+      // Bundle variant for the current selection: on a jar page it follows the
+      // size pills via the map; on the spoon page it follows the strength pills.
+      var pairBundle = parseJson(pair.dataset.pairBundle);
+      var pairBundleMap = parseJson(pair.dataset.pairBundleMap) || {};
+      var pairBundleFollowsMain = Object.keys(pairBundleMap).length > 0;
+
+      function currentBundle() {
+        if (pairBundleFollowsMain) {
+          return (variantInput && pairBundleMap[variantInput.value]) || null;
+        }
+        return pairBundle;
+      }
+
+      function renderPairTotal() {
+        if (!pairAddBtn) return;
+        var main = pairMainPrice();
+        var bundle = currentBundle();
+        var full = main + pairPrice;
+        var total = bundle ? bundle.price : full;
+        pairAddBtn.textContent = pairAddBtn.dataset.label.replace('[price]', formatMoney(total));
+        pairAddBtn.disabled = !pairMainAvailable();
+        var saving = full - total;
+        if (pairSaving) {
+          pairSaving.hidden = saving <= 0;
+          var was = pairSaving.querySelector('[data-pair-was]');
+          var text = pairSaving.querySelector('[data-pair-saving-text]');
+          var deliveryMin = parseInt(pairSaving.dataset.deliveryMin, 10) || 0;
+          var label = deliveryMin > 0 && total >= deliveryMin ? pairSaving.dataset.labelDelivery : pairSaving.dataset.label;
+          if (was) was.textContent = formatMoney(full);
+          if (text) text.textContent = label.replace('[amount]', formatMoney(saving));
+        }
+        if (pairBadge) {
+          var pct = full > 0 ? Math.round(saving * 100 / full) : 0;
+          pairBadge.hidden = pct <= 0;
+          pairBadge.textContent = pairBadge.dataset.label.replace('[pct]', pct);
+        }
+      }
+
+      pairOptions.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          pairOptions.forEach(function (b) {
+            var on = b === btn;
+            b.classList.toggle('product__pair-pill--active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          pairVariantId = btn.dataset.pairVariant;
+          pairPrice = parseInt(btn.dataset.pairPrice, 10) || 0;
+          pairBundle = parseJson(btn.dataset.pairBundle);
+          if (pairTitle) pairTitle.textContent = btn.dataset.pairTitle;
+          if (pairPriceLabel) pairPriceLabel.textContent = formatMoney(pairPrice);
+          if (pairVariantTitle) {
+            pairVariantTitle.textContent = btn.dataset.pairVariantTitle || '';
+            pairVariantTitle.hidden = !btn.dataset.pairVariantTitle;
+          }
+          if (pairImg && btn.dataset.pairImg) {
+            pairImg.src = btn.dataset.pairImg;
+            pairImg.srcset = btn.dataset.pairImg + ' 1x, ' + btn.dataset.pairImgLarge + ' 2x';
+          }
+          pairLinks.forEach(function (a) { a.href = btn.dataset.pairUrl; });
+          renderPairTotal();
+        });
+      });
+
+      // Size pills update the main price after their own handler runs
+      variantBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () { requestAnimationFrame(renderPairTotal); });
+      });
+
+      if (pairAddBtn) {
+        pairAddBtn.addEventListener('click', async function () {
+          if (pairAddBtn._adding) return;
+          pairAddBtn._adding = true;
+          var label = pairAddBtn.textContent;
+          pairAddBtn.textContent = pairAddBtn.dataset.labelAdding || label;
+          pairAddBtn.disabled = true;
+          try {
+            var mainId = variantInput ? variantInput.value : null;
+            var bundle = currentBundle();
+            // One bundle line where a bundle exists, otherwise both products
+            var items = bundle
+              ? [{ id: bundle.id, quantity: 1 }]
+              : [
+                  { id: parseInt(mainId, 10), quantity: 1 },
+                  { id: parseInt(pairVariantId, 10), quantity: 1 }
+                ];
+            var res = await fetch('/cart/add.js', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+              body: JSON.stringify({ items: items })
+            });
+            if (res.ok) {
+              if (typeof window.__cartDrawerOpen === 'function') {
+                await window.__cartDrawerRefresh();
+                window.__cartDrawerOpen();
+              } else {
+                window.location.href = '/cart';
+              }
+            } else {
+              var err = await res.json().catch(function () { return {}; });
+              console.error('[product] add both failed', err.description || err);
+            }
+          } catch (err) {
+            console.error('[product] add both error', err);
+          } finally {
+            pairAddBtn._adding = false;
+            pairAddBtn.textContent = label;
+            pairAddBtn.disabled = false;
+          }
+        });
+      }
+    }
   })();
 {% endjavascript %}
 
@@ -2083,6 +2692,81 @@
       "max": 8,
       "step": 1,
       "default": 1
+    },
+    {
+      "type": "header",
+      "content": "Pairs with"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pairing",
+      "label": "Show a pairs-with card under the buy box",
+      "info": "Offers one companion product with an \"Add both\" button that puts both in the cart together. A custom.pairs_with metafield on a product overrides the picks below.",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "pairing_scope",
+      "label": "Show on",
+      "options": [
+        { "value": "all", "label": "Every product page" },
+        { "value": "addon_only", "label": "Only the add-on product's own page" },
+        { "value": "others_only", "label": "Every page except the add-on's" }
+      ],
+      "default": "all"
+    },
+    {
+      "type": "product",
+      "id": "pairing_product",
+      "label": "Add-on product",
+      "info": "Offered on other product pages, e.g. the Get Well Spoon. Its own page shows the product picked below instead."
+    },
+    {
+      "type": "text",
+      "id": "pairing_heading",
+      "label": "Heading",
+      "default": "Know someone under the weather?"
+    },
+    {
+      "type": "text",
+      "id": "pairing_text",
+      "label": "Supporting line",
+      "default": "Add a Get Well Spoon® to send with your order."
+    },
+    {
+      "type": "number",
+      "id": "pairing_free_delivery_from",
+      "label": "Free delivery from (£)",
+      "info": "When the bundle price meets this, the saving line adds \"+ free delivery\". Leave empty to never mention delivery.",
+      "default": 25
+    },
+    {
+      "type": "text",
+      "id": "pairing_note",
+      "label": "Note under the button",
+      "default": "Discount codes still apply at checkout."
+    },
+    {
+      "type": "paragraph",
+      "content": "Pricing comes from Shopify Bundles: give each jar a custom.spoon_bundle metafield pointing at its bundle product, and the card sells that bundle at its own price, showing the compare-at price as the saving. Products without a bundle are added as two full-price lines."
+    },
+    {
+      "type": "product",
+      "id": "pairing_product_reverse",
+      "label": "On the add-on's own page, pair with",
+      "info": "Pick the jar itself, e.g. \"550+ MGO Mānuka Honey (Restorative)\", not its bundle. The card finds the bundle from the jar's metafield and prices it from there. Sibling strengths from the range collection are offered as options."
+    },
+    {
+      "type": "text",
+      "id": "pairing_heading_reverse",
+      "label": "Heading on the add-on's page",
+      "default": "One for them, one for you"
+    },
+    {
+      "type": "text",
+      "id": "pairing_text_reverse",
+      "label": "Supporting line on the add-on's page",
+      "default": "Add a jar of Mānuka honey for yourself."
     },
     {
       "type": "header",

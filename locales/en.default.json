@@ -31,6 +31,7 @@
         "empty": "Your cart is empty",
         "continue_shopping": "Continue shopping",
         "total": "Total",
+        "discounts": "Discounts",
         "tax_note": "Tax included. Shipping calculated at checkout.",
         "tax_included": "Tax included.",
         "shipping": "Shipping",
@@ -116,7 +117,12 @@
             "qty_label": "Quantity",
             "strength_heading": "Strength",
             "review_verified": "Verified customer",
-            "review_show": "Show review {{ n }}"
+            "review_show": "Show review {{ n }}",
+            "pair_add_both": "Add both – {{ price }}",
+            "pair_adding": "Adding…",
+            "pair_saving": "Save {{ amount }} with the bundle",
+            "pair_saving_delivery": "Save {{ amount }} + free delivery with the bundle",
+            "pair_badge": "{{ pct }}% off"
         },
         "collection_grid": {
             "add_to_cart_price": "Add to cart - {{ price }}",

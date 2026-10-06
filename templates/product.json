@@ -13,7 +13,10 @@
             "type": "product",
             "settings": {
                 "text_color": "#3a3a3a",
-                "club_perk_3": "A free gift once a year"
+                "club_perk_3": "A free gift once a year",
+                "pairing_scope": "addon_only",
+                "pairing_product": "get-well-spoon",
+                "pairing_product_reverse": "honestly-manuka-restorative-550-mgo"
             }
         },
         "info_rows_8WCaYK": {

@@ -1,0 +1,32 @@
+{%- comment -%}
+  Looks up the variant of a Shopify Bundles product that packages a given
+  component size, and outputs one field of it.
+
+  bundle: the bundle product (e.g. a jar's custom.spoon_bundle metafield)
+  size:   the component variant title to match, e.g. "250g". A bundle with a
+          single default variant matches any size.
+  field:  "id", "price" or "json" (both as an object). Outputs nothing when
+          there's no available match, so callers can test the result against
+          blank. The bundle's compare-at is deliberately not exposed: the card
+          works the saving out from the live component prices instead.
+{%- endcomment -%}
+{%- assign bundle_match = blank -%}
+{%- if bundle != blank and bundle.available -%}
+  {%- if bundle.has_only_default_variant -%}
+    {%- assign bundle_match = bundle.variants.first -%}
+  {%- else -%}
+    {%- for bundle_variant in bundle.variants -%}
+      {%- if bundle_variant.title == size -%}
+        {%- assign bundle_match = bundle_variant -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if bundle_match != blank and bundle_match.available -%}
+  {%- case field -%}
+    {%- when 'id' -%}{{ bundle_match.id }}
+    {%- when 'price' -%}{{ bundle_match.price }}
+    {%- else -%}{"id":{{ bundle_match.id }},"price":{{ bundle_match.price }}}
+  {%- endcase -%}
+{%- endif -%}
