@@ -1,0 +1,122 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "disabled": true,
+      "settings": {}
+    },
+    "trade_pricing": {
+      "type": "trade-pricing",
+      "blocks": {
+        "row_350_250": {
+          "type": "row",
+          "settings": {
+            "product": "350+ MGO (Defensive)",
+            "size": "250g",
+            "trade_price": "£16.00",
+            "rrp": "£31.99",
+            "margin": "50%"
+          }
+        },
+        "row_350_500": {
+          "type": "row",
+          "settings": {
+            "product": "350+ MGO (Defensive)",
+            "size": "500g",
+            "trade_price": "£25.00",
+            "rrp": "£49.99",
+            "margin": "50%"
+          }
+        },
+        "row_550_250": {
+          "type": "row",
+          "settings": {
+            "product": "550+ MGO (Restorative)",
+            "size": "250g",
+            "trade_price": "£22.50",
+            "rrp": "£44.99",
+            "margin": "50%"
+          }
+        },
+        "row_550_500": {
+          "type": "row",
+          "settings": {
+            "product": "550+ MGO (Restorative)",
+            "size": "500g",
+            "trade_price": "£32.50",
+            "rrp": "£64.99",
+            "margin": "50%"
+          }
+        },
+        "row_850_250": {
+          "type": "row",
+          "settings": {
+            "product": "850+ MGO (Intensive)",
+            "size": "250g",
+            "trade_price": "£32.50",
+            "rrp": "£64.99",
+            "margin": "50%"
+          }
+        },
+        "row_spoon": {
+          "type": "row",
+          "settings": {
+            "product": "Get Well Spoon®",
+            "size": "Single",
+            "trade_price": "£6.50",
+            "rrp": "£12.99",
+            "margin": "50%"
+          }
+        }
+      },
+      "block_order": [
+        "row_350_250",
+        "row_350_500",
+        "row_550_250",
+        "row_550_500",
+        "row_850_250",
+        "row_spoon"
+      ],
+      "name": "Trade price list",
+      "settings": {
+        "access_key": "hm-trade-2026",
+        "cookie_name": "hm_trade_access",
+        "cookie_days": 30,
+        "gate_heading": "This page is for approved stockists",
+        "gate_text": "<p>Our trade price list is shared by link. If you are a retailer and would like a copy, open a trade account and we will send it over.</p>",
+        "gate_link_text": "Open a trade account",
+        "gate_link_url": "/pages/trade",
+        "mask_placeholder": "••••",
+        "label": "Trade",
+        "heading": "Trade price list",
+        "heading_size": 40,
+        "intro": "<p>Direct trade pricing for approved stockists. Prices are per unit, exclusive of VAT (honey is zero-rated in the UK). RRPs are our recommended shelf prices and match honestlymanuka.com.</p>",
+        "table_footnote": "",
+        "col_product": "Product",
+        "col_size": "Size",
+        "col_trade": "Trade price",
+        "col_rrp": "RRP",
+        "col_margin": "Margin",
+        "terms_heading": "Terms",
+        "terms": "<ul><li><strong>Minimum order:</strong> 12 units per SKU. We are flexible on your first order, so if you would like to trial a smaller mix across the range, ask.</li><li><strong>Carriage:</strong> paid on all trade orders to mainland UK.</li><li><strong>Lead time:</strong> orders usually dispatch within 2 working days.</li><li><strong>Payment:</strong> pro forma on first order, then 30 days on account.</li><li><strong>Shelf life:</strong> Mānuka honey is stable and each jar carries a best-before date well beyond a typical stock cycle.</li></ul>",
+        "ordering_heading": "How to order",
+        "ordering": "<p>Email your order to <a href=\"mailto:hello@honestlymanuka.com\">hello@honestlymanuka.com</a> with the product, size and quantity per line. We will confirm by return with an invoice and dispatch date.</p>",
+        "extras_heading": "What comes with your order",
+        "extras": "<ul><li>Shelf talkers and a short product guide for your team, covering the MGO grades and the batch QR code.</li><li>Samples on request for staff tasting.</li><li>A direct line to the founders for anything you need.</li></ul>",
+        "background_color": "#ffffff",
+        "text_color": "#0e0300",
+        "accent_color": "#e8b313"
+      }
+    }
+  },
+  "order": ["main", "trade_pricing"]
+}

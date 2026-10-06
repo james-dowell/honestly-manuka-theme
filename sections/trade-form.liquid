@@ -1,0 +1,252 @@
+{%- comment -%}
+  Trade form – heading, short intro and the Shopify Forms app block beneath it.
+  Accepts @app blocks so the form can be swapped or re-pointed from the theme editor.
+{%- endcomment -%}
+
+<section
+  class="trade-form full-width"
+  style="
+    --trade-form-bg: {{ section.settings.background_color }};
+    --trade-form-color: {{ section.settings.text_color }};
+    --trade-form-panel-bg: {{ section.settings.panel_color }};
+    --trade-form-heading-size: {{ section.settings.heading_size }}px;
+  "
+>
+  <div class="trade-form__inner">
+    <div class="trade-form__intro">
+      {%- if section.settings.label != blank -%}
+        <span class="trade-form__label">{{ section.settings.label | escape }}</span>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <div class="trade-form__heading">
+          {{- section.settings.heading -}}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.text != blank -%}
+        <div class="trade-form__text rte">
+          {{- section.settings.text -}}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="trade-form__panel">
+      {%- if section.blocks.size > 0 -%}
+        {%- comment -%} Shopify Forms (or any other app) added through the theme editor {%- endcomment -%}
+        {%- for block in section.blocks -%}
+          <div class="trade-form__block" {{ block.shopify_attributes }}>
+            {%- render block -%}
+          </div>
+        {%- endfor -%}
+      {%- elsif section.settings.form_id != blank -%}
+        {%- comment -%}
+          Mount point for the Shopify Forms inline form. The Forms app embed
+          looks for [data-forms-id="forms-root-<form id>"] and renders into it,
+          which is exactly what the Forms app block emits.
+        {%- endcomment -%}
+        <div
+          class="trade-form__block"
+          data-forms-id="forms-root-{{ section.settings.form_id | escape }}"
+        ></div>
+      {%- elsif request.design_mode -%}
+        <p class="trade-form__placeholder">
+          Add the Shopify Forms block here, or set a form ID in this section's settings.
+        </p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .trade-form {
+    background-color: var(--trade-form-bg);
+    color: var(--trade-form-color);
+  }
+
+  .trade-form__inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 4rem var(--page-margin);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .trade-form__label {
+    display: block;
+    font-family: var(--font-heading--family);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--trade-form-color);
+  }
+
+  .trade-form__heading {
+    margin-top: 0.75rem;
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: var(--trade-form-heading-size);
+    line-height: 1.2;
+    color: var(--trade-form-color);
+  }
+
+  .trade-form__heading p {
+    font-size: inherit;
+    line-height: inherit;
+    font-family: inherit;
+    font-style: inherit;
+    color: inherit;
+    margin: 0;
+  }
+
+  .trade-form__heading em {
+    color: var(--color-accent);
+    font-style: inherit;
+  }
+
+  .trade-form__text {
+    margin-top: 1.25rem;
+    max-width: 46ch;
+  }
+
+  .trade-form__text p {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+    line-height: 1.7;
+    opacity: 0.8;
+  }
+
+  .trade-form__text p:last-child {
+    margin-bottom: 0;
+  }
+
+  .trade-form__text a {
+    color: inherit;
+  }
+
+  .trade-form__panel {
+    background-color: var(--trade-form-panel-bg);
+    padding: 2rem;
+  }
+
+  /* The app fills the mount point on load. Until it does, don't paint an
+     empty box: an unpublished or mis-numbered form should read as absent,
+     not as a broken panel. */
+  .trade-form__panel:not(:has(.trade-form__block > *)):not(:has(.trade-form__placeholder)) {
+    background-color: transparent;
+    padding: 0;
+  }
+
+  .trade-form__placeholder {
+    margin: 0;
+    font-size: 0.9375rem;
+    opacity: 0.6;
+  }
+
+  /* Keep the app form inside the panel on narrow screens */
+  .trade-form__block img,
+  .trade-form__block iframe {
+    max-width: 100%;
+  }
+
+  @media (max-width: 989px) {
+    .trade-form__inner {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .trade-form__text {
+      max-width: 60ch;
+    }
+  }
+
+  @media (max-width: 749px) {
+    .trade-form__inner {
+      padding: 2.5rem var(--page-margin);
+    }
+
+    .trade-form__heading {
+      font-size: clamp(1.5rem, 6vw, var(--trade-form-heading-size));
+    }
+
+    .trade-form__panel {
+      padding: 1.25rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Trade form",
+  "blocks": [{ "type": "@app" }],
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Eyebrow label"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<p>Open a trade account</p>"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Intro copy"
+    },
+    {
+      "type": "header",
+      "content": "Form"
+    },
+    {
+      "type": "text",
+      "id": "form_id",
+      "label": "Shopify Forms ID",
+      "info": "Found in the Forms app. Ignored if a Shopify Forms block is added to this section instead."
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#F5F0E8"
+    },
+    {
+      "type": "color",
+      "id": "panel_color",
+      "label": "Form panel background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text colour",
+      "default": "#0E0300"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trade form"
+    }
+  ]
+}
+{% endschema %}

@@ -1,11 +1,20 @@
 {%- comment -%} Feature List – centred heading + icon/title/text columns {%- endcomment -%}
 
+{%- liquid
+  # Four across at most, but drop to three once there are five or more so the
+  # last row doesn't leave a single orphan.
+  assign columns = section.blocks.size | at_most: 4 | at_least: 1
+  if section.blocks.size > 4
+    assign columns = 3
+  endif
+-%}
+
 <section
   class="feature-list full-width{% if section.settings.background_image != blank %} feature-list--has-bg{% endif %}"
   style="
     --feature-list-bg: {{ section.settings.background_color }};
     --feature-list-color: {{ section.settings.text_color }};
-    --feature-list-columns: {{ section.blocks.size | at_most: 4 | at_least: 1 }};
+    --feature-list-columns: {{ columns }};
     --feature-list-heading-size: {{ section.settings.heading_size }}px;
     --feature-list-text-size: {{ section.settings.text_size }}px;
     --feature-list-icon-size: {{ section.settings.icon_size }}px;
@@ -160,11 +169,17 @@
       padding: var(--page-margin);
     }
 
-    /* Inner box = configured bg colour, image overlays on top */
+    /* Inner box = configured bg colour, image overlays on top.
+       The outer frame is padding on the section, so the panel has to be
+       narrowed by that same amount to land on the page content column
+       rather than overhanging it. Content is then inset from the panel
+       edge by a deliberate amount at every width. */
     .feature-list--has-bg .feature-list__inner {
       position: relative;
       overflow: hidden;
       background-color: var(--feature-list-bg);
+      max-width: calc(var(--page-width) - (var(--page-margin) * 2));
+      padding: 5rem 3rem;
     }
 
     /* Bg image fills the inner content box */

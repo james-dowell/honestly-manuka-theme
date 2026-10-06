@@ -97,6 +97,15 @@
   href="{{ canonical_url }}"
 >
 
+{%- comment -%}
+  Trade pages are shared by link and from a QR code at shows. They are kept out
+  of search and out of navigation. Add any further private templates here.
+{%- endcomment -%}
+{%- assign noindex_suffixes = 'trade,trade-pricing' | split: ',' -%}
+{%- if noindex_suffixes contains template.suffix -%}
+  <meta name="robots" content="noindex, nofollow">
+{%- endif -%}
+
 {% if page_description %}
   <meta
     name="description"

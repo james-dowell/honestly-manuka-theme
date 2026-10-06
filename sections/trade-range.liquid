@@ -1,0 +1,378 @@
+{%- comment -%}
+  Trade range – product cards pulled straight from the product records.
+  Shows the product image, name and recommended retail price per size.
+{%- endcomment -%}
+
+<section
+  class="trade-range full-width"
+  style="
+    --trade-range-bg: {{ section.settings.background_color }};
+    --trade-range-card-bg: {{ section.settings.card_background_color }};
+    --trade-range-color: {{ section.settings.text_color }};
+    --trade-range-heading-size: {{ section.settings.heading_size }}px;
+  "
+>
+  <div class="trade-range__inner">
+    <div class="trade-range__header">
+      {%- if section.settings.label != blank -%}
+        <span class="trade-range__label">{{ section.settings.label | escape }}</span>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <div class="trade-range__heading">
+          {{- section.settings.heading -}}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <ul class="trade-range__grid" role="list">
+        {%- for block in section.blocks -%}
+          {%- assign product = block.settings.product -%}
+          <li class="trade-range__item" {{ block.shopify_attributes }}>
+            <article class="trade-range__card">
+              <div class="trade-range__media">
+                {%- if product.featured_image != blank -%}
+                  {{-
+                    product.featured_image
+                    | image_url: width: 700
+                    | image_tag:
+                      class: 'trade-range__image',
+                      loading: 'lazy',
+                      widths: '300, 500, 700',
+                      sizes: '(max-width: 749px) 45vw, 22vw',
+                      alt: product.featured_image.alt | default: product.title | escape
+                  -}}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'trade-range__image trade-range__image--placeholder' }}
+                {%- endif -%}
+              </div>
+
+              <div class="trade-range__body">
+                <h3 class="trade-range__name">
+                  {%- if block.settings.name != blank -%}
+                    {{- block.settings.name | escape -}}
+                  {%- else -%}
+                    {{- product.title | escape -}}
+                  {%- endif -%}
+                </h3>
+
+                {%- if block.settings.note != blank -%}
+                  <p class="trade-range__note">{{ block.settings.note | escape }}</p>
+                {%- endif -%}
+
+                {%- if product != blank and product.variants.size > 0 -%}
+                  <dl class="trade-range__prices">
+                    {%- for variant in product.variants -%}
+                      <div class="trade-range__price-row">
+                        <dt class="trade-range__size">
+                          {%- if variant.title == 'Default Title' -%}
+                            {{- section.settings.price_label | escape -}}
+                          {%- else -%}
+                            {{- variant.title | escape -}}
+                          {%- endif -%}
+                        </dt>
+                        <dd class="trade-range__price">
+                          {{- variant.price | money -}}
+                          {%- if variant.title != 'Default Title' %}
+                            <span class="trade-range__price-suffix">{{ section.settings.price_label | escape }}</span>
+                          {%- endif -%}
+                        </dd>
+                      </div>
+                    {%- endfor -%}
+                  </dl>
+                {%- endif -%}
+              </div>
+            </article>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if section.settings.footnote != blank -%}
+      <p class="trade-range__footnote">{{ section.settings.footnote | escape }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .trade-range {
+    background-color: var(--trade-range-bg);
+    color: var(--trade-range-color);
+  }
+
+  .trade-range__inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 3rem var(--page-margin);
+  }
+
+  .trade-range__header {
+    margin-bottom: 2rem;
+  }
+
+  .trade-range__label {
+    display: block;
+    font-family: var(--font-heading--family);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--trade-range-color);
+  }
+
+  .trade-range__heading {
+    margin-top: 0.75rem;
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: var(--trade-range-heading-size);
+    line-height: 1.2;
+    color: var(--trade-range-color);
+  }
+
+  .trade-range__heading p {
+    font-size: inherit;
+    line-height: inherit;
+    font-family: inherit;
+    font-style: inherit;
+    color: inherit;
+    margin: 0;
+  }
+
+  .trade-range__heading em {
+    color: var(--color-accent);
+    font-style: inherit;
+  }
+
+  .trade-range__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .trade-range__card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    height: 100%;
+  }
+
+  .trade-range__media {
+    background-color: var(--trade-range-card-bg);
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+  }
+
+  .trade-range__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 1rem;
+  }
+
+  .trade-range__image--placeholder {
+    object-fit: cover;
+    padding: 0;
+  }
+
+  .trade-range__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+  }
+
+  .trade-range__name {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--trade-range-color);
+  }
+
+  .trade-range__note {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--trade-range-color);
+    opacity: 0.7;
+  }
+
+  /* Pushed to the foot of the card so prices line up across the row */
+  .trade-range__prices {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: auto;
+  }
+
+  .trade-range__price-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+    padding-top: 0.35rem;
+  }
+
+  .trade-range__size,
+  .trade-range__price {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .trade-range__size {
+    opacity: 0.7;
+  }
+
+  .trade-range__price {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .trade-range__price-suffix {
+    font-weight: 400;
+    opacity: 0.6;
+    font-size: 0.8125rem;
+    margin-left: 0.3em;
+  }
+
+  .trade-range__footnote {
+    margin: 1.75rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--trade-range-color);
+    opacity: 0.65;
+  }
+
+  @media (max-width: 1074px) {
+    .trade-range__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem 1.25rem;
+    }
+  }
+
+  @media (max-width: 749px) {
+    .trade-range__inner {
+      padding: 2rem var(--page-margin);
+    }
+
+    .trade-range__heading {
+      font-size: clamp(1.5rem, 6vw, var(--trade-range-heading-size));
+    }
+
+    .trade-range__name {
+      font-size: 0.9375rem;
+    }
+
+    .trade-range__size,
+    .trade-range__price {
+      font-size: 0.8125rem;
+    }
+
+    .trade-range__price-suffix {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Trade range",
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product",
+          "info": "The image, sizes and retail prices come from the product record."
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name override",
+          "info": "Leave blank to use the product title."
+        },
+        {
+          "type": "text",
+          "id": "note",
+          "label": "Short note"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Eyebrow label",
+      "default": "The range"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "text",
+      "id": "price_label",
+      "label": "Price label",
+      "default": "RRP"
+    },
+    {
+      "type": "text",
+      "id": "footnote",
+      "label": "Footnote"
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_background_color",
+      "label": "Card background",
+      "default": "#F0ECE5"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text colour",
+      "default": "#0E0300"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trade range",
+      "blocks": [{ "type": "product" }, { "type": "product" }, { "type": "product" }, { "type": "product" }]
+    }
+  ]
+}
+{% endschema %}

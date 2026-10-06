@@ -1,0 +1,351 @@
+{%- comment -%}
+  Trade intro – eyebrow label, accent heading and intro copy, with an optional
+  panel of headline trade terms. Add "Term" blocks to turn the panel on: the
+  intro copy then becomes a single column and the panel sits alongside it.
+{%- endcomment -%}
+
+<section
+  class="trade-intro full-width"
+  style="
+    --trade-intro-bg: {{ section.settings.background_color }};
+    --trade-intro-color: {{ section.settings.text_color }};
+    --trade-intro-terms-bg: {{ section.settings.terms_background_color }};
+    --trade-intro-heading-size: {{ section.settings.heading_size }}px;
+  "
+>
+  <div class="trade-intro__inner">
+    {%- if section.settings.label != blank -%}
+      <span class="trade-intro__label">{{ section.settings.label | escape }}</span>
+    {%- endif -%}
+
+    {%- if section.settings.heading != blank -%}
+      <div class="trade-intro__heading">
+        {{- section.settings.heading -}}
+      </div>
+    {%- endif -%}
+
+    <div class="trade-intro__body{% if section.blocks.size > 0 %} trade-intro__body--split{% endif %}">
+      {%- if section.settings.text != blank -%}
+        <div class="trade-intro__text rte">
+          {{- section.settings.text -}}
+        </div>
+      {%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <aside class="trade-intro__terms">
+          {%- if section.settings.terms_heading != blank -%}
+            <h2 class="trade-intro__terms-heading">{{ section.settings.terms_heading | escape }}</h2>
+          {%- endif -%}
+
+          <dl class="trade-intro__terms-list">
+            {%- for block in section.blocks -%}
+              <div class="trade-intro__term" {{ block.shopify_attributes }}>
+                <dt class="trade-intro__term-label">{{ block.settings.label | escape }}</dt>
+                <dd class="trade-intro__term-value">{{ block.settings.value | escape }}</dd>
+              </div>
+            {%- endfor -%}
+          </dl>
+
+          {%- if section.settings.terms_footnote != blank -%}
+            <p class="trade-intro__terms-footnote">{{ section.settings.terms_footnote | escape }}</p>
+          {%- endif -%}
+        </aside>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .trade-intro {
+    background-color: var(--trade-intro-bg);
+    color: var(--trade-intro-color);
+  }
+
+  .trade-intro__inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 4rem var(--page-margin) 3rem;
+  }
+
+  .trade-intro__label {
+    display: block;
+    font-family: var(--font-heading--family);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+    color: var(--trade-intro-color);
+  }
+
+  .trade-intro__heading {
+    max-width: 20ch;
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: var(--trade-intro-heading-size);
+    line-height: 1.15;
+    color: var(--trade-intro-color);
+  }
+
+  .trade-intro__heading p {
+    font-size: inherit;
+    line-height: inherit;
+    font-family: inherit;
+    font-style: inherit;
+    color: inherit;
+    margin: 0;
+  }
+
+  .trade-intro__heading em {
+    color: var(--color-accent);
+    font-style: inherit;
+  }
+
+  .trade-intro__body {
+    margin-top: 2.25rem;
+  }
+
+  /* No terms panel: the copy runs as two columns, as before */
+  .trade-intro__text {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 3.5rem;
+    max-width: 1000px;
+  }
+
+  .trade-intro__text p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--trade-intro-color);
+    opacity: 0.8;
+  }
+
+  .trade-intro__text a {
+    color: inherit;
+  }
+
+  /* ── With terms panel: copy left, terms right ─────────────── */
+  .trade-intro__body--split {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 3.5rem;
+    align-items: start;
+  }
+
+  .trade-intro__body--split .trade-intro__text {
+    display: block;
+    max-width: 54ch;
+  }
+
+  .trade-intro__body--split .trade-intro__text p + p {
+    margin-top: 1rem;
+  }
+
+  .trade-intro__terms {
+    background-color: var(--trade-intro-terms-bg);
+    padding: 1.75rem 2rem;
+  }
+
+  .trade-intro__terms-heading {
+    margin: 0 0 1.25rem;
+    font-family: var(--font-heading--family);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--trade-intro-color);
+  }
+
+  .trade-intro__terms-list {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .trade-intro__term {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+  }
+
+  .trade-intro__term:first-child {
+    border-top: none;
+    padding-top: 0;
+  }
+
+  .trade-intro__term:last-child {
+    padding-bottom: 0;
+  }
+
+  .trade-intro__term-label,
+  .trade-intro__term-value {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--trade-intro-color);
+  }
+
+  .trade-intro__term-label {
+    opacity: 0.7;
+  }
+
+  .trade-intro__term-value {
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .trade-intro__terms-footnote {
+    margin: 1.25rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--trade-intro-color);
+    opacity: 0.65;
+  }
+
+  @media (max-width: 989px) {
+    .trade-intro__text {
+      grid-template-columns: 1fr;
+      max-width: 60ch;
+    }
+
+    .trade-intro__body--split {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .trade-intro__body--split .trade-intro__text {
+      max-width: 60ch;
+    }
+  }
+
+  @media (max-width: 749px) {
+    .trade-intro__inner {
+      padding: 2.5rem var(--page-margin) 2rem;
+    }
+
+    .trade-intro__heading {
+      max-width: 100%;
+      font-size: clamp(1.75rem, 8vw, var(--trade-intro-heading-size));
+    }
+
+    .trade-intro__body {
+      margin-top: 1.5rem;
+    }
+
+    .trade-intro__text {
+      gap: 1rem;
+    }
+
+    .trade-intro__terms {
+      padding: 1.5rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Trade intro",
+  "blocks": [
+    {
+      "type": "term",
+      "name": "Term",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Term",
+          "default": "Margin"
+        },
+        {
+          "type": "text",
+          "id": "value",
+          "label": "Detail",
+          "default": "Up to 50% on RRP"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Eyebrow label",
+      "default": "Wholesale"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Use italic in the editor to colour a word gold.",
+      "default": "<p>Stock <em>Honestly Mānuka</em></p>"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 24,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Intro copy",
+      "info": "Two columns on desktop. Becomes a single column when Term blocks are added."
+    },
+    {
+      "type": "header",
+      "content": "Trade terms panel"
+    },
+    {
+      "type": "paragraph",
+      "content": "Add Term blocks below to show a panel of headline terms beside the intro copy. With no blocks the panel is hidden."
+    },
+    {
+      "type": "text",
+      "id": "terms_heading",
+      "label": "Panel heading",
+      "default": "Trade terms"
+    },
+    {
+      "type": "text",
+      "id": "terms_footnote",
+      "label": "Panel footnote"
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color",
+      "id": "terms_background_color",
+      "label": "Terms panel background",
+      "default": "#F5F0E8"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text colour",
+      "default": "#0E0300"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trade intro"
+    }
+  ]
+}
+{% endschema %}

@@ -82,7 +82,15 @@
     {% sections 'footer-group' %}
 
     {% section 'cart-drawer' %}
-    {% section 'newsletter-popup' %}
+
+    {%- comment -%}
+      The consumer newsletter popup is suppressed on the trade pages. Buyers
+      reach those from a QR code at a show and a £5-off offer is not for them.
+    {%- endcomment -%}
+    {%- assign trade_suffixes = 'trade,trade-pricing' | split: ',' -%}
+    {%- unless trade_suffixes contains template.suffix -%}
+      {% section 'newsletter-popup' %}
+    {%- endunless -%}
 
     <script src="{{ 'smile-points.js' | asset_url }}" defer></script>
 

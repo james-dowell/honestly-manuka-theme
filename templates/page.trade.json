@@ -1,0 +1,217 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "page",
+      "disabled": true,
+      "settings": {}
+    },
+    "trade_intro": {
+      "type": "trade-intro",
+      "blocks": {
+        "term_margin": {
+          "type": "term",
+          "settings": {
+            "label": "Margin",
+            "value": "Up to 50% on RRP"
+          }
+        },
+        "term_carriage": {
+          "type": "term",
+          "settings": {
+            "label": "Carriage",
+            "value": "Paid on orders over £200"
+          }
+        },
+        "term_minimum": {
+          "type": "term",
+          "settings": {
+            "label": "Minimum order",
+            "value": "12 units per SKU"
+          }
+        }
+      },
+      "block_order": ["term_margin", "term_carriage", "term_minimum"],
+      "name": "Trade intro",
+      "settings": {
+        "label": "Wholesale",
+        "heading": "<p>Honestly Mānuka</p>",
+        "heading_size": 48,
+        "text": "<p>Honestly Mānuka is single-origin Mānuka honey from New Zealand, sourced directly from independent beekeepers and never blended. Every batch is independently tested for MGO and each jar carries a QR code linking to the lab results and detail for that specific batch, so your customers can see exactly what they are buying.</p><p>We work directly with independent health food retailers and delis, with no wholesaler in between.</p>",
+        "terms_heading": "Trade terms",
+        "terms_footnote": "Full terms come with your price list.",
+        "background_color": "#ffffff",
+        "terms_background_color": "#f5f0e8",
+        "text_color": "#0e0300"
+      }
+    },
+    "trade_range": {
+      "type": "trade-range",
+      "blocks": {
+        "range_350": {
+          "type": "product",
+          "settings": {
+            "product": "honestly-manuka-defensive-350-mgo",
+            "name": "350+ MGO (Defensive)",
+            "note": "The everyday jar."
+          }
+        },
+        "range_550": {
+          "type": "product",
+          "settings": {
+            "product": "honestly-manuka-restorative-550-mgo",
+            "name": "550+ MGO (Restorative)",
+            "note": "The mid-strength jar for regular Mānuka buyers."
+          }
+        },
+        "range_850": {
+          "type": "product",
+          "settings": {
+            "product": "honestly-manuka-intensive-850-mgo",
+            "name": "850+ MGO (Intensive)",
+            "note": "Our highest grade. Everyone's favourite when tasting."
+          }
+        },
+        "range_spoon": {
+          "type": "product",
+          "settings": {
+            "product": "get-well-spoon",
+            "name": "Get Well Spoon®",
+            "note": "A single serve in a sealed spoon. An accessible way into the category at the till or gift area."
+          }
+        }
+      },
+      "block_order": ["range_350", "range_550", "range_850", "range_spoon"],
+      "name": "Trade range",
+      "settings": {
+        "label": "The range",
+        "heading": "",
+        "heading_size": 32,
+        "price_label": "RRP",
+        "footnote": "Prices shown are our recommended shelf prices. Trade prices are on the price list we send with your account.",
+        "background_color": "#ffffff",
+        "card_background_color": "#f0ece5",
+        "text_color": "#0e0300"
+      }
+    },
+    "trade_why": {
+      "type": "feature-list",
+      "blocks": {
+        "why_tested": {
+          "type": "feature",
+          "settings": {
+            "icon_variant": "1",
+            "heading": "Tested and traceable",
+            "text": "Independently lab-tested MGO, with the certificate for every batch available to you and your customers via the jar's QR code."
+          }
+        },
+        "why_direct": {
+          "type": "feature",
+          "settings": {
+            "icon_variant": "2",
+            "heading": "Direct from the beekeepers",
+            "text": "Direct relationships with the beekeepers, with a guaranteed minimum price that holds even when the market falls."
+          }
+        },
+        "why_stockists": {
+          "type": "feature",
+          "settings": {
+            "icon_variant": "3",
+            "heading": "In good company",
+            "text": "Stocked at Selfridges, Harvey Nichols, Healf and Raye the Store."
+          }
+        },
+        "why_terms": {
+          "type": "feature",
+          "settings": {
+            "icon_variant": "1",
+            "heading": "Easy to trial",
+            "text": "Low minimums, carriage paid and flexibility on your first order."
+          }
+        },
+        "why_support": {
+          "type": "feature",
+          "settings": {
+            "icon_variant": "2",
+            "heading": "Support for your team",
+            "text": "Point-of-sale support, product training notes and samples for your team."
+          }
+        }
+      },
+      "block_order": ["why_tested", "why_direct", "why_stockists", "why_terms", "why_support"],
+      "name": "Why retailers stock us",
+      "settings": {
+        "heading": "<p>Why retailers stock us</p>",
+        "heading_size": 40,
+        "text_size": 15,
+        "icon_size": 56,
+        "background_image": "shopify://shop_images/desktop-background-image.png",
+        "background_color": "#f5f0e8",
+        "text_color": "#0e0300"
+      }
+    },
+    "trade_form": {
+      "type": "trade-form",
+      "blocks": {
+        "shopify_form": {
+          "type": "shopify://apps/forms/blocks/inline/8744a304-fcb1-4347-b211-bb6b4759a76a",
+          "settings": {
+            "form_id": "1140319",
+            "text_color": "#202020",
+            "button_background_color": "#202020",
+            "button_label_color": "#ffffff",
+            "links_color": "#1878b9",
+            "errors_color": "#e02229",
+            "text_alignment": "center",
+            "form_alignment": "center",
+            "padding_top": 0,
+            "padding_bottom": 24,
+            "padding_right": 0,
+            "padding_left": 0
+          }
+        }
+      },
+      "block_order": ["shopify_form"],
+      "name": "Open a trade account",
+      "settings": {
+        "label": "",
+        "heading": "<p>Open a trade account</p>",
+        "heading_size": 36,
+        "text": "<p>Fill in the short form and we will send you the trade price list, RRPs and how to order. If you met us at a show, mention it and we will get straight back to you.</p>",
+        "form_id": "",
+        "background_color": "#ffffff",
+        "panel_color": "#f5f0e8",
+        "text_color": "#0e0300"
+      }
+    },
+    "trade_contact": {
+      "type": "info-rows",
+      "blocks": {
+        "contact_row": {
+          "type": "link_row",
+          "settings": {
+            "text": "Prefer to talk? Email us and one of the founders will reply.",
+            "cta_text": "hello@honestlymanuka.com",
+            "url": "mailto:hello@honestlymanuka.com"
+          }
+        }
+      },
+      "block_order": ["contact_row"],
+      "name": "Contact line",
+      "settings": {
+        "background_color": "#353868",
+        "text_color": "#ffffff",
+        "accent_color": "#c9a84c"
+      }
+    }
+  },
+  "order": ["main", "trade_intro", "trade_range", "trade_why", "trade_form", "trade_contact"]
+}
