@@ -44,6 +44,77 @@
         ]
     },
     {
+        "name": "Structured data",
+        "settings": [
+            {
+                "type": "paragraph",
+                "content": "Feeds the hidden Product schema that Google reads for star ratings and free listings. Nothing here is shown on the page. Leave shipping or returns blank to omit that part rather than guess."
+            },
+            {
+                "type": "text",
+                "id": "schema_brand_name",
+                "label": "Brand name",
+                "default": "Honestly Mānuka",
+                "info": "Used instead of the product vendor, which differs between products."
+            },
+            {
+                "type": "header",
+                "content": "Shipping"
+            },
+            {
+                "type": "text",
+                "id": "schema_shipping_rate",
+                "label": "Standard delivery cost (£)",
+                "info": "Charged below the free delivery threshold, e.g. 3.95. Required, with the maximum transit days, for shipping details to be included."
+            },
+            {
+                "type": "number",
+                "id": "schema_free_shipping_from",
+                "label": "Free delivery from (£)",
+                "default": 25
+            },
+            {
+                "type": "number",
+                "id": "schema_handling_days_min",
+                "label": "Handling days, minimum",
+                "default": 0
+            },
+            {
+                "type": "number",
+                "id": "schema_handling_days_max",
+                "label": "Handling days, maximum",
+                "default": 1
+            },
+            {
+                "type": "number",
+                "id": "schema_transit_days_min",
+                "label": "Transit days, minimum",
+                "default": 1
+            },
+            {
+                "type": "number",
+                "id": "schema_transit_days_max",
+                "label": "Transit days, maximum"
+            },
+            {
+                "type": "header",
+                "content": "Returns"
+            },
+            {
+                "type": "number",
+                "id": "schema_return_days",
+                "label": "Return window (days)",
+                "info": "Leave blank to omit the returns policy from the schema."
+            },
+            {
+                "type": "checkbox",
+                "id": "schema_return_free",
+                "label": "Returns are free",
+                "default": false
+            }
+        ]
+    },
+    {
         "name": "t:general.typography",
         "settings": [
             {

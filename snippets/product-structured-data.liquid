@@ -1,0 +1,179 @@
+{%- comment -%}
+  The one Product JSON-LD block for a product page, rendered server-side so
+  crawlers see it without running scripts. Replaces Shopify's structured_data
+  filter (no rating) and the Reviews.io widget's client-side copy (duplicate).
+
+  Rating comes from the standard reviews.rating / reviews.rating_count
+  metafields that the Reviews.io app keeps up to date. Products listed in
+  custom.combined_review_products are folded in with a count-weighted average,
+  the same way the star snippet combines them client-side. No rating is
+  emitted when there are no reviews.
+
+  Shipping and returns blocks are driven by the "Structured data" theme
+  settings and omitted when those are blank, so nothing is claimed that the
+  owner hasn't stated.
+
+  Usage: {% render 'product-structured-data', product: product %}
+{%- endcomment -%}
+
+{%- liquid
+  assign currency = cart.currency.iso_code
+  assign product_url = shop.url | append: product.url
+  assign brand_name = settings.schema_brand_name | default: product.vendor
+
+  # Spaces before closing tags so paragraphs and list items don't run together
+  assign description = product.description | replace: '</p>', ' </p>' | replace: '</li>', ' </li>' | strip_html | strip_newlines | strip
+
+  # Weighted aggregate across this product and any combined-review products
+  assign rating_count = 0
+  assign rating_sum = 0.0
+  assign count = product.metafields.reviews.rating_count.value | default: 0
+  if count > 0
+    assign rating_count = rating_count | plus: count
+    assign weighted = product.metafields.reviews.rating.value.rating | times: count
+    assign rating_sum = rating_sum | plus: weighted
+  endif
+  for linked in product.metafields.custom.combined_review_products.value
+    assign count = linked.metafields.reviews.rating_count.value | default: 0
+    if count > 0
+      assign rating_count = rating_count | plus: count
+      assign weighted = linked.metafields.reviews.rating.value.rating | times: count
+      assign rating_sum = rating_sum | plus: weighted
+    endif
+  endfor
+  if rating_count > 0
+    assign rating_value = rating_sum | divided_by: rating_count | round: 2
+  endif
+
+  # One year out, as the widget did; Shopify caches the page so this is approximate
+  assign price_valid_until = 'now' | date: '%s' | plus: 31536000 | date: '%Y-%m-%d'
+
+  assign free_from = settings.schema_free_shipping_from | default: 0 | times: 100
+  assign has_shipping = false
+  if settings.schema_shipping_rate != blank and settings.schema_transit_days_max != blank
+    assign has_shipping = true
+  endif
+  assign has_returns = false
+  if settings.schema_return_days != blank
+    assign has_returns = true
+  endif
+-%}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": {{ product.title | json }},
+  "description": {{ description | json }},
+  "url": {{ product_url | json }},
+  {%- if product.images.size > 0 %}
+  "image": [
+    {%- for image in product.images limit: 3 -%}
+      {{ image | image_url: width: 1200 | prepend: 'https:' | json }}{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ],
+  {%- endif %}
+  {%- if product.selected_or_first_available_variant.sku != blank %}
+  "sku": {{ product.selected_or_first_available_variant.sku | json }},
+  {%- endif %}
+  "brand": {
+    "@type": "Brand",
+    "name": {{ brand_name | json }}
+  },
+  {%- if rating_count > 0 %}
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": {{ rating_value }},
+    "reviewCount": {{ rating_count }},
+    "bestRating": 5,
+    "worstRating": 1
+  },
+  {%- endif %}
+  "offers": [
+    {%- for variant in product.variants %}
+    {%- liquid
+      # "52.18" with no thousands separator; money filters add one above 999
+      assign price_pounds = variant.price | divided_by: 100
+      assign price_pence = variant.price | modulo: 100
+      if price_pence < 10
+        assign price_string = price_pounds | append: '.0' | append: price_pence
+      else
+        assign price_string = price_pounds | append: '.' | append: price_pence
+      endif
+      assign barcode_len = variant.barcode | size
+      assign variant_url = shop.url | append: variant.url
+      if variant.available
+        assign availability = 'https://schema.org/InStock'
+      else
+        assign availability = 'https://schema.org/OutOfStock'
+      endif
+      # Text setting so pence survive; number settings are whole numbers only
+      if variant.price >= free_from and free_from > 0
+        assign shipping_rate = '0'
+      else
+        assign shipping_rate = settings.schema_shipping_rate | strip
+      endif
+    -%}
+    {
+      "@type": "Offer",
+      "url": {{ variant_url | json }},
+      "price": {{ price_string | json }},
+      "priceCurrency": {{ currency | json }},
+      "priceValidUntil": {{ price_valid_until | json }},
+      "availability": {{ availability | json }},
+      "itemCondition": "https://schema.org/NewCondition",
+      {%- if variant.sku != blank %}
+      "sku": {{ variant.sku | json }},
+      {%- endif %}
+      {%- if barcode_len == 14 %}
+      "gtin14": {{ variant.barcode | json }},
+      {%- elsif barcode_len == 13 %}
+      "gtin13": {{ variant.barcode | json }},
+      {%- elsif barcode_len == 12 %}
+      "gtin12": {{ variant.barcode | json }},
+      {%- endif %}
+      {%- if has_shipping %}
+      "shippingDetails": {
+        "@type": "OfferShippingDetails",
+        "shippingRate": {
+          "@type": "MonetaryAmount",
+          "value": {{ shipping_rate | json }},
+          "currency": {{ currency | json }}
+        },
+        "shippingDestination": {
+          "@type": "DefinedRegion",
+          "addressCountry": "GB"
+        },
+        "deliveryTime": {
+          "@type": "ShippingDeliveryTime",
+          "handlingTime": {
+            "@type": "QuantitativeValue",
+            "minValue": {{ settings.schema_handling_days_min | default: 0 }},
+            "maxValue": {{ settings.schema_handling_days_max | default: 1 }},
+            "unitCode": "DAY"
+          },
+          "transitTime": {
+            "@type": "QuantitativeValue",
+            "minValue": {{ settings.schema_transit_days_min | default: 1 }},
+            "maxValue": {{ settings.schema_transit_days_max }},
+            "unitCode": "DAY"
+          }
+        }
+      },
+      {%- endif %}
+      {%- if has_returns %}
+      "hasMerchantReturnPolicy": {
+        "@type": "MerchantReturnPolicy",
+        "applicableCountry": "GB",
+        "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+        "merchantReturnDays": {{ settings.schema_return_days }},
+        "returnMethod": "https://schema.org/ReturnByMail",
+        "returnFees": {% if settings.schema_return_free %}"https://schema.org/FreeReturn"{% else %}"https://schema.org/ReturnFeesCustomerResponsibility"{% endif %}
+      },
+      {%- endif %}
+      "name": {{ product.title | json }}
+    }{% unless forloop.last %},{% endunless %}
+    {%- endfor %}
+  ]
+}
+</script>

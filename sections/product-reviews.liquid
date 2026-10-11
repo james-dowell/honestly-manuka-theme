@@ -1,6 +1,5 @@
 {%- comment -%} Product reviews – Reviews.io Polaris widget {%- endcomment -%}
 
-{%- assign ruk_variant = product.selected_or_first_available_variant -%}
 {%- assign ruk_sku = product.variants | map: 'sku' | join: ';' -%}
 {%- assign ruk_ids = product.variants | map: 'id' | join: ';' -%}
 {%- assign ruk_widget_sku = ruk_sku | append: ';' | append: ruk_ids -%}
@@ -10,26 +9,6 @@
   {%- assign linked_ids = linked_product.variants | map: 'id' | join: ';' -%}
   {%- assign ruk_widget_sku = ruk_widget_sku | append: ';' | append: linked_product.handle | append: ';' | append: linked_sku | append: ';' | append: linked_ids -%}
 {%- endfor -%}
-{%- assign ruk_price = ruk_variant.price | money_without_currency -%}
-{%- assign ruk_description = product.description | strip_html | strip_newlines | escape -%}
-{%- assign ruk_url = shop.url | append: product.url -%}
-{%- assign ruk_variant_url = shop.url | append: ruk_variant.url -%}
-{%- assign ruk_expire = 'now' | date: '%s' | plus: 31536000 | date: '%Y-%m-%d' -%}
-{%- assign ruk_availability = 'OutOfStock' -%}
-{%- if product.available -%}{%- assign ruk_availability = 'InStock' -%}{%- endif -%}
-{%- assign ruk_image = '' -%}
-{%- if ruk_variant.image -%}
-  {%- assign ruk_image = ruk_variant.image.src | image_url: '1200x' | prepend: 'https:' -%}
-{%- elsif product.featured_image -%}
-  {%- assign ruk_image = product.featured_image.src | image_url: 'grande' | prepend: 'https:' -%}
-{%- endif -%}
-{%- assign ruk_name = product.title | strip_html | escape -%}
-{%- if ruk_variant.title != 'Default Title' -%}
-  {%- assign ruk_name = ruk_name | append: ' - ' | append: ruk_variant.title -%}
-{%- endif -%}
-{%- assign ruk_sku_or_id = ruk_variant.id | append: '' -%}
-{%- if ruk_variant.sku != blank -%}{%- assign ruk_sku_or_id = ruk_variant.sku -%}{%- endif -%}
-{%- assign ruk_barcode_len = ruk_variant.barcode | size -%}
 
 <section class="product-reviews full-width">
   <div class="product-reviews__inner">
@@ -55,37 +34,9 @@
 
       product_review: {
         sku: {{ ruk_widget_sku | json }},
-        enable_rich_snippets: true,
-        structured_data: {
-          category: {{ product.type | json }},
-          url: {{ ruk_url | json }},
-          image: {{ ruk_image | json }},
-          description: {{ ruk_description | json }},
-          {%- if ruk_barcode_len == 14 %}
-          gtin14: {{ ruk_variant.barcode | json }},
-          {%- elsif ruk_barcode_len == 13 %}
-          gtin13: {{ ruk_variant.barcode | json }},
-          {%- elsif ruk_barcode_len == 12 %}
-          gtin12: {{ ruk_variant.barcode | json }},
-          {%- endif %}
-          offers: [{
-            type: 'Offer',
-            priceCurrency: {{ cart.currency.iso_code | json }},
-            price: {{ ruk_price | json }},
-            itemCondition: 'http://schema.org/NewCondition',
-            availability: 'http://schema.org/{{ ruk_availability }}',
-            url: {{ ruk_variant_url | json }},
-            image: {{ ruk_image | json }},
-            name: {{ ruk_name | json }},
-            sku: {{ ruk_sku_or_id | json }},
-            description: {{ ruk_description | json }},
-            priceValidUntil: {{ ruk_expire | json }},
-          }],
-          brand: {
-            type: 'Brand',
-            name: {{ product.vendor | escape | json }},
-          },
-        },
+        // Schema is rendered server-side by snippets/product-structured-data.liquid.
+        // Left on, the widget injects a second Product entity after page load.
+        enable_rich_snippets: false,
       },
 
       header: {
