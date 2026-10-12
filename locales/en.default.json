@@ -118,7 +118,7 @@
             "strength_heading": "Strength",
             "review_verified": "Verified customer",
             "review_show": "Show review {{ n }}",
-            "pair_add_both": "Add both – {{ price }}",
+            "pair_add_both_label": "Add both",
             "pair_adding": "Adding…",
             "pair_saving": "Save {{ amount }} with the bundle",
             "pair_saving_delivery": "Save {{ amount }} + free delivery with the bundle",

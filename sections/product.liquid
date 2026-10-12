@@ -736,7 +736,6 @@
                 {% if pair_saving <= 0 %}hidden{% endif %}
               >
                 {%- assign pair_saving_money = pair_saving | money -%}
-                <s data-pair-was>{{ pair_full | money }}</s>
                 <span data-pair-saving-text>
                   {%- if pair_delivery_min > 0 and pair_total >= pair_delivery_min -%}
                     {{- 'sections.product.pair_saving_delivery' | t: amount: pair_saving_money -}}
@@ -749,12 +748,13 @@
                 type="button"
                 class="product__pair-btn"
                 data-pair-add
-                data-label="{{ 'sections.product.pair_add_both' | t: price: '[price]' | escape }}"
                 data-label-adding="{{ 'sections.product.pair_adding' | t | escape }}"
                 {% unless current_variant.available %}disabled data-main-sold-out{% endunless %}
               >
-                {%- assign pair_total_money = pair_total | money -%}
-                {{- 'sections.product.pair_add_both' | t: price: pair_total_money -}}
+                {%- comment -%} Full price struck through beside the bundle price, hidden when there's no saving {%- endcomment -%}
+                <span class="product__pair-btn-label">{{ 'sections.product.pair_add_both_label' | t }}</span>
+                <s class="product__pair-btn-was" data-pair-btn-was{% if pair_saving <= 0 %} hidden{% endif %}>{{ pair_full | money }}</s>
+                <span data-pair-btn-price>{{ pair_total | money }}</span>
               </button>
               {%- if section.settings.pairing_note != blank -%}
                 <p class="product__pair-note">{{ section.settings.pairing_note | escape }}</p>
@@ -1679,6 +1679,18 @@
   }
 
   .product__pair-btn:hover { filter: brightness(1.25); }
+
+  .product__pair-btn-label::after {
+    content: ' \2013 ';
+  }
+
+  .product__pair-btn-was {
+    font-weight: 500;
+    opacity: 0.6;
+    margin-right: 0.3rem;
+  }
+
+  .product__pair-btn-was[hidden] { display: none; }
   .product__pair-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1948,6 +1960,20 @@
         void track.offsetHeight;
         track.style.transition = '';
       });
+
+      // A ?variant= link preselects a size server-side; start on that size's
+      // image, as a click would, without animating from the first slide.
+      var preselected = root.querySelector('.product__variant-btn--active[data-variant-image-id]');
+      var preselectedId = preselected && preselected.dataset.variantImageId;
+      if (preselectedId) {
+        var startSlide = track.querySelector('[data-image-id="' + preselectedId + '"]');
+        if (startSlide && parseInt(startSlide.dataset.slide) > 0) {
+          track.style.transition = 'none';
+          goTo(parseInt(startSlide.dataset.slide));
+          void track.offsetHeight;
+          track.style.transition = '';
+        }
+      }
 
       // ── Drag / swipe ────────────────────────────────
       if (slides.length > 1) {
@@ -2532,16 +2558,20 @@
         var bundle = currentBundle();
         var full = main + pairPrice;
         var total = bundle ? bundle.price : full;
-        pairAddBtn.textContent = pairAddBtn.dataset.label.replace('[price]', formatMoney(total));
-        pairAddBtn.disabled = !pairMainAvailable();
         var saving = full - total;
+        var btnPrice = pairAddBtn.querySelector('[data-pair-btn-price]');
+        var btnWas = pairAddBtn.querySelector('[data-pair-btn-was]');
+        if (btnPrice) btnPrice.textContent = formatMoney(total);
+        if (btnWas) {
+          btnWas.textContent = formatMoney(full);
+          btnWas.hidden = saving <= 0;
+        }
+        pairAddBtn.disabled = !pairMainAvailable();
         if (pairSaving) {
           pairSaving.hidden = saving <= 0;
-          var was = pairSaving.querySelector('[data-pair-was]');
           var text = pairSaving.querySelector('[data-pair-saving-text]');
           var deliveryMin = parseInt(pairSaving.dataset.deliveryMin, 10) || 0;
           var label = deliveryMin > 0 && total >= deliveryMin ? pairSaving.dataset.labelDelivery : pairSaving.dataset.label;
-          if (was) was.textContent = formatMoney(full);
           if (text) text.textContent = label.replace('[amount]', formatMoney(saving));
         }
         if (pairBadge) {
@@ -2585,8 +2615,8 @@
         pairAddBtn.addEventListener('click', async function () {
           if (pairAddBtn._adding) return;
           pairAddBtn._adding = true;
-          var label = pairAddBtn.textContent;
-          pairAddBtn.textContent = pairAddBtn.dataset.labelAdding || label;
+          var label = pairAddBtn.innerHTML;
+          pairAddBtn.textContent = pairAddBtn.dataset.labelAdding || pairAddBtn.textContent;
           pairAddBtn.disabled = true;
           try {
             var mainId = variantInput ? variantInput.value : null;
@@ -2618,7 +2648,7 @@
             console.error('[product] add both error', err);
           } finally {
             pairAddBtn._adding = false;
-            pairAddBtn.textContent = label;
+            pairAddBtn.innerHTML = label;
             pairAddBtn.disabled = false;
           }
         });
