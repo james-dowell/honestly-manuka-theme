@@ -95,10 +95,15 @@
 
       {%- comment -%} Title & subtitle {%- endcomment -%}
       <h1 class="product__title">{{ product.title | escape }}</h1>
+      {%- comment -%}
+        Line under the title: a product's custom.subtitle metafield wins, else the
+        store-wide tagline from the section settings. The product type is not
+        used as a fallback since it's an admin label ("Bundle").
+      {%- endcomment -%}
       {%- if product.metafields.custom.subtitle != blank -%}
         <p class="product__subtitle">{{ product.metafields.custom.subtitle }}</p>
-      {%- elsif product.type != blank -%}
-        <p class="product__subtitle">{{ product.type }}</p>
+      {%- elsif section.settings.product_tagline != blank -%}
+        <p class="product__subtitle product__subtitle--tagline">{{ section.settings.product_tagline | escape }}</p>
       {%- endif -%}
 
       {%- comment -%} Star rating via Reviews.io (includes SKUs of any linked products so their reviews are combined) {%- endcomment -%}
@@ -122,6 +127,7 @@
         Falls back to the product's first multi-product collection when none is
         picked in the editor.
       {%- endcomment -%}
+      {%- assign today_epoch = 'now' | date: '%s' | plus: 0 -%}
       {%- assign strength_collection = section.settings.strength_collection -%}
       {%- if strength_collection == blank -%}
         {%- for candidate in product.collections -%}
@@ -171,6 +177,28 @@
                 {%- endfor -%}
               {%- endif -%}
 
+              {%- comment -%}
+                A sibling with a size on offer gets a tag naming the size, and the
+                pill links straight to that size. Driven by the same promo_pct
+                metafield as the offer itself, so it goes when the offer does.
+              {%- endcomment -%}
+              {%- assign item_promo_pct = 0 -%}
+              {%- assign item_promo_size = '' -%}
+              {%- for sibling in item.variants -%}
+                {%- capture sibling_promo -%}{%- render 'variant-promo-pct', variant: sibling, today_epoch: today_epoch -%}{%- endcapture -%}
+                {%- assign sibling_pct = sibling_promo | plus: 0 -%}
+                {%- if sibling_pct > 0 -%}
+                  {%- assign item_promo_pct = sibling_pct -%}
+                  {%- unless sibling.title == 'Default Title' -%}
+                    {%- assign item_promo_size = sibling.title -%}
+                  {%- endunless -%}
+                  {%- if item.id != product.id -%}
+                    {%- assign target_url = item.url | append: '?variant=' | append: sibling.id -%}
+                  {%- endif -%}
+                  {%- break -%}
+                {%- endif -%}
+              {%- endfor -%}
+
               {%- comment -%} Mirrors the variant pill: content left, check right {%- endcomment -%}
               {%- capture strength_content -%}
                 <span class="product__strength-main">
@@ -189,6 +217,15 @@
                     <span class="product__strength-mgo">{{ strength_mgo }}</span>
                     {%- if strength_name != blank -%}
                       <span class="product__strength-name">{{ strength_name }}</span>
+                    {%- endif -%}
+                    {%- if item_promo_pct > 0 -%}
+                      <span class="product__strength-promo">
+                        {%- if item_promo_size != blank -%}
+                          {{- 'sections.product.promo_strength_tag_size' | t: pct: item_promo_pct, size: item_promo_size -}}
+                        {%- else -%}
+                          {{- 'sections.product.promo_badge' | t: pct: item_promo_pct -}}
+                        {%- endif -%}
+                      </span>
                     {%- endif -%}
                   </span>
                 </span>
@@ -216,12 +253,49 @@
         </nav>
       {%- endif -%}
 
+      {%- comment -%}
+        Variant promotion. A custom.promo_pct metafield on a variant mirrors an
+        automatic "amount off products" discount in admin that applies to
+        one-time purchases of that variant only. The theme can't read automatic
+        discounts, so this is how the page knows to show the offer; keep the two
+        in step. An optional custom.promo_ends date hides it after that day.
+        Shopify rounds the discount down to the penny, so the price shown here
+        does the same.
+      {%- endcomment -%}
+      {%- capture promo_pct_for_current -%}{%- render 'variant-promo-pct', variant: current_variant, today_epoch: today_epoch -%}{%- endcapture -%}
+      {%- assign current_promo_pct = promo_pct_for_current | plus: 0 -%}
+      {%- assign current_promo_off = current_variant.price | times: current_promo_pct | divided_by: 100 -%}
+      {%- assign current_effective_price = current_variant.price | minus: current_promo_off -%}
+      {%- comment -%}
+        Stock count for an offer: the variant's live stock, shown once it is at
+        or below the threshold.
+      {%- endcomment -%}
+      {%- assign promo_threshold = section.settings.promo_count_threshold | default: 0 -%}
+      {%- assign product_promo_pct = 0 -%}
+      {%- for variant in product.variants -%}
+        {%- capture pct_capture -%}{%- render 'variant-promo-pct', variant: variant, today_epoch: today_epoch -%}{%- endcapture -%}
+        {%- assign pct_value = pct_capture | plus: 0 -%}
+        {%- if pct_value > product_promo_pct -%}
+          {%- assign product_promo_pct = pct_value -%}
+        {%- endif -%}
+      {%- endfor -%}
+
       {%- comment -%} Purchase form {%- endcomment -%}
       {%- form 'product', product, class: 'product__form', id: 'product-form', data-product-form: '' -%}
         <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
         <input type="hidden" name="selling_plan" value="{% if has_selling_plans %}{{ default_selling_plan.id }}{% endif %}" data-selling-plan>
 
         {%- comment -%} Hide Seal Subscriptions widget {%- endcomment -%}
+
+        {%- comment -%} Offer message, only while a size on this product is on offer {%- endcomment -%}
+        {%- if product_promo_pct > 0 and section.settings.promo_message != blank -%}
+          <div class="product__promo-banner" role="status">
+            {%- if section.settings.promo_message_heading != blank -%}
+              <strong class="product__promo-banner-heading">{{ section.settings.promo_message_heading | replace: '[pct]', product_promo_pct | escape }}</strong>
+            {%- endif -%}
+            <span class="product__promo-banner-text">{{ section.settings.promo_message | replace: '[pct]', product_promo_pct | escape }}</span>
+          </div>
+        {%- endif -%}
 
         {%- comment -%} Variant selector (size/weight pills) {%- endcomment -%}
         {%- assign show_variants = false -%}
@@ -233,14 +307,26 @@
         {%- if show_variants -%}
           <div class="product__variants" data-variant-picker>
             {%- for variant in product.variants -%}
+              {%- capture variant_promo_capture -%}{%- render 'variant-promo-pct', variant: variant, today_epoch: today_epoch -%}{%- endcapture -%}
+              {%- assign variant_promo_pct = variant_promo_capture | plus: 0 -%}
+              {%- liquid
+                assign variant_offer_stock = 0
+                if variant_promo_pct > 0
+                  if variant.inventory_management == 'shopify' and variant.inventory_quantity > 0 and variant.inventory_quantity <= promo_threshold
+                    assign variant_offer_stock = variant.inventory_quantity
+                  endif
+                endif
+              -%}
               <button
                 type="button"
-                class="product__variant-btn{% if variant == current_variant %} product__variant-btn--active{% endif %}{% unless variant.available %} product__variant-btn--sold-out{% endunless %}"
+                class="product__variant-btn{% if variant == current_variant %} product__variant-btn--active{% endif %}{% unless variant.available %} product__variant-btn--sold-out{% endunless %}{% if variant_promo_pct > 0 %} product__variant-btn--promo{% endif %}"
                 data-variant-id="{{ variant.id }}"
                 data-variant-price="{{ variant.price }}"
                 data-variant-available="{{ variant.available }}"
                 data-variant-image-id="{{ variant.featured_image.id }}"
                 data-variant-servings="{{ variant.metafields.custom.servings | default: 0 }}"
+                data-variant-promo="{{ variant_promo_pct }}"
+                data-variant-stock="{% if variant.inventory_management == 'shopify' %}{{ variant.inventory_quantity }}{% else %}-1{% endif %}"
               >
                 <span class="product__variant-main">
                   {%- if variant.featured_image -%}
@@ -260,7 +346,13 @@
                     {%- if servings > 0 -%}
                       <span class="product__variant-servings">({{ servings }} servings)</span>
                     {%- endif -%}
+                    {%- if variant_promo_pct > 0 -%}
+                      <span class="product__variant-promo">{{ 'sections.product.promo_badge' | t: pct: variant_promo_pct }}</span>
+                    {%- endif -%}
                   </span>
+                  {%- if variant_offer_stock > 0 -%}
+                    <span class="product__variant-stock">{{ 'sections.product.promo_pill_count' | t: count: variant_offer_stock }}</span>
+                  {%- endif -%}
                 </span>
                 <span class="product__variant-radio" aria-hidden="true"></span>
               </button>
@@ -335,7 +427,7 @@
                           {{- 'sections.product.per_serving' | t: price: sub_price_per_serving_money -}}
                         </span>
                         {%- comment -%} One-time rate for comparison, hidden when there's no saving {%- endcomment -%}
-                        {%- assign onetime_per_serving = current_variant.price | times: 1.0 | divided_by: sub_servings | round -%}
+                        {%- assign onetime_per_serving = current_effective_price | times: 1.0 | divided_by: sub_servings | round -%}
                         <span
                           class="product__option-compare"
                           data-sub-compare
@@ -442,12 +534,25 @@
             <div class="product__option-header">
               <div class="product__option-label">
                 <span class="product__option-title">{{ 'sections.product.one_time' | t }}</span>
+                {%- comment -%} Offer line: price now, full price struck, tag. Hidden when there's no offer. {%- endcomment -%}
+                <span class="product__option-promo" data-onetime-promo{% if current_promo_pct <= 0 %} hidden{% endif %}>
+                  <strong data-onetime-promo-now>{{ current_effective_price | money }}</strong>
+                  <s data-onetime-promo-was>{{ current_variant.price | money }}</s>
+                  <span class="product__option-badge product__option-badge--promo" data-onetime-promo-badge data-label="{{ 'sections.product.promo_badge' | t: pct: '[pct]' | escape }}"{% if current_promo_pct <= 0 %} hidden{% endif %}>
+                    {{- 'sections.product.promo_badge' | t: pct: current_promo_pct -}}
+                  </span>
+                </span>
                 <span class="product__option-price" data-onetime-price>
                   {%- assign servings = current_variant.metafields.custom.servings | default: 0 -%}
                   {%- if servings > 0 -%}
-                    {%- assign price_per_serving = current_variant.price | times: 1.0 | divided_by: servings | round -%}
+                    {%- assign price_per_serving = current_effective_price | times: 1.0 | divided_by: servings | round -%}
                     {%- assign price_per_serving_money = price_per_serving | money -%}
-                    {{- 'sections.product.per_serving' | t: price: price_per_serving_money -}}
+                    {%- comment -%} Full-price per serving struck first when an offer is on, mirroring the price line {%- endcomment -%}
+                    {%- if current_promo_pct > 0 -%}
+                      {%- assign full_per_serving = current_variant.price | times: 1.0 | divided_by: servings | round -%}
+                      <s data-onetime-serving-was>{{ full_per_serving | money }}</s>
+                    {%- endif -%}
+                    <span data-onetime-serving-text>{{ 'sections.product.per_serving' | t: price: price_per_serving_money }}</span>
                   {%- endif -%}
                 </span>
               </div>
@@ -482,17 +587,43 @@
                   hidden
                 ></div>
               {%- endif -%}
+              {%- liquid
+                assign current_stock = -1
+                if current_variant.inventory_management == 'shopify'
+                  assign current_stock = current_variant.inventory_quantity
+                endif
+              -%}
+              <p
+                class="product__promo-note"
+                data-onetime-promo-note
+                data-label="{{ 'sections.product.promo_note' | t: pct: '[pct]' | escape }}"
+                data-label-count="{{ 'sections.product.promo_note_count' | t: pct: '[pct]', count: '[count]' | escape }}"
+                data-count-threshold="{{ promo_threshold }}"
+                {% if current_promo_pct <= 0 %}hidden{% endif %}
+              >
+                {%- if current_stock > 0 and current_stock <= promo_threshold -%}
+                  {{- 'sections.product.promo_note_count' | t: pct: current_promo_pct, count: current_stock -}}
+                {%- else -%}
+                  {{- 'sections.product.promo_note' | t: pct: current_promo_pct -}}
+                {%- endif -%}
+              </p>
               <button
                 type="submit"
                 class="product__add-btn"
                 data-add-btn
+                data-label="{{ 'sections.product.add_to_cart_label' | t | escape }}"
+                data-label-sold-out="{{ 'sections.product.sold_out' | t | escape }}"
                 {% unless current_variant.available %}disabled{% endunless %}
               >
+                {%- comment -%} Label, then the full price struck through when an offer is on, then the price to pay {%- endcomment -%}
                 {%- if current_variant.available -%}
-                  {%- assign add_price_money = current_variant.price | money -%}
-                  {{- 'sections.product.add_to_cart_price' | t: price: add_price_money -}}
+                  <span class="product__add-btn-label" data-add-label>{{ 'sections.product.add_to_cart_label' | t }}</span>
+                  <s class="product__add-btn-was" data-add-was{% if current_promo_pct <= 0 %} hidden{% endif %}>{{ current_variant.price | money }}</s>
+                  <span data-add-price>{{ current_effective_price | money }}</span>
                 {%- else -%}
-                  {{- 'sections.product.sold_out' | t -}}
+                  <span data-add-label>{{ 'sections.product.sold_out' | t }}</span>
+                  <s class="product__add-btn-was" data-add-was hidden></s>
+                  <span data-add-price hidden></span>
                 {%- endif -%}
               </button>
             </div>
@@ -942,6 +1073,16 @@
     color: #4a4a4a;
   }
 
+  /* Store-wide tagline: small caps-style line, e.g. SMALL BATCH · SINGLE-ORIGIN · CLOSER TO THE HIVE */
+  .product__subtitle--tagline {
+    font-family: var(--font-heading--family);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #4a4a4a;
+  }
+
   /* ── Reviews.io widget ─────────────────────────────── */
   .ruk_rating_snippet {
     display: flex;
@@ -1147,6 +1288,20 @@
     color: #666;
   }
 
+  /* Offer tag on a strength pill, e.g. "40% off 500g" */
+  .product__strength-promo {
+    display: inline-block;
+    margin-top: 0.35rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    background: #D0312D;
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
   .product__variants {
     display: flex;
     gap: 1.2rem;
@@ -1222,6 +1377,140 @@
     white-space: nowrap;
   }
 
+  /* ── Variant offer ─────────────────────────────────── */
+  .product__promo-banner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin: 0 0 1.2rem;
+    padding: 0.85rem 1.1rem;
+    border-left: 4px solid #D0312D;
+    border-radius: 0 0.75rem 0.75rem 0;
+    background: #FFF4F2;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #0E0300;
+  }
+
+  .product__promo-banner-heading {
+    color: #D0312D;
+    font-weight: 700;
+  }
+
+  /* The pill with an offer: red frame, warm tint, slow pulse, bees round the tag */
+  .product__variant-btn--promo {
+    --promo-red: #D0312D;
+    position: relative;
+    overflow: visible;
+    border-color: var(--promo-red);
+    background: #FFF4F2;
+    animation: product-promo-pulse 2.4s ease-in-out infinite;
+  }
+
+  .product__variant-btn--promo.product__variant-btn--active {
+    border-color: var(--promo-red);
+    background: #FFF4F2;
+  }
+
+  .product__variant-btn--promo .product__variant-radio {
+    border-color: #e6b3ae;
+  }
+
+  .product__variant-btn--promo.product__variant-btn--active .product__variant-radio {
+    background: var(--promo-red);
+    border-color: var(--promo-red);
+  }
+
+  @keyframes product-promo-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(208, 49, 45, 0.35); }
+    50%      { box-shadow: 0 0 0 7px rgba(208, 49, 45, 0); }
+  }
+
+  /* Tag sits on the label row; room around it so it never crowds the size text */
+  .product__variant-promo {
+    display: inline-block;
+    margin: 0.5rem 0 0.2rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 9999px;
+    background: var(--promo-red, #D0312D);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  }
+
+  /* Remaining count inside the pill */
+  .product__variant-stock {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--promo-red, #D0312D);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .product__variant-btn--promo { animation: none; box-shadow: 0 0 0 3px rgba(208, 49, 45, 0.18); }
+  }
+
+  @media (max-width: 749px) {
+    .product__variant-btn--promo .product__variant-label {
+      row-gap: 0.35rem;
+    }
+
+    .product__variant-btn--promo .product__variant-promo {
+      margin: 0.4rem 0 0.1rem;
+    }
+
+    .product__variant-btn--promo .product__variant-stock {
+      margin-top: 0.45rem;
+    }
+  }
+
+  /* One-time card offer: price now, full price struck */
+  .product__option-badge.product__option-badge--promo {
+    background: #D0312D;
+    color: #fff;
+    margin-left: 0.25rem;
+    align-self: center;
+  }
+
+  .product__option-badge--promo[hidden] { display: none; }
+
+  .product__option-promo {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.4rem;
+    margin: 0.1rem 0;
+    font-size: 1rem;
+    color: #D0312D;
+  }
+
+  .product__option-promo s {
+    font-size: 0.8125rem;
+    color: #666;
+    opacity: 0.8;
+  }
+
+  .product__option-price s {
+    margin-right: 0.3rem;
+    opacity: 0.8;
+  }
+
+  .product__option-promo[hidden] { display: none; }
+
+  .product__promo-note {
+    margin: 0;
+    text-align: center;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #666;
+  }
+
+  .product__promo-note[hidden] { display: none; }
+
   .product__variant-title {
     font-size: 1rem;
     font-weight: 500;
@@ -1270,6 +1559,11 @@
     display: flex;
     flex-direction: column;
     gap: 0.625rem;
+  }
+
+  /* Breathing room below the size pills; products without them (the spoon)
+     sit straight under the description */
+  .product__variants + .product__purchase-options {
     margin-top: 1.75rem;
   }
 
@@ -1391,6 +1685,20 @@
 
   .product__add-btn:hover { filter: brightness(0.93); }
   .product__add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* "Add to cart – £64.99 £39.00": dash from CSS so the label string stays plain */
+  .product__add-btn-label::after {
+    content: ' \2013 ';
+  }
+
+  .product__add-btn-was {
+    font-weight: 500;
+    opacity: 0.65;
+    margin-right: 0.3rem;
+  }
+
+  .product__add-btn-was[hidden] { display: none; }
+
 
   /* Body of either purchase card: content stacked above the submit button */
   .product__option-body {
@@ -2074,8 +2382,35 @@
         const vid = btn.dataset.variantId;
         const price = parseInt(btn.dataset.variantPrice);
         const available = btn.dataset.variantAvailable === 'true';
+        // One-time price after any variant promotion; the Club price stays on the full price
+        const promoPct = parseInt(btn.dataset.variantPromo) || 0;
+        const effectivePrice = price - Math.floor(price * promoPct / 100);
 
         if (variantInput) variantInput.value = vid;
+
+        const promoLine = root.querySelector('[data-onetime-promo]');
+        const promoBadge = root.querySelector('[data-onetime-promo-badge]');
+        const promoNote = root.querySelector('[data-onetime-promo-note]');
+        if (promoLine) {
+          promoLine.hidden = promoPct <= 0;
+          const now = promoLine.querySelector('[data-onetime-promo-now]');
+          const was = promoLine.querySelector('[data-onetime-promo-was]');
+          if (now) now.textContent = formatMoney(effectivePrice);
+          if (was) was.textContent = formatMoney(price);
+        }
+        if (promoBadge) {
+          promoBadge.hidden = promoPct <= 0;
+          promoBadge.textContent = promoBadge.dataset.label.replace('[pct]', promoPct);
+        }
+        if (promoNote) {
+          promoNote.hidden = promoPct <= 0;
+          const stock = parseInt(btn.dataset.variantStock);
+          const threshold = parseInt(promoNote.dataset.countThreshold) || 0;
+          const useCount = stock > 0 && stock <= threshold && promoNote.dataset.labelCount;
+          promoNote.textContent = useCount
+            ? promoNote.dataset.labelCount.replace('[pct]', promoPct).replace('[count]', stock)
+            : promoNote.dataset.label.replace('[pct]', promoPct);
+        }
 
         // Jump carousel to variant's featured image
         const imageId = btn.dataset.variantImageId;
@@ -2084,14 +2419,26 @@
           if (slide) goTo(parseInt(slide.dataset.slide));
         }
 
-        // Update one-time button text
+        // Update one-time button: label, struck full price, price to pay
         if (addBtn) {
+          const addLabel = addBtn.querySelector('[data-add-label]');
+          const addWas = addBtn.querySelector('[data-add-was]');
+          const addPrice = addBtn.querySelector('[data-add-price]');
           if (available) {
-            const formatted = formatMoney(price);
-            addBtn.textContent = 'Add to cart \u2013 ' + formatted;
+            if (addLabel) {
+              addLabel.textContent = addBtn.dataset.label || 'Add to cart';
+              addLabel.classList.add('product__add-btn-label');
+            }
+            if (addWas) { addWas.textContent = formatMoney(price); addWas.hidden = promoPct <= 0; }
+            if (addPrice) { addPrice.textContent = formatMoney(effectivePrice); addPrice.hidden = false; }
             addBtn.disabled = false;
           } else {
-            addBtn.textContent = 'Sold out';
+            if (addLabel) {
+              addLabel.textContent = addBtn.dataset.labelSoldOut || 'Sold out';
+              addLabel.classList.remove('product__add-btn-label');
+            }
+            if (addWas) addWas.hidden = true;
+            if (addPrice) addPrice.hidden = true;
             addBtn.disabled = true;
           }
         }
@@ -2100,8 +2447,10 @@
         const servings = parseInt(btn.dataset.variantServings) || 0;
         if (onetimePriceEl) {
           if (servings > 0) {
-            const perServing = Math.round(price / servings);
-            onetimePriceEl.textContent = formatMoney(perServing) + ' per serving';
+            const perServing = Math.round(effectivePrice / servings);
+            const fullPerServing = Math.round(price / servings);
+            onetimePriceEl.innerHTML = (promoPct > 0 ? '<s data-onetime-serving-was>' + formatMoney(fullPerServing) + '</s> ' : '')
+              + '<span data-onetime-serving-text>' + formatMoney(perServing) + ' per serving</span>';
           } else {
             onetimePriceEl.textContent = '';
           }
@@ -2126,7 +2475,7 @@
             subPriceEl.textContent = formatMoney(subPerServing) + ' per serving';
 
             if (subCompareEl) {
-              const onetimePerServing = Math.round(price / servings);
+              const onetimePerServing = Math.round(effectivePrice / servings);
               if (onetimePerServing > subPerServing) {
                 subCompareEl.innerHTML = '(<s>' + formatMoney(onetimePerServing) + '</s>)';
                 subCompareEl.hidden = false;
@@ -2668,6 +3017,13 @@
       "default": "#3a3a3a"
     },
     {
+      "type": "text",
+      "id": "product_tagline",
+      "label": "Tagline under the title",
+      "info": "Shown on every product in small capitals. A product's custom.subtitle metafield replaces it for that product. Separate phrases with · (middle dot).",
+      "default": "Small batch · Single-origin · Closer to the hive"
+    },
+    {
       "type": "header",
       "content": "Strength selector"
     },
@@ -2800,6 +3156,35 @@
     },
     {
       "type": "header",
+      "content": "Variant offers"
+    },
+    {
+      "type": "paragraph",
+      "content": "A variant with a custom.promo_pct metafield shows that percentage off one-time purchases, mirroring an automatic discount in admin. Keep the two in step."
+    },
+    {
+      "type": "text",
+      "id": "promo_message_heading",
+      "label": "Offer message heading",
+      "info": "Shown above the size options while an offer is on. [pct] inserts the percentage.",
+      "default": "New batch on the way"
+    },
+    {
+      "type": "textarea",
+      "id": "promo_message",
+      "label": "Offer message",
+      "info": "Leave blank to hide the message.",
+      "default": "We need to make room, so the 500g is [pct]% off while stocks last."
+    },
+    {
+      "type": "number",
+      "id": "promo_count_threshold",
+      "label": "Show remaining stock at or below",
+      "info": "Above this the note says \"while stock lasts\"; at or below it shows the count, e.g. \"Only 23 left at this price\". Set to 0 to never show a count.",
+      "default": 98
+    },
+    {
+      "type": "header",
       "content": "The Honestly Club"
     },
     {
@@ -2823,7 +3208,7 @@
       "type": "text",
       "id": "club_perk_2",
       "label": "Perk 2",
-      "default": "Early access to new products"
+      "default": "A free serving spoon"
     },
     {
       "type": "text",
@@ -2835,7 +3220,7 @@
       "type": "text",
       "id": "club_perk_4",
       "label": "Perk 4",
-      "default": "A free spoon & the Honestly Mānuka guide"
+      "default": "The Honestly Mānuka guide"
     }
   ],
   "disabled_on": {

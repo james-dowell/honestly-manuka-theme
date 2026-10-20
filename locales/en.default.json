@@ -108,6 +108,7 @@
             "interval_per": "per {{ unit }}",
             "interval_every": "every {{ count }} {{ unit }}s",
             "add_to_cart_price": "Add to cart – {{ price }}",
+            "add_to_cart_label": "Add to cart",
             "sold_out": "Sold out",
             "off": "{{ pct }} off",
             "reviews_count": "({{ count }} review)",
@@ -122,7 +123,12 @@
             "pair_adding": "Adding…",
             "pair_saving": "Save {{ amount }} with the bundle",
             "pair_saving_delivery": "Save {{ amount }} + free delivery with the bundle",
-            "pair_badge": "{{ pct }}% off"
+            "pair_badge": "{{ pct }}% off",
+            "promo_badge": "{{ pct }}% off",
+            "promo_note": "{{ pct }}% off one-time purchases while stock lasts.",
+            "promo_note_count": "{{ pct }}% off one-time purchases. Only {{ count }} left at this price.",
+            "promo_pill_count": "Only {{ count }} left at this price",
+            "promo_strength_tag_size": "{{ pct }}% off {{ size }}"
         },
         "collection_grid": {
             "add_to_cart_price": "Add to cart - {{ price }}",

@@ -1,0 +1,25 @@
+{%- comment -%}
+  Outputs the active promotion percentage for a variant, or 0.
+
+  variant:     the variant to check
+  today_epoch: 'now' | date: '%s' | plus: 0, passed in so every call agrees
+
+  Reads custom.promo_pct (integer) and an optional custom.promo_ends (date).
+  Inactive when the variant is sold out, the percentage is missing, or the end
+  date has passed. The matching automatic discount in admin should carry the
+  same percentage and end date.
+{%- endcomment -%}
+{%- liquid
+  assign pct = variant.metafields.custom.promo_pct | default: 0
+  if variant.available == false
+    assign pct = 0
+  endif
+  assign ends = variant.metafields.custom.promo_ends
+  if pct > 0 and ends != blank
+    assign ends_epoch = ends | date: '%s' | plus: 86399
+    if ends_epoch < today_epoch
+      assign pct = 0
+    endif
+  endif
+  echo pct
+-%}
