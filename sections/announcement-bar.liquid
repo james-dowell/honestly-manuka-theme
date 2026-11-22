@@ -11,17 +11,7 @@
   style="--announcement-bg: {{ section.settings.background_color }}; --announcement-color: {{ section.settings.text_color }}; --announcement-font-size: {{ section.settings.font_size }}px; --announcement-font-weight: {{ section.settings.font_weight }}; --announcement-text-align: {{ section.settings.text_align }}{% if utm_active %}; display: none{% endif %}"
 >
   <div class="announcement-bar__inner">
-    {%- comment -%}
-      While the store-wide sale is on, the sale text takes over and reverts on
-      its own when the sale ends. [pct] inserts the percentage.
-    {%- endcomment -%}
-    {%- capture sale_pct_capture -%}{%- render 'sale-pct' -%}{%- endcapture -%}
-    {%- assign sale_pct = sale_pct_capture | plus: 0 -%}
-    {%- if sale_pct > 0 and section.settings.sale_text != blank -%}
-      <p class="announcement-bar__text">{{ section.settings.sale_text | replace: '[pct]', sale_pct }}</p>
-    {%- else -%}
-      <p class="announcement-bar__text">{{ section.settings.text }}</p>
-    {%- endif -%}
+    <p class="announcement-bar__text">{{ section.settings.text }}</p>
 
     {% if section.settings.show_currency_selector %}
       {% if localization.available_countries.size > 1 %}
@@ -253,13 +243,6 @@
       "id": "text",
       "label": "t:labels.text",
       "default": "Free shipping on orders over £50"
-    },
-    {
-      "type": "text",
-      "id": "sale_text",
-      "label": "Text during a sitewide sale",
-      "info": "Replaces the text above while the Sitewide sale in theme settings is running, then reverts. [pct] inserts the percentage. Leave blank to keep the normal text.",
-      "default": "Black Friday: [pct]% off everything, taken off at checkout · Free shipping over £25"
     },
     {
       "type": "range",
