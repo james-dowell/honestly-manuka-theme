@@ -128,7 +128,8 @@
             "promo_note": "{{ pct }}% off one-time purchases while stock lasts.",
             "promo_note_count": "{{ pct }}% off one-time purchases. Only {{ count }} left at this price.",
             "promo_pill_count": "Only {{ count }} left at this price",
-            "promo_strength_tag_size": "{{ pct }}% off {{ size }}"
+            "promo_strength_tag_size": "{{ pct }}% off {{ size }}",
+            "sale_note": "{{ label }}: {{ pct }}% off one-time purchases, taken off at checkout."
         },
         "collection_grid": {
             "add_to_cart_price": "Add to cart - {{ price }}",

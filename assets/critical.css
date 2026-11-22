@@ -160,3 +160,92 @@ body {
 .shopify-section > .full-width {
     grid-column: 1 / -1;
 }
+
+/**
+ * Policy pages (/policies/*). Shopify renders these itself inside the layout,
+ * wrapped in its own shopify-policy__ classes, so they take the same prose
+ * treatment as the standard page section here.
+ */
+.shopify-policy__container {
+    max-width: 44rem;
+    margin-inline: auto;
+    padding: 2.5rem var(--page-margin) 5rem;
+    color: var(--color-foreground);
+}
+
+.shopify-policy__title h1 {
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    font-size: clamp(2.25rem, 4vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin: 0 0 1.5rem;
+    text-align: left;
+}
+
+.shopify-policy__body {
+    font-size: 1.0625rem;
+    line-height: 1.75;
+}
+
+.shopify-policy__body > .rte > * + *,
+.shopify-policy__body > * + * {
+    margin-block-start: 1.25em;
+}
+
+.shopify-policy__body h2,
+.shopify-policy__body h3,
+.shopify-policy__body h4 {
+    font-family: var(--font-accent--family);
+    font-style: var(--font-accent--style);
+    font-weight: var(--font-accent--weight);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    margin-block: 2.25em 0.25em;
+}
+
+.shopify-policy__body h2 { font-size: clamp(1.375rem, 3vw, 1.875rem); }
+.shopify-policy__body h3 { font-size: clamp(1.125rem, 2.5vw, 1.375rem); margin-block: 2em 0.25em; }
+.shopify-policy__body h4 { font-family: inherit; font-weight: 700; font-size: 1.0625rem; margin-block: 1.75em 0.25em; }
+
+.shopify-policy__body h2:first-child,
+.shopify-policy__body h3:first-child,
+.shopify-policy__body .rte > h2:first-child,
+.shopify-policy__body .rte > h3:first-child {
+    margin-block-start: 0;
+}
+
+.shopify-policy__body p { margin: 0; }
+
+.shopify-policy__body strong,
+.shopify-policy__body b { font-weight: 700; }
+
+.shopify-policy__body ul,
+.shopify-policy__body ol {
+    padding-inline-start: 1.5em;
+    margin: 0;
+}
+
+.shopify-policy__body ul { list-style-type: disc; }
+.shopify-policy__body ol { list-style-type: decimal; }
+.shopify-policy__body li + li { margin-block-start: 0.4em; }
+
+.shopify-policy__body table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+}
+
+.shopify-policy__body th,
+.shopify-policy__body td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid #e0dbd3;
+}
+
+@media (max-width: 749px) {
+    .shopify-policy__body { font-size: 1rem; }
+    .shopify-policy__container { padding-block-end: 3.5rem; }
+}

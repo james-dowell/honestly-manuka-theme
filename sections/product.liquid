@@ -5,6 +5,9 @@
 {% endcomment %}
 
 {%- assign current_variant = product.selected_or_first_available_variant -%}
+{%- comment -%} Store-wide sale (0 when none is running); see snippets/sale-pct.liquid {%- endcomment -%}
+{%- capture sale_pct_capture -%}{%- render 'sale-pct' -%}{%- endcapture -%}
+{%- assign sale_pct = sale_pct_capture | plus: 0 -%}
 {%- assign has_selling_plans = false -%}
 {%- comment -%}
   Preselect the frequency named in the section settings, matching either the plan's
@@ -27,7 +30,7 @@
   {%- break -%}
 {%- endfor -%}
 
-<div class="product full-width" data-product-id="{{ product.id }}" style="--product-text-color: {{ section.settings.text_color }}">
+<div class="product full-width" data-product-id="{{ product.id }}" data-sale-pct="{{ sale_pct }}" style="--product-text-color: {{ section.settings.text_color }}">
   <div class="product__inner">
 
     {%- comment -%} ── LEFT: Media ──────────────────────────────── {%- endcomment -%}
@@ -264,6 +267,12 @@
       {%- endcomment -%}
       {%- capture promo_pct_for_current -%}{%- render 'variant-promo-pct', variant: current_variant, today_epoch: today_epoch -%}{%- endcapture -%}
       {%- assign current_promo_pct = promo_pct_for_current | plus: 0 -%}
+      {%- comment -%} The store-wide sale applies to every variant; a bigger variant offer wins {%- endcomment -%}
+      {%- assign promo_is_sale = false -%}
+      {%- if sale_pct > current_promo_pct -%}
+        {%- assign current_promo_pct = sale_pct -%}
+        {%- assign promo_is_sale = true -%}
+      {%- endif -%}
       {%- assign current_promo_off = current_variant.price | times: current_promo_pct | divided_by: 100 -%}
       {%- assign current_effective_price = current_variant.price | minus: current_promo_off -%}
       {%- comment -%}
@@ -283,12 +292,20 @@
       {%- comment -%} Purchase form {%- endcomment -%}
       {%- form 'product', product, class: 'product__form', id: 'product-form', data-product-form: '' -%}
         <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
-        <input type="hidden" name="selling_plan" value="{% if has_selling_plans %}{{ default_selling_plan.id }}{% endif %}" data-selling-plan>
+        {%- comment -%} Blank = one-time; the script fills it in when the Club button is used {%- endcomment -%}
+        <input type="hidden" name="selling_plan" value="" data-selling-plan>
 
         {%- comment -%} Hide Seal Subscriptions widget {%- endcomment -%}
 
-        {%- comment -%} Offer message, only while a size on this product is on offer {%- endcomment -%}
-        {%- if product_promo_pct > 0 and section.settings.promo_message != blank -%}
+        {%- comment -%} Sale message while the store-wide sale is on, else a variant offer message {%- endcomment -%}
+        {%- if sale_pct > 0 and settings.sale_banner_text != blank -%}
+          <div class="product__promo-banner" role="status">
+            {%- if settings.sale_banner_heading != blank -%}
+              <strong class="product__promo-banner-heading">{{ settings.sale_banner_heading | replace: '[pct]', sale_pct | escape }}</strong>
+            {%- endif -%}
+            <span class="product__promo-banner-text">{{ settings.sale_banner_text | replace: '[pct]', sale_pct | escape }}</span>
+          </div>
+        {%- elsif product_promo_pct > 0 and section.settings.promo_message != blank -%}
           <div class="product__promo-banner" role="status">
             {%- if section.settings.promo_message_heading != blank -%}
               <strong class="product__promo-banner-heading">{{ section.settings.promo_message_heading | replace: '[pct]', product_promo_pct | escape }}</strong>
@@ -363,7 +380,113 @@
         {%- comment -%} Purchase options {%- endcomment -%}
         <div class="product__purchase-options">
 
-          {%- comment -%} Subscribe & save (default when plans exist) {%- endcomment -%}
+          {%- comment -%} One-time purchase (the default; most orders are one-off) {%- endcomment -%}
+          <div
+            class="product__option product__option--onetime product__option--active"
+            data-purchase-option="onetime"
+          >
+            <div class="product__option-header">
+              <div class="product__option-label">
+                <span class="product__option-title">{{ 'sections.product.one_time' | t }}</span>
+                {%- comment -%} Offer line: price now, full price struck, tag. Hidden when there's no offer. {%- endcomment -%}
+                <span class="product__option-promo" data-onetime-promo{% if current_promo_pct <= 0 %} hidden{% endif %}>
+                  <strong data-onetime-promo-now>{{ current_effective_price | money }}</strong>
+                  <s data-onetime-promo-was>{{ current_variant.price | money }}</s>
+                  <span class="product__option-badge product__option-badge--promo" data-onetime-promo-badge data-label="{{ 'sections.product.promo_badge' | t: pct: '[pct]' | escape }}"{% if current_promo_pct <= 0 %} hidden{% endif %}>
+                    {{- 'sections.product.promo_badge' | t: pct: current_promo_pct -}}
+                  </span>
+                </span>
+                <span class="product__option-price" data-onetime-price>
+                  {%- assign servings = current_variant.metafields.custom.servings | default: 0 -%}
+                  {%- if servings > 0 -%}
+                    {%- assign price_per_serving = current_effective_price | times: 1.0 | divided_by: servings | round -%}
+                    {%- assign price_per_serving_money = price_per_serving | money -%}
+                    {%- comment -%} Full-price per serving struck first when an offer is on, mirroring the price line {%- endcomment -%}
+                    {%- if current_promo_pct > 0 -%}
+                      {%- assign full_per_serving = current_variant.price | times: 1.0 | divided_by: servings | round -%}
+                      <s data-onetime-serving-was>{{ full_per_serving | money }}</s>
+                    {%- endif -%}
+                    <span data-onetime-serving-text>{{ 'sections.product.per_serving' | t: price: price_per_serving_money }}</span>
+                  {%- endif -%}
+                </span>
+              </div>
+              <div class="product__qty" data-qty-widget>
+                <button type="button" class="product__qty-btn" data-qty-dec aria-label="{{ 'sections.product.qty_decrease' | t }}">
+                  <svg width="12" height="2" viewBox="0 0 12 2" fill="none" aria-hidden="true"><path d="M1 1h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </button>
+                <span class="product__qty-value" data-qty-display>1</span>
+                <input type="hidden" name="quantity" value="1" data-qty-input>
+                <button type="button" class="product__qty-btn" data-qty-inc aria-label="{{ 'sections.product.qty_increase' | t }}">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="product__option-body">
+              {%- comment -%}
+                Best-scoring 5-star review for this product, pulled client-side from
+                the same Reviews.io store the rating snippet and carousel use.
+                Reuses the snippet's SKU list, so reviews of any linked products
+                count too. Populated by JS; stays hidden if nothing comes back.
+              {%- endcomment -%}
+              {%- if section.settings.show_buybox_review -%}
+                <div
+                  class="product__review"
+                  data-buybox-review
+                  data-review-store="honestlymanuka.com"
+                  data-review-sku="{{ ruk_snippet_sku | escape }}"
+                  data-review-ideal-length="{{ section.settings.buybox_review_ideal_length }}"
+                  data-review-count="{{ section.settings.buybox_review_count }}"
+                  data-review-verified="{{ 'sections.product.review_verified' | t | escape }}"
+                  data-review-dot-label="{{ 'sections.product.review_show' | t: n: '[n]' | escape }}"
+                  hidden
+                ></div>
+              {%- endif -%}
+              {%- liquid
+                assign current_stock = -1
+                if current_variant.inventory_management == 'shopify'
+                  assign current_stock = current_variant.inventory_quantity
+                endif
+              -%}
+              <p
+                class="product__promo-note"
+                data-onetime-promo-note
+                data-label="{{ 'sections.product.promo_note' | t: pct: '[pct]' | escape }}"
+                data-label-count="{{ 'sections.product.promo_note_count' | t: pct: '[pct]', count: '[count]' | escape }}"
+                data-label-sale="{{ 'sections.product.sale_note' | t: label: settings.sale_label, pct: '[pct]' | escape }}"
+                data-count-threshold="{{ promo_threshold }}"
+                {% if current_promo_pct <= 0 %}hidden{% endif %}
+              >
+                {%- if promo_is_sale -%}
+                  {{- 'sections.product.sale_note' | t: label: settings.sale_label, pct: current_promo_pct -}}
+                {%- elsif current_stock > 0 and current_stock <= promo_threshold -%}
+                  {{- 'sections.product.promo_note_count' | t: pct: current_promo_pct, count: current_stock -}}
+                {%- else -%}
+                  {{- 'sections.product.promo_note' | t: pct: current_promo_pct -}}
+                {%- endif -%}
+              </p>
+              <button
+                type="submit"
+                class="product__add-btn"
+                data-add-btn
+                data-label="{{ 'sections.product.add_to_cart_label' | t | escape }}"
+                data-label-sold-out="{{ 'sections.product.sold_out' | t | escape }}"
+                {% unless current_variant.available %}disabled{% endunless %}
+              >
+                {%- comment -%} Label, then the full price struck through when an offer is on, then the price to pay {%- endcomment -%}
+                {%- if current_variant.available -%}
+                  <span class="product__add-btn-label" data-add-label>{{ 'sections.product.add_to_cart_label' | t }}</span>
+                  <s class="product__add-btn-was" data-add-was{% if current_promo_pct <= 0 %} hidden{% endif %}>{{ current_variant.price | money }}</s>
+                  <span data-add-price>{{ current_effective_price | money }}</span>
+                {%- else -%}
+                  <span data-add-label>{{ 'sections.product.sold_out' | t }}</span>
+                  <s class="product__add-btn-was" data-add-was hidden></s>
+                  <span data-add-price hidden></span>
+                {%- endif -%}
+              </button>
+            </div>
+          </div>
+
+          {%- comment -%} The Honestly Club (subscribe & save) {%- endcomment -%}
           {%- if has_selling_plans -%}
             {%- for group in product.selling_plan_groups -%}
               {%- comment -%} Resolved once at the top of the section {%- endcomment -%}
@@ -410,7 +533,7 @@
               {%- endif -%}
               {%- assign fp_unit = fp_unit | replace: 'months', 'month' | replace: 'weeks', 'week' | replace: 'days', 'day' | replace: 'years', 'year' -%}
               <div
-                class="product__option product__option--subscribe product__option--active"
+                class="product__option product__option--subscribe"
                 data-purchase-option="subscribe"
                 data-selling-plan-id="{{ default_plan.id }}"
                 data-discount-pct="{{ discount_pct }}"
@@ -448,7 +571,7 @@
                       {%- assign perk = section.settings[perk_key] -%}
                       {%- if perk != blank -%}
                         <li class="product__club-perk">
-                          <svg class="product__club-perk-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                          <svg class="product__club-perk-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                           <span>{{ perk | escape | replace: '[pct]', discount_pct }}</span>
                         </li>
                       {%- endif -%}
@@ -525,110 +648,6 @@
               {%- break -%}
             {%- endfor -%}
           {%- endif -%}
-
-          {%- comment -%} One-time purchase {%- endcomment -%}
-          <div
-            class="product__option product__option--onetime{% unless has_selling_plans %} product__option--active{% endunless %}"
-            data-purchase-option="onetime"
-          >
-            <div class="product__option-header">
-              <div class="product__option-label">
-                <span class="product__option-title">{{ 'sections.product.one_time' | t }}</span>
-                {%- comment -%} Offer line: price now, full price struck, tag. Hidden when there's no offer. {%- endcomment -%}
-                <span class="product__option-promo" data-onetime-promo{% if current_promo_pct <= 0 %} hidden{% endif %}>
-                  <strong data-onetime-promo-now>{{ current_effective_price | money }}</strong>
-                  <s data-onetime-promo-was>{{ current_variant.price | money }}</s>
-                  <span class="product__option-badge product__option-badge--promo" data-onetime-promo-badge data-label="{{ 'sections.product.promo_badge' | t: pct: '[pct]' | escape }}"{% if current_promo_pct <= 0 %} hidden{% endif %}>
-                    {{- 'sections.product.promo_badge' | t: pct: current_promo_pct -}}
-                  </span>
-                </span>
-                <span class="product__option-price" data-onetime-price>
-                  {%- assign servings = current_variant.metafields.custom.servings | default: 0 -%}
-                  {%- if servings > 0 -%}
-                    {%- assign price_per_serving = current_effective_price | times: 1.0 | divided_by: servings | round -%}
-                    {%- assign price_per_serving_money = price_per_serving | money -%}
-                    {%- comment -%} Full-price per serving struck first when an offer is on, mirroring the price line {%- endcomment -%}
-                    {%- if current_promo_pct > 0 -%}
-                      {%- assign full_per_serving = current_variant.price | times: 1.0 | divided_by: servings | round -%}
-                      <s data-onetime-serving-was>{{ full_per_serving | money }}</s>
-                    {%- endif -%}
-                    <span data-onetime-serving-text>{{ 'sections.product.per_serving' | t: price: price_per_serving_money }}</span>
-                  {%- endif -%}
-                </span>
-              </div>
-              <div class="product__qty" data-qty-widget>
-                <button type="button" class="product__qty-btn" data-qty-dec aria-label="{{ 'sections.product.qty_decrease' | t }}">
-                  <svg width="12" height="2" viewBox="0 0 12 2" fill="none" aria-hidden="true"><path d="M1 1h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                </button>
-                <span class="product__qty-value" data-qty-display>1</span>
-                <input type="hidden" name="quantity" value="1" data-qty-input>
-                <button type="button" class="product__qty-btn" data-qty-inc aria-label="{{ 'sections.product.qty_increase' | t }}">
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                </button>
-              </div>
-            </div>
-            <div class="product__option-body">
-              {%- comment -%}
-                Best-scoring 5-star review for this product, pulled client-side from
-                the same Reviews.io store the rating snippet and carousel use.
-                Reuses the snippet's SKU list, so reviews of any linked products
-                count too. Populated by JS; stays hidden if nothing comes back.
-              {%- endcomment -%}
-              {%- if section.settings.show_buybox_review -%}
-                <div
-                  class="product__review"
-                  data-buybox-review
-                  data-review-store="honestlymanuka.com"
-                  data-review-sku="{{ ruk_snippet_sku | escape }}"
-                  data-review-ideal-length="{{ section.settings.buybox_review_ideal_length }}"
-                  data-review-count="{{ section.settings.buybox_review_count }}"
-                  data-review-verified="{{ 'sections.product.review_verified' | t | escape }}"
-                  data-review-dot-label="{{ 'sections.product.review_show' | t: n: '[n]' | escape }}"
-                  hidden
-                ></div>
-              {%- endif -%}
-              {%- liquid
-                assign current_stock = -1
-                if current_variant.inventory_management == 'shopify'
-                  assign current_stock = current_variant.inventory_quantity
-                endif
-              -%}
-              <p
-                class="product__promo-note"
-                data-onetime-promo-note
-                data-label="{{ 'sections.product.promo_note' | t: pct: '[pct]' | escape }}"
-                data-label-count="{{ 'sections.product.promo_note_count' | t: pct: '[pct]', count: '[count]' | escape }}"
-                data-count-threshold="{{ promo_threshold }}"
-                {% if current_promo_pct <= 0 %}hidden{% endif %}
-              >
-                {%- if current_stock > 0 and current_stock <= promo_threshold -%}
-                  {{- 'sections.product.promo_note_count' | t: pct: current_promo_pct, count: current_stock -}}
-                {%- else -%}
-                  {{- 'sections.product.promo_note' | t: pct: current_promo_pct -}}
-                {%- endif -%}
-              </p>
-              <button
-                type="submit"
-                class="product__add-btn"
-                data-add-btn
-                data-label="{{ 'sections.product.add_to_cart_label' | t | escape }}"
-                data-label-sold-out="{{ 'sections.product.sold_out' | t | escape }}"
-                {% unless current_variant.available %}disabled{% endunless %}
-              >
-                {%- comment -%} Label, then the full price struck through when an offer is on, then the price to pay {%- endcomment -%}
-                {%- if current_variant.available -%}
-                  <span class="product__add-btn-label" data-add-label>{{ 'sections.product.add_to_cart_label' | t }}</span>
-                  <s class="product__add-btn-was" data-add-was{% if current_promo_pct <= 0 %} hidden{% endif %}>{{ current_variant.price | money }}</s>
-                  <span data-add-price>{{ current_effective_price | money }}</span>
-                {%- else -%}
-                  <span data-add-label>{{ 'sections.product.sold_out' | t }}</span>
-                  <s class="product__add-btn-was" data-add-was hidden></s>
-                  <span data-add-price hidden></span>
-                {%- endif -%}
-              </button>
-            </div>
-          </div>
-
         </div>
 
       {%- endform -%}
@@ -732,9 +751,15 @@
             claiming a saving that isn't there. The bundle's own price is always
             what's charged.
           {%- endcomment -%}
-          {%- assign pair_full = current_variant.price | plus: pair_variant.price -%}
+          {%- comment -%} During a store-wide sale every price here is the discounted one {%- endcomment -%}
+          {%- assign pair_main_off = current_variant.price | times: sale_pct | divided_by: 100 -%}
+          {%- assign pair_pair_off = pair_variant.price | times: sale_pct | divided_by: 100 -%}
+          {%- assign pair_pair_price = pair_variant.price | minus: pair_pair_off -%}
+          {%- assign pair_full = current_variant.price | minus: pair_main_off | plus: pair_pair_price -%}
           {%- if pair_bundle_price != blank -%}
             {%- assign pair_total = pair_bundle_price | plus: 0 -%}
+            {%- assign pair_bundle_off = pair_total | times: sale_pct | divided_by: 100 -%}
+            {%- assign pair_total = pair_total | minus: pair_bundle_off -%}
           {%- else -%}
             {%- assign pair_total = pair_full -%}
           {%- endif -%}
@@ -801,7 +826,7 @@
                 <a class="product__pair-title" href="{{ pair_product.url }}" data-pair-link data-pair-title>{{ pair_product.title | escape }}</a>
                 <span class="product__pair-meta">
                   <span data-pair-variant-title{% if pair_variant.title == 'Default Title' %} hidden{% endif %}>{{ pair_variant.title | escape }}</span>
-                  <span data-pair-price-label>{{ pair_variant.price | money }}</span>
+                  <span data-pair-price-label>{{ pair_pair_price | money }}</span>
                 </span>
               </div>
 
@@ -1469,6 +1494,12 @@
   }
 
   /* One-time card offer: price now, full price struck */
+  /* Club badge in the offer red so the saving reads at a glance */
+  .product__option--subscribe .product__option-badge {
+    background: #D0312D;
+    color: #fff;
+  }
+
   .product__option-badge.product__option-badge--promo {
     background: #D0312D;
     color: #fff;
@@ -2383,7 +2414,10 @@
         const price = parseInt(btn.dataset.variantPrice);
         const available = btn.dataset.variantAvailable === 'true';
         // One-time price after any variant promotion; the Club price stays on the full price
-        const promoPct = parseInt(btn.dataset.variantPromo) || 0;
+        const variantPromoPct = parseInt(btn.dataset.variantPromo) || 0;
+        const salePct = parseInt(root.dataset.salePct) || 0;
+        const promoIsSale = salePct > variantPromoPct;
+        const promoPct = Math.max(variantPromoPct, salePct);
         const effectivePrice = price - Math.floor(price * promoPct / 100);
 
         if (variantInput) variantInput.value = vid;
@@ -2406,10 +2440,12 @@
           promoNote.hidden = promoPct <= 0;
           const stock = parseInt(btn.dataset.variantStock);
           const threshold = parseInt(promoNote.dataset.countThreshold) || 0;
-          const useCount = stock > 0 && stock <= threshold && promoNote.dataset.labelCount;
-          promoNote.textContent = useCount
-            ? promoNote.dataset.labelCount.replace('[pct]', promoPct).replace('[count]', stock)
-            : promoNote.dataset.label.replace('[pct]', promoPct);
+          const useCount = !promoIsSale && stock > 0 && stock <= threshold && promoNote.dataset.labelCount;
+          promoNote.textContent = promoIsSale
+            ? promoNote.dataset.labelSale.replace('[pct]', promoPct)
+            : useCount
+              ? promoNote.dataset.labelCount.replace('[pct]', promoPct).replace('[count]', stock)
+              : promoNote.dataset.label.replace('[pct]', promoPct);
         }
 
         // Jump carousel to variant's featured image
@@ -2901,12 +2937,18 @@
         return pairBundle;
       }
 
+      // Store-wide sale: checkout takes it off every line, so show it on every price here
+      var pairSalePct = parseInt(root.dataset.salePct) || 0;
+      function saleOff(pence) {
+        return pence - Math.floor(pence * pairSalePct / 100);
+      }
+
       function renderPairTotal() {
         if (!pairAddBtn) return;
-        var main = pairMainPrice();
+        var main = saleOff(pairMainPrice());
         var bundle = currentBundle();
-        var full = main + pairPrice;
-        var total = bundle ? bundle.price : full;
+        var full = main + saleOff(pairPrice);
+        var total = bundle ? saleOff(bundle.price) : full;
         var saving = full - total;
         var btnPrice = pairAddBtn.querySelector('[data-pair-btn-price]');
         var btnWas = pairAddBtn.querySelector('[data-pair-btn-was]');
@@ -2941,7 +2983,7 @@
           pairPrice = parseInt(btn.dataset.pairPrice, 10) || 0;
           pairBundle = parseJson(btn.dataset.pairBundle);
           if (pairTitle) pairTitle.textContent = btn.dataset.pairTitle;
-          if (pairPriceLabel) pairPriceLabel.textContent = formatMoney(pairPrice);
+          if (pairPriceLabel) pairPriceLabel.textContent = formatMoney(saleOff(pairPrice));
           if (pairVariantTitle) {
             pairVariantTitle.textContent = btn.dataset.pairVariantTitle || '';
             pairVariantTitle.hidden = !btn.dataset.pairVariantTitle;
@@ -3202,7 +3244,7 @@
       "type": "text",
       "id": "club_perk_1",
       "label": "Perk 1",
-      "default": "[pct]% off every jar"
+      "info": "Leave blank to hide. The badge already states the discount."
     },
     {
       "type": "text",

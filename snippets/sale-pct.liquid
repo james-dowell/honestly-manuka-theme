@@ -1,0 +1,26 @@
+{%- comment -%}
+  Outputs the store-wide sale percentage while the sale is on, otherwise 0.
+
+  Driven by the "Sitewide sale" theme settings: percentage, start and end
+  (ISO 8601, e.g. 2026-11-23T00:00:00Z). The matching automatic discount in
+  admin should carry the same percentage and dates; the theme only displays
+  the sale, checkout applies it. Pages are cached by Shopify for a few
+  minutes, so the switch-over is approximate to that degree.
+{%- endcomment -%}
+{%- liquid
+  assign pct = settings.sale_pct | default: 0
+  assign now_epoch = 'now' | date: '%s' | plus: 0
+  if pct > 0 and settings.sale_starts != blank
+    assign starts_epoch = settings.sale_starts | date: '%s' | plus: 0
+    if starts_epoch > now_epoch
+      assign pct = 0
+    endif
+  endif
+  if pct > 0 and settings.sale_ends != blank
+    assign ends_epoch = settings.sale_ends | date: '%s' | plus: 0
+    if ends_epoch <= now_epoch
+      assign pct = 0
+    endif
+  endif
+  echo pct
+-%}

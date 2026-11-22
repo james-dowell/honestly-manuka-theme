@@ -26,6 +26,8 @@
 
     {%- if section.blocks.size > 0 -%}
       <ul class="collection-grid__track" role="list">
+        {%- capture sale_pct_capture -%}{%- render 'sale-pct' -%}{%- endcapture -%}
+        {%- assign sale_pct = sale_pct_capture | plus: 0 -%}
         {%- for block in section.blocks -%}
           {%- assign product = block.settings.product -%}
           {%- assign variant = product.selected_or_first_available_variant -%}
@@ -39,6 +41,17 @@
             {%- assign has_discount = true -%}
             {%- assign compare_price_money = variant.compare_at_price | money -%}
             {%- assign savings_pct = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round -%}
+          {%- elsif sale_pct > 0 -%}
+            {%- comment -%} Store-wide sale: show the price checkout will charge, full price struck {%- endcomment -%}
+            {%- assign has_discount = true -%}
+            {%- assign sale_off = variant.price | times: sale_pct | divided_by: 100 -%}
+            {%- assign sale_price = variant.price | minus: sale_off -%}
+            {%- assign compare_price_money = variant.price | money -%}
+            {%- assign variant_price = sale_price | money -%}
+            {%- assign savings_pct = sale_pct -%}
+            {%- if servings > 0 -%}
+              {%- assign per_day_price = sale_price | divided_by: servings | money -%}
+            {%- endif -%}
           {%- endif -%}
           <li class="collection-grid__item" {{ block.shopify_attributes }}>
             <div class="collection-grid__card">

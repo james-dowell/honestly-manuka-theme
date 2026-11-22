@@ -44,6 +44,54 @@
         ]
     },
     {
+        "name": "Sitewide sale",
+        "settings": [
+            {
+                "type": "paragraph",
+                "content": "Shows a store-wide percentage off on product pages and collection cards between the start and end. Display only: create the matching automatic discount in Discounts with the same percentage and dates, applying to one-time purchases. Set the percentage to 0 to turn the display off."
+            },
+            {
+                "type": "number",
+                "id": "sale_pct",
+                "label": "Percentage off",
+                "default": 25
+            },
+            {
+                "type": "text",
+                "id": "sale_starts",
+                "label": "Starts (UTC)",
+                "info": "ISO format, e.g. 2026-11-23T00:00:00Z",
+                "default": "2026-11-22T00:00:00Z"
+            },
+            {
+                "type": "text",
+                "id": "sale_ends",
+                "label": "Ends (UTC)",
+                "info": "ISO format. The display stops at this moment.",
+                "default": "2026-11-28T00:00:00Z"
+            },
+            {
+                "type": "text",
+                "id": "sale_label",
+                "label": "Sale name",
+                "default": "Black Friday"
+            },
+            {
+                "type": "text",
+                "id": "sale_banner_heading",
+                "label": "Product page banner heading",
+                "info": "[pct] inserts the percentage.",
+                "default": "Black Friday: [pct]% off everything"
+            },
+            {
+                "type": "textarea",
+                "id": "sale_banner_text",
+                "label": "Product page banner text",
+                "default": "Taken off automatically at checkout, no code needed. Ends midnight Friday."
+            }
+        ]
+    },
+    {
         "name": "Structured data",
         "settings": [
             {

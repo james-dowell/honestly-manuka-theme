@@ -31,6 +31,13 @@
     {% # Social, title, etc. %}
     {% render 'meta-tags' %}
 
+    {% # The giveaway page embeds a Klaviyo form; warm up its hosts there only %}
+    {%- if page.handle == 'world-manuka-day-giveaway' -%}
+      <link rel="preconnect" href="https://static.klaviyo.com" crossorigin>
+      <link rel="preconnect" href="https://static-forms.klaviyo.com" crossorigin>
+      <link rel="preconnect" href="https://fast.a.klaviyo.com" crossorigin>
+    {%- endif -%}
+
     {{ content_for_header }}
 
     {%- if request.path == '/challenge' -%}
