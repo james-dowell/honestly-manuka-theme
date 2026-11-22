@@ -8,6 +8,11 @@
     data-utm-param="{{ section.settings.utm_param }}"
     data-utm-value="{{ section.settings.utm_value | escape }}"
   {% endif %}
+  {%- if section.settings.only_during_sale -%}
+    {%- capture sale_pct_capture -%}{%- render 'sale-pct' -%}{%- endcapture -%}
+    {%- assign sale_pct = sale_pct_capture | plus: 0 -%}
+    {%- if sale_pct <= 0 -%}hidden{%- endif -%}
+  {%- endif %}
   style="--announcement-bg: {{ section.settings.background_color }}; --announcement-color: {{ section.settings.text_color }}; --announcement-font-size: {{ section.settings.font_size }}px; --announcement-font-weight: {{ section.settings.font_weight }}; --announcement-text-align: {{ section.settings.text_align }}{% if utm_active %}; display: none{% endif %}"
 >
   <div class="announcement-bar__inner">
@@ -243,6 +248,13 @@
       "id": "text",
       "label": "t:labels.text",
       "default": "Free shipping on orders over £50"
+    },
+    {
+      "type": "checkbox",
+      "id": "only_during_sale",
+      "label": "Only show during the sitewide sale",
+      "info": "Hides this bar outside the dates set under Theme settings, Sitewide sale, so a sale bar removes itself when the sale ends.",
+      "default": false
     },
     {
       "type": "range",
