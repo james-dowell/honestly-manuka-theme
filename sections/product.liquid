@@ -652,6 +652,8 @@
 
       {%- endform -%}
 
+      {%- comment -%} Pairs-with card, captured so it can sit under the buy box or after the copy {%- endcomment -%}
+      {%- capture pairing_card -%}
       {%- comment -%}
         Pairs-with card. One add-on product (the spoon) is offered on every
         product page; on the add-on's own page the direction flips and a jar
@@ -919,6 +921,11 @@
           </div>
         {%- endif -%}
       {%- endif -%}
+      {%- endcapture -%}
+
+      {%- if section.settings.pairing_position == 'under_buy_box' -%}
+        {{ pairing_card }}
+      {%- endif -%}
 
       {%- comment -%} Extended description (rich text metafield) below the buy box {%- endcomment -%}
       {%- if product.metafields.custom.description_details != blank -%}
@@ -926,6 +933,10 @@
           {{ product.metafields.custom.description_details | metafield_tag }}
         </div>
       {%- endif -%}
+
+      {%- unless section.settings.pairing_position == 'under_buy_box' -%}
+        {{ pairing_card }}
+      {%- endunless -%}
 
     </div>
   </div>
@@ -3131,6 +3142,16 @@
       "label": "Show a pairs-with card under the buy box",
       "info": "Offers one companion product with an \"Add both\" button that puts both in the cart together. A custom.pairs_with metafield on a product overrides the picks below.",
       "default": true
+    },
+    {
+      "type": "select",
+      "id": "pairing_position",
+      "label": "Position",
+      "options": [
+        { "value": "after_copy", "label": "After the product copy" },
+        { "value": "under_buy_box", "label": "Directly under the buy box" }
+      ],
+      "default": "after_copy"
     },
     {
       "type": "select",
